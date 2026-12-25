@@ -47,6 +47,12 @@ p{margin:0;max-width:980px;font-size:28px;font-weight:500}
 .how{display:flex;gap:16px}.how div{background:#ffffff1c;border-radius:22px;padding:14px 18px;width:272px;font-size:24px;font-weight:500}
 .how svg{width:46px;height:46px;display:block;margin:0 auto 4px}
 .how b{display:block;font-size:26px}
+#care{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:1040px;background:var(--cream);color:var(--plum);border-radius:36px;padding:18px 28px 28px;text-align:center;box-shadow:0 12px 0 #0006}
+#c-t{font-size:36px;font-weight:800;line-height:1.1}#c-q{font-size:28px;font-weight:500;margin:2px 0 14px}
+#c-o{flex-wrap:nowrap}#c-o button{flex:1;height:150px;border-radius:28px;background:var(--c);color:#2b1b47;font-size:29px;font-weight:800;line-height:1.05;box-shadow:0 7px 0 #0004;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#c-o svg{width:62px;height:62px}#c-o button:disabled{opacity:.28;box-shadow:none;text-decoration:line-through}
+#c-o .hint{outline:7px solid var(--plum);outline-offset:4px}
+#act.go{min-width:230px;max-width:260px;height:150px;font-size:32px;font-weight:800;--c:var(--sun)}
 #stars{font-size:0}#stars svg{width:96px;height:96px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -58,6 +64,7 @@ p{margin:0;max-width:980px;font-size:28px;font-weight:500}
   <div id="pad"><div id="nub"></div></div>
   <div id="btns"><button class="b" id="act"><span>Yap</span></button><div id="tools"></div></div>
 </div>
+<div id="care" role="dialog" aria-label="Tedavi seç" hidden><div id="c-t"></div><div id="c-q"></div><div class="row" id="c-o"></div></div>
 <div class="scr" id="s-home"><h1>Gece nöbeti</h1><p>Hiçbir çocuk uyumak istemiyor. Sabaha daha çok var.</p>
   <div class="row"><button class="big" id="ward" style="--c:var(--sun)">Çocuk servisi<small>Zıp zıp zıplayanlar</small></button><button class="big" disabled style="--c:var(--sea)">Erişkin servisi<small>Sonraki aşamada</small></button></div>
   <p style="font-size:24px;opacity:.85">Kişiler ve olaylar kurgudur. Telefonu yan çevirerek oyna.</p></div>
@@ -68,5 +75,5 @@ p{margin:0;max-width:980px;font-size:28px;font-weight:500}
 <div class="scr" id="s-pause" hidden><h2>Mola</h2><div class="row"><button class="big" id="resume">Devam et</button><button class="big ghost" id="quit">Menüye dön</button></div></div>
 <div class="scr" id="s-end" hidden><h2 id="e-t"></h2><div id="stars"></div><p id="e-p"></p><p id="e-s"></p><div class="row"><button class="big" id="next">Sonraki gece</button><button class="big ghost" id="again">Tekrar oyna</button><button class="big ghost" id="menu">Menü</button></div></div>
 </div>
-<script src="sim.js"></script><script src="audio.js"></script><script src="draw.js"></script><script src="main.js"></script>
+<script src="sim.js?v=2"></script><script src="audio.js?v=2"></script><script src="draw.js?v=2"></script><script src="main.js?v=2"></script>
 </body></html>

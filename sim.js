@@ -1,5 +1,5 @@
 // Oyunun kuralları. Çizim, ses ve dokunma burada YOK: aynı dosya ileride sunucuda da çalışır.
-// Her oyuncu (insan ya da bot) yalnızca bir "girdi" yollar: {mx,my,act,tool,throw,dash,cry}
+// Her oyuncu (insan ya da bot) yalnızca bir "girdi" yollar: {mx,my,act,pick,throw,dash,cry}
 (function (root) {
 const T = 16;
 const seg = (x, y, w, h) => ({ x, y, w, h, wall: true });
@@ -31,12 +31,22 @@ const PUDDLE = { x: 165, y: 420, r: 62 };
 const HOMES = [{ x: 95, y: 228 }, { x: 189, y: 228 }, { x: 283, y: 228 }, { x: 95, y: 570 }, { x: 189, y: 570 }];
 const ROAM = [[200, 290], [620, 300], [1060, 300], [200, 530], [620, 550], [900, 660], [1180, 540], [480, 416], [900, 416], [1190, 416], [330, 416]];
 const NIGHTS = [
-  { kids: 3, dur: 110, meds: [42], calm: 13, brain: .75, heat: .7, heatKid: .9, title: 'Sakin sanılan gece' },
-  { kids: 4, dur: 130, meds: [30, 88], calm: 12, brain: 1, heat: .5, heatKid: .7, title: 'Dolunay' },
-  { kids: 5, dur: 150, meds: [28, 90], calm: 11, brain: 1.2, heat: .4, heatKid: .62, title: 'Bayram öncesi' },
+  { kids: 3, dur: 110, meds: [60], calm: 20, brain: .55, sp: 160, heat: .42, heatKid: .45, title: 'Sakin sanılan gece' },
+  { kids: 4, dur: 130, meds: [40], calm: 18, brain: .8, sp: 172, heat: .4, heatKid: .48, title: 'Dolunay' },
+  { kids: 5, dur: 150, meds: [35, 95], calm: 16, brain: 1, sp: 184, heat: .33, heatKid: .52, title: 'Bayram öncesi' },
 ];
 const NAMES = ['Roket', 'Pamuk', 'Zıpır', 'Fırtına', 'Bıcır'];
-const R = 18, TOOLS = ['oyun', 'sohbet', 'nefes', 'masal'];
+// Çocuğun derdi ve ona iyi gelen yaklaşım. "avoid": kafa karıştırmasın diye yanlış şık olarak hiç çıkmaz.
+const CASES = [
+  { tool: 'melatonin', title: 'Uykusu kaçmış', clue: 'Bin koyun saydım, uykum gelmiyor!', avoid: ['nefes'] },
+  { tool: 'nefes', title: 'Karanlıktan korkmuş', clue: 'Kalbim küt küt atıyor!', avoid: ['sohbet', 'melatonin'] },
+  { tool: 'aile', title: 'Evini özlemiş', clue: 'Annemin sesini duymak istiyorum!', avoid: ['sohbet', 'resim'] },
+  { tool: 'oyun', title: 'Çok sıkılmış', clue: 'Oynayacak kimse yok, patlıyorum!', avoid: ['resim', 'cizelge'] },
+  { tool: 'sohbet', title: 'Arkadaşına küsmüş', clue: 'Beni kimse dinlemiyor!', avoid: ['resim', 'aile'] },
+  { tool: 'cizelge', title: 'Dişini fırçalamıyor', clue: 'Fırçalarsam ne kazanıcam ki?', avoid: ['sohbet', 'oyun'] },
+  { tool: 'resim', title: 'Derdini söyleyemiyor', clue: 'Anlatamam… ama çizebilirim!', avoid: ['sohbet', 'oyun'] },
+];
+const R = 18, TOOLS = CASES.map(c => c.tool);
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 // --- yol bulma (20 px'lik ızgara) ---
@@ -74,12 +84,15 @@ function nextPoint(a, b) {
 class Sim {
   // human: 'doc' | 'kid' | null (null: herkes bot)
   constructor(night, human, seed) {
-    this.cfg = NIGHTS[night]; this.night = night; this.human = human; this.seed = seed || 1; this.skill = 1;
+    this.cfg = NIGHTS[night]; this.night = night; this.human = human; this.seed = seed || 1; this.skill = 1; this.idle = 0;
+    if (human === 'kid') { this.cfg = { ...this.cfg, calm: 11, brain: [.8, 1, 1.2][night], sp: 184 }; this.skill = [.5, .65, .85][night]; this.idle = [1.6, 1.1, .7][night]; } // bot doktor geceden geceye ustalaşır
+    // Doktor insansa ve oyun tek kişilikse: tedavi seçilirken servis bekler. Çok oyunculuda kapatılacak.
+    this.wait = human === 'doc'; this.rescued = human !== 'doc' || night > 1; this.last = -1;
     this.t = 0; this.chaos = 12; this.score = 0; this.combo = 0; this.comboT = 0; this.over = null; this.events = [];
-    this.stats = { calm: 0, med: 0, fix: 0, hit: 0, prank: 0, spit: 0, cry: 0 };
-    this.doc = { id: 'doc', x: 625, y: 300, fx: 0, fy: 1, v: 0, stun: 0, slow: 0, tea: 0, tray: false, ch: null, actKey: '', actT: 0, bot: human !== 'doc', ai: { wait: 0 } };
+    this.stats = { calm: 0, first: 0, med: 0, fix: 0, hit: 0, prank: 0, spit: 0, cry: 0 };
+    this.doc = { id: 'doc', x: 625, y: 300, fx: 0, fy: 1, v: 0, stun: 0, slow: 0, tea: 0, tray: false, ch: null, pick: null, auto: '', actKey: '', actT: 0, bot: human !== 'doc', ai: { wait: 0 } };
     const n = human === 'kid' ? 4 : this.cfg.kids;
-    this.kids = Array.from({ length: n }, (_, i) => ({ id: 'k' + i, i, name: NAMES[i], x: HOMES[i].x, y: HOMES[i].y, fx: 0, fy: 1, v: 0, need: Math.floor(this.rnd() * 4), needT: 18 + this.rnd() * 10,
+    this.kids = Array.from({ length: n }, (_, i) => ({ id: 'k' + i, i, name: NAMES[i], x: HOMES[i].x, y: HOMES[i].y, fx: 0, fy: 1, v: 0, need: this.newNeed(),
       calm: 0, held: 0, stun: 0, grace: 0, pat: 9 + this.rnd() * 14, cry: 0, cryCd: 0, throwCd: 2 + this.rnd() * 3, dashT: 0, dashCd: 0, med: 0, cheek: 0, actKey: '', actT: 0, bot: !(human === 'kid' && i === 0), ai: { t: 1 + i * 1.2, mode: 'idle' } }));
     this.spots = SPOTS.map(s => ({ ...s, on: false, prog: 0, who: 0, cd: 0 }));
     this.phone = { ring: 0, next: 16 }; this.tea = { ready: false, next: 22 };
@@ -91,7 +104,20 @@ class Sim {
   addChaos(v) { if (v > 0) v *= this.heat(); this.chaos = Math.max(0, Math.min(100, this.chaos + v)); }
   points(v, p) { if (v > 0) { this.combo = this.comboT > 0 ? Math.min(5, this.combo + 1) : 1; this.comboT = 7; v *= 1 + (this.combo - 1) * .25; } v = Math.round(v / 5) * 5; this.score = Math.max(0, this.score + v); this.ev('pts', { v, x: p.x, y: p.y }); }
 
-  docTarget() { let b = null, bd = 88; for (const k of this.kids) { if (k.calm > 0 || k.held > 0 || k.grace > 0) continue; const d = dist(k, this.doc); if (d < bd) { bd = d; b = k; } } return b; }
+  newNeed() { let n; do n = Math.floor(this.rnd() * CASES.length); while (n === this.last); this.last = n; return n; }
+  // Yakalanan çocuk için üç seçenek: biri doğru, ikisi çeldirici
+  options(need) {
+    const c = CASES[need], o = TOOLS.map((t, i) => i).filter(i => i !== need && !c.avoid.includes(TOOLS[i])), out = [need];
+    while (out.length < 3) out.push(o.splice(Math.floor(this.rnd() * o.length), 1)[0]);
+    for (let i = 2; i > 0; i--) { const j = Math.floor(this.rnd() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+    return out;
+  }
+  choose(i) {
+    const d = this.doc, p = d.pick, tool = p.opts[i]; if (tool == null || p.bad.includes(tool)) return;
+    if (tool === p.k.need) { d.ch = { k: p.k, tool, t: 0, dur: .8, miss: p.bad.length }; d.pick = null; this.ev('talk', { tool, k: p.k }); }
+    else { p.bad.push(tool); p.t = 0; this.combo = 0; this.ev('wrong', { k: p.k, tool }); }
+  }
+  docTarget() { let b = null, bd = 48; for (const k of this.kids) { if (k.calm > 0 || k.held > 0 || k.grace > 0 || k.med === 2 || (k.med === 1 && this.doc.tray)) continue; const d = dist(k, this.doc); if (d < bd) { bd = d; b = k; } } return b; }
   // Doktorun tek "Yap" tuşu, yakındaki işe göre değişir
   docContext() {
     const d = this.doc; let b = null, bd = 92;
@@ -144,12 +170,14 @@ class Sim {
     return Object.assign(inp, this.steer(k, a.goal));
   }
   botDoc(dt) {
-    const d = this.doc, a = d.ai; if (d.ch) return {};
+    const d = this.doc, a = d.ai; if (d.pick) return d.pick.t < .7 / this.skill ? {} : { pick: d.pick.opts.indexOf(this.rnd() < .2 / this.skill ? d.pick.opts[Math.floor(this.rnd() * 3)] : d.pick.k.need) };
+    if (d.ch) { a.rest = this.idle; return {}; }
+    a.rest = (a.rest || 0) - dt; if (a.rest > 0) return {};
     a.re = (a.re || 0) - dt;
     if (!a.job || a.re <= 0) {
       const jobs = [];
       for (const s of this.spots) if (s.on) jobs.push({ p: s, w: s.two ? 420 : 260, act: 1 });
-      for (const k of this.kids) { if (k.med === 2) jobs.push({ p: k, w: 420, act: 1, r: 76 }); else if (k.med === 1 && d.tray) jobs.push({ p: k, w: 330, act: 1, r: 76 }); if (!k.calm) jobs.push({ p: k, w: 200, k, r: 70 }); }
+      for (const k of this.kids) { if (k.med === 2) jobs.push({ p: k, w: 420, act: 1, r: 76 }); else if (k.med === 1 && d.tray) jobs.push({ p: k, w: 330, act: 1, r: 76 }); if (!k.calm) jobs.push({ p: k, w: 230, k, r: 8 }); }
       if (this.med.on && !d.tray && this.kids.some(k => k.med === 1)) jobs.push({ p: CAB, w: 420, act: 1 });
       if (this.phone.ring > 0) jobs.push({ p: PHONE, w: 240, act: 1 });
       jobs.forEach(j => j.s = j.w - dist(d, j.p) + (a.job && a.job.p === j.p ? 70 : 0)); jobs.sort((x, y) => y.s - x.s);
@@ -158,14 +186,19 @@ class Sim {
     const j = a.job; if (!j) return {};
     if (dist(d, j.p) > (j.r || 30)) return this.steer(d, j.p);
     a.wait -= dt; if (a.wait > 0) return {};
-    if (j.k) { a.wait = .5; a.job = null; return { tool: this.rnd() < .14 / this.skill ? Math.floor(this.rnd() * 4) : j.k.need }; }
+    if (j.k) { a.job = null; return {}; }
     if (!this.docContext()) a.job = null; else a.re = .5;
     return { act: true };
   }
 
   step(dt, input) {
     if (this.over) return; input = input || {};
-    this.t += dt; const d = this.doc, L = this;
+    const d = this.doc, L = this;
+    if (this.wait && (d.pick || d.ch)) { // tek kişilik: seçim boyunca saat, kaos ve diğer çocuklar bekler
+      d.v = 0; if (d.pick) { d.pick.t += dt; const i = d.bot ? this.botDoc(dt) : input; if (i.pick != null) this.choose(i.pick); return; }
+      d.ch.t += dt; if (d.ch.t >= d.ch.dur) this.treat(); return;
+    }
+    this.t += dt;
     this.comboT -= dt;
     // --- gece olayları ---
     if (this.phone.ring > 0) { this.phone.ring -= dt; if (this.phone.ring <= 0) { this.addChaos(5); this.phone.next = this.t + 22; this.ev('say', { who: 'doc', text: 'Kim aradı acaba…' }); } }
@@ -181,33 +214,24 @@ class Sim {
     // --- doktor ---
     d.stun = Math.max(0, d.stun - dt); d.slow = Math.max(0, d.slow - dt); d.tea = Math.max(0, d.tea - dt); d.hurt = Math.max(0, (d.hurt || 0) - dt);
     let di = d.bot ? this.botDoc(dt) : (this.human === 'doc' ? input : {}), ctx = null;
-    if (d.ch) {
-      d.ch.t += dt; d.v *= .8;
-      if (d.ch.t >= d.ch.dur) {
-        const k = d.ch.k; k.held = 0; k.calm = k.bot ? this.cfg.calm : 7; k.calmMax = k.calm; k.ai.mode = 'idle'; k.ai.t = .5; k.ai.np = null; d.ch = null;
-        this.stats.calm++; this.addChaos(-7); this.points(100, k); this.ev('calm', { k, tool: k.need }); k.need = (k.need + 1 + Math.floor(this.rnd() * 3)) % 4; k.needT = 20; k.cry = 0; k.pat = 14 + this.rnd() * 14;
-      }
+    if (d.pick) { d.pick.t += dt; d.v *= .8; if (di.pick != null) this.choose(di.pick); }
+    else if (d.ch) { d.ch.t += dt; d.v *= .8; if (d.ch.t >= d.ch.dur) this.treat();
     } else if (d.stun <= 0) {
       ctx = this.docContext(); let sp = d.tea > 0 ? 290 : 226; const wet = this.spots[3].on && dist(d, PUDDLE) < PUDDLE.r; if (wet) sp *= .5;
-      const busy = di.act && ctx; this.move(d, di.mx || 0, di.my || 0, busy ? 40 : sp, dt);
-      if (di.tool != null) {
-        const k = this.docTarget();
-        if (k) {
-          d.fx = (k.x - d.x) / (dist(k, d) || 1); d.fy = (k.y - d.y) / (dist(k, d) || 1); k.actT = 0;
-          if (k.need === di.tool) { d.ch = { k, tool: di.tool, t: 0, dur: .95 }; k.held = 1; this.ev('talk', { tool: di.tool, k }); }
-          else { d.stun = .6; k.grace = .9; this.combo = 0; this.addChaos(2.5); this.ev('wrong', { k }); }
-        }
-      }
+      if (di.act && ctx) d.auto = ctx.key; else if (!ctx || d.auto !== ctx.key) d.auto = ''; // tek dokunuş yeter
+      const busy = ctx && d.auto === ctx.key; this.move(d, di.mx || 0, di.my || 0, busy ? 40 : sp, dt);
+      const c = !busy && this.docTarget();
+      if (c) { d.fx = (c.x - d.x) / (dist(c, d) || 1); d.fy = (c.y - d.y) / (dist(c, d) || 1); c.held = 1; c.actT = 0; c.dashT = 0; d.pick = { k: c, opts: this.options(c.need), bad: [], t: 0 }; this.ev('catch', { k: c }); }
       if (busy) {
         if (d.actKey !== ctx.key) { d.actKey = ctx.key; d.actT = 0; }
         d.actT += dt; d.actDur = ctx.dur; if (ctx.k) ctx.k.stun = Math.max(ctx.k.stun, .12);
-        if (d.actT >= ctx.dur) { d.actT = 0; d.actKey = ''; this.finish(ctx); }
+        if (d.actT >= ctx.dur) { d.actT = 0; d.actKey = ''; d.auto = ''; this.finish(ctx); }
       } else { d.actT = 0; d.actKey = ''; }
     } else d.v *= .8;
     // --- çocuklar ---
     for (const s of this.spots) { s.who = 0; s.cd -= dt; }
     for (const k of this.kids) {
-      k.throwCd -= dt; k.dashCd -= dt; k.dashT -= dt; k.grace -= dt; k.stun = Math.max(0, k.stun - dt); k.needT -= dt;
+      k.throwCd -= dt; k.dashCd -= dt; k.dashT -= dt; k.grace -= dt; k.stun = Math.max(0, k.stun - dt);
       if (k.med === 2) { k.cheek -= dt; if (k.cheek <= 0) { k.med = 1; this.stats.spit++; this.addChaos(5); this.ev('spit', { k }); } }
       if (k.calm > 0) {
         k.calm -= dt; const h = HOMES[k.i]; if (dist(k, h) > 8) { const m = this.steer(k, h); this.move(k, m.mx, m.my, 230, dt); } else { k.v = 0; k.fx = 0; k.fy = 1; }
@@ -218,11 +242,10 @@ class Sim {
       k.cryCd -= dt;
       if (k.cry > 0) { k.cry -= dt; if (k.cry <= 0) { k.cry = 0; k.pat = 12 + this.rnd() * 12; } else for (const q of this.kids) if (q !== k && !q.calm && !q.cry && dist(q, k) < 150) q.pat -= dt * 1.5; }
       else if (k.bot && k.med !== 2) { k.pat -= dt; if (k.pat <= 0) this.startCry(k, 11); }
-      if (k.needT <= 0 && !k.cry) { k.need = Math.floor(this.rnd() * 4); k.needT = 18; }
       const i = k.bot ? this.botKid(k, dt) : input, c = i.act ? this.kidContext(k) : null;
       if (i.dash && k.dashCd <= 0) { k.dashT = .32; k.dashCd = 3; this.ev('dash', { k }); }
       if (i.cry && k.cryCd <= 0 && !k.cry) { k.cryCd = 13; this.startCry(k, 4.5); }
-      this.move(k, i.mx || 0, i.my || 0, c ? 30 : k.cry > 0 ? 150 : k.dashT > 0 ? 430 : k.bot ? 186 : 212, dt);
+      this.move(k, i.mx || 0, i.my || 0, c ? 30 : k.cry > 0 ? 150 : k.dashT > 0 ? 430 : k.bot ? this.cfg.sp : 212, dt);
       if (c) { c.s.who++; k.actKey = c.key; k.actT = 1; } else { k.actT = 0; k.actKey = ''; }
       if (i.throw && k.throwCd <= 0) { k.throwCd = k.bot ? 5.2 / this.cfg.brain : 2; this.shots.push({ x: k.x + k.fx * 16, y: k.y + k.fy * 16, vx: k.fx * 430, vy: k.fy * 430, t: .75, by: k, kind: Math.floor(this.rnd() * 3), r: 0 }); this.ev('throw', { k }); }
     }
@@ -237,8 +260,8 @@ class Sim {
       if (o.t <= 0) { L.ev('land', { x: o.x, y: o.y, kind: o.kind }); return false; }
       if (WALLS.some(s => o.x > s.x && o.x < s.x + s.w && o.y > s.y && o.y < s.y + s.h) || o.x < 32 || o.x > 1248 || o.y < 108 || o.y > 692) { L.ev('land', { x: o.x, y: o.y, kind: o.kind }); return false; }
       if (dist(o, d) < 30 && !(d.hurt > 0)) {
-        if (d.ch) { d.ch.k.held = 0; d.ch.k.grace = .7; d.ch = null; L.ev('cut'); }
-        d.stun = .55; d.hurt = 1.8; d.actT = 0; L.combo = 0; L.stats.hit++; L.addChaos(3); L.ev('hit', { x: d.x, y: d.y, who: 'doc', kind: o.kind }); return false;
+        const h = d.ch || d.pick; if (h) { h.k.held = 0; h.k.grace = .9; d.ch = d.pick = null; L.ev('cut'); }
+        d.stun = .55; d.hurt = 1.8; d.actT = 0; d.auto = ''; L.combo = 0; L.stats.hit++; L.addChaos(3); L.ev('hit', { x: d.x, y: d.y, who: 'doc', kind: o.kind }); return false;
       }
       for (const k of L.kids) if (k !== o.by && !k.calm && !k.held && dist(o, k) < 28) { k.stun = .7; L.addChaos(2); L.ev('hit', { x: k.x, y: k.y, who: k.id, kind: o.kind }); if (k.bot) { k.ai.mode = 'idle'; k.ai.t = .1; k.throwCd = Math.min(k.throwCd, .8); } return false; }
       return true;
@@ -246,10 +269,17 @@ class Sim {
     // --- kaos ---
     let leak = 0; for (const s of this.spots) if (s.on) leak += s.leak; leak += this.kids.filter(k => !k.calm).length * .1; if (this.phone.ring > 0) leak += .4; for (const k of this.kids) if (k.cry > 0 && !k.held) leak += k.bot ? .7 : 1.8;
     this.chaos = Math.max(0, Math.min(100, this.chaos + (leak * this.heat() - .5) * dt));
+    if (!this.rescued && this.chaos >= 85) { // ilk iki gecede bir kerelik can simidi
+      this.rescued = true; this.chaos = 40; for (const q of this.spots) if (q.on) { q.on = false; q.cd = 10; } for (const k of this.kids) if (k.cry > 0) { k.cry = 0; k.pat = 16; } this.phone.ring = 0; if (this.phone.next > 1e8) this.phone.next = this.t + 24; this.ev('rescue');
+    }
     if (this.chaos >= 100) this.over = 'kids'; else if (this.t >= this.cfg.dur) this.over = 'doc';
     if (this.over) { this.stars = this.over !== 'doc' ? 0 : this.chaos < 35 ? 3 : this.chaos < 65 ? 2 : 1; this.ev('over', { win: this.over }); }
   }
   startCry(k, t) { k.cry = t; this.stats.cry++; this.ev('cry', { k }); }
+  treat() {
+    const d = this.doc, c = d.ch, k = c.k; d.ch = null; k.held = 0; k.calm = k.bot ? this.cfg.calm : 7; k.ai.mode = 'idle'; k.ai.t = .5; k.ai.np = null; k.cry = 0; k.pat = 16 + this.rnd() * 14;
+    this.stats.calm++; if (!c.miss) this.stats.first++; this.addChaos(-8); this.points(100 >> c.miss, k); this.ev('calm', { k, tool: c.tool }); k.need = this.newNeed();
+  }
   finish(c) {
     const d = this.doc;
     if (c.type === 'fix') { c.s.on = false; c.s.cd = 9; this.stats.fix++; this.addChaos(-3); this.points(50, d); this.ev('fix', { s: c.s }); }
@@ -261,7 +291,7 @@ class Sim {
     }
     if (c.type === 'check') this.swallow(c.k);
   }
-  swallow(k) { k.med = 3; k.cheek = 0; this.stats.med++; this.addChaos(-3); this.points(70, k); this.ev('swallow', { k }); }
+  swallow(k) { k.grace = Math.max(k.grace, 1.2); k.med = 3; k.cheek = 0; this.stats.med++; this.addChaos(-3); this.points(70, k); this.ev('swallow', { k }); }
 }
-root.NobetSim = { Sim, WALLS, FURN, SPOTS, HOMES, NIGHTS, TOOLS, PHONE, CAB, TEA, PUDDLE, dist, inside };
+root.NobetSim = { Sim, WALLS, FURN, SPOTS, HOMES, NIGHTS, TOOLS, CASES, PHONE, CAB, TEA, PUDDLE, dist, inside };
 })(typeof window !== 'undefined' ? window : globalThis);

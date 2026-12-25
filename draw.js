@@ -1,9 +1,9 @@
 // Yalnızca çizim: oyunun durumunu okur, asla değiştirmez.
 const Ciz = (() => {
   const { WALLS, FURN, SPOTS, PHONE, CAB, TEA, PUDDLE } = NobetSim, TAU = Math.PI * 2;
-  const ICON = { oyun: 'M12 3a9 9 0 100 18 9 9 0 000-18M3 12c5-3.5 13-3.5 18 0M12 3c-3.5 5-3.5 13 0 18', sohbet: 'M4 4h16v12H11l-5 4.5V16H4zM8 8.5h8M8 12h5', nefes: 'M3 8.5h10.5a2.7 2.7 0 10-2.7-2.7M3 12.5h15a3 3 0 11-3 3M3 16.5h7', masal: 'M12 6.5C10 4.5 7 4.5 3 4.5v14c4 0 7 0 9 2 2-2 5-2 9-2v-14c-4 0-7 0-9 2zM12 6.5v14',
+  const ICON = { melatonin: 'M19.500 14.500A8.200 8.200 0 019.500 4.500a8.200 8.200 0 1010 10zM16 4v4M14 6h4', aile: 'M4 11l8-7 8 7M6 10v10h12V10M10 20v-5h4v5', cizelge: 'M12 3l2.700 5.800 6.300.7-4.700 4.200 1.400 6.300L12 16.800 6.300 20l1.400-6.300L3 9.500l6.300-.7z', resim: 'M4 20c0-4 2-5 4-5l2.500 2.500C10.500 20 8 21 4 20zM9 14.500L18.500 4 20.500 6 11 16', tamam: 'M4 12.500l5 5L20 6.500', oyun: 'M12 3a9 9 0 100 18 9 9 0 000-18M3 12c5-3.5 13-3.5 18 0M12 3c-3.5 5-3.5 13 0 18', sohbet: 'M4 4h16v12H11l-5 4.5V16H4zM8 8.5h8M8 12h5', nefes: 'M3 8.5h10.5a2.7 2.7 0 10-2.7-2.7M3 12.5h15a3 3 0 11-3 3M3 16.5h7', masal: 'M12 6.5C10 4.5 7 4.5 3 4.5v14c4 0 7 0 9 2 2-2 5-2 9-2v-14c-4 0-7 0-9 2zM12 6.5v14',
     ilac: 'M8.5 20.5a4.6 4.6 0 01-5-7.5l8.5-8.500a4.600 4.600 0 016.500 6.500L10 19.500a4.600 4.600 0 01-1.500 1zM8 9l6.500 6.500', firlat: 'M4 9c0-3 2-4 5-3 2-1 4-1 6 0 3-1 5 0 5 3-1 2-1 4 0 6 0 3-2 4-5 3-2 1-4 1-6 0-3 1-5 0-5-3 1-2 1-4 0-6z', kos: 'M4 7h8M2 12h8M4 17h8M13 5l7 7-7 7', agla: 'M12 3a9 9 0 100 18 9 9 0 000-18M8 17c2-3 6-3 8 0M7 9l3 1M17 9l-3 1M8.500 12.500v2M15.500 12.500v2' };
-  const COL = { oyun: '#ffc83d', sohbet: '#ff7a9c', nefes: '#5fd6ee', masal: '#b79cff' }, P2 = {}; for (const k in ICON) P2[k] = new Path2D(ICON[k]);
+  const COL = { oyun: '#ffc83d', sohbet: '#ff7a9c', nefes: '#5fd6ee', melatonin: '#b79cff', aile: '#ff9f5c', cizelge: '#ffe27a', resim: '#8fdc7a' }, P2 = {}; for (const k in ICON) P2[k] = new Path2D(ICON[k]);
   const svg = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[n]}"/></svg>`;
   const KIDS = [{ h: '#5b2c1a', p: '#ff8a4c', p2: '#ffd08a', s: '#f6c9a0', st: 0 }, { h: '#f0b43c', p: '#ff8fb4', p2: '#ffd9e6', s: '#fbdcc0', st: 1 }, { h: '#2a1a16', p: '#45b7e8', p2: '#c8f0ff', s: '#d99c6c', st: 2 }, { h: '#c2481f', p: '#7ccb5a', p2: '#e2f7c4', s: '#fbd9bd', st: 3 }, { h: '#3b2620', p: '#a47be8', p2: '#e6d6ff', s: '#eab88c', st: 4 }];
   let g, floor, night, T = 0, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -91,7 +91,7 @@ const Ciz = (() => {
       if (!doc) { ci(ex - 10, y + 5, 3.400, '#ff7a7a66', 2.300); ci(ex + 10, y + 5, 3.400, '#ff7a7a66', 2.300); }
       if (cry) { ci(ex, y + 8, 5.500, '#7a2038', 5 + Math.sin(T * 20)); ci(ex, y + 10.500, 3.300, '#ff7a8a', 2); for (const s of [-1, 1]) for (const q of [0, .5]) { const t = (T * 1.800 + q) % 1; ci(ex + s * (8 + t * 13), y + 1 + t * t * 20 - t * 7, 3 * (1 - t * .5), '#6bd2ff'); } }
       else if (o.med === 2) { ci(ex + 9, y + 6, 6.500, skin, 5.800); g.strokeStyle = '#c4785e'; g.lineWidth = 1.600; g.beginPath(); g.arc(ex + 9, y + 6, 6, -.6, 1.900); g.stroke(); line([[ex - 4, y + 8], [ex + 2, y + 7]], e, 2.200); }
-      else { g.strokeStyle = e; g.lineWidth = 2.200; g.beginPath(); if (doc) { const talk = o.ch ? Math.abs(Math.sin(T * 14)) * 3 : 0; if (talk) ci(ex, y + 7, 3, '#7a2038', talk); else { g.arc(ex, y + 6, 3, .3, 2.800); g.stroke(); } } else { g.arc(ex, y + 5, 5, .15, 3); g.stroke(); } }
+      else { g.strokeStyle = e; g.lineWidth = 2.200; g.beginPath(); if (doc) { const talk = o.ch || o.pick ? Math.abs(Math.sin(T * 14)) * 3 : 0; if (talk) ci(ex, y + 7, 3, '#7a2038', talk); else { g.arc(ex, y + 6, 3, .3, 2.800); g.stroke(); } } else { g.arc(ex, y + 5, 5, .15, 3); g.stroke(); } }
     }
     if (doc && o.tray) { rr(-16, -24, 32, 6, 3, '#9fb0c4'); for (let i = 0; i < 3; i++) rr(-12 + i * 9, -31, 6, 8, 2, ['#ff7a9c', '#fff', '#ffc83d'][i]); }
     g.restore();
@@ -99,10 +99,8 @@ const Ciz = (() => {
     if (asleep) for (let i = 0; i < 2; i++) { const t = (T * .5 + i * .5) % 1; g.globalAlpha = 1 - t; text('z', o.x + 22 + t * 14, o.y - 52 - t * 30, 18 + t * 10, '#fff', 'center', '#33234f'); g.globalAlpha = 1; }
   }
   function need(k, S, doc) {
-    if (k.calm > 0 || k.held) return; const near = NobetSim.dist(k, S.doc) < 250, n = NobetSim.TOOLS[k.need], y = k.y - 88; if (k.med === 2) { rr(k.x - 26, y - 24, 52, 48, 16, '#fff'); icon('ilac', k.x, y, 32, '#e63950', 2.600); return; }
-    if (doc && near) { ci(k.x + 8, y + 27, 5, COL[n]); rr(k.x - 24, y - 24, 48, 48, 17, COL[n]); icon(n, k.x, y, 34, '#2b1b47', 2.600); if (k.med === 1) { ci(k.x + 26, y - 20, 14, '#fff'); icon('ilac', k.x + 26, y - 20, 19, '#e63950', 2.800); } }
-    else if (k.med === 1) { ci(k.x, y, 18, '#fff'); icon('ilac', k.x, y, 24, '#e63950', 2.800); }
-    else if (doc) { rr(k.x - 15, y - 2, 30, 20, 10, '#fff9'); for (const i of [-1, 0, 1]) ci(k.x + i * 7, y + 8, 2.400, '#2b1b47'); }
+    if (k.calm > 0 || k.held) return; const y = k.y - 88; if (k.med === 2) { rr(k.x - 26, y - 24, 52, 48, 16, '#fff'); icon('ilac', k.x, y, 32, '#e63950', 2.600); return; }
+    if (k.med === 1) { ci(k.x, y, 18, '#fff'); icon('ilac', k.x, y, 24, '#e63950', 2.800); }
   }
   const ring = (x, y, p, c, r = 26) => { g.lineCap = 'round'; g.strokeStyle = '#1d1133aa'; g.lineWidth = 11; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); g.strokeStyle = c; g.lineWidth = 7; g.beginPath(); g.arc(x, y, r, -TAU / 4, -TAU / 4 + TAU * Math.min(1, p)); g.stroke(); };
   function shot(o, z = 26) { g.save(); g.translate(o.x, o.y - z); g.rotate(o.r || 0); if (o.kind === 0) { rr(-16, -11, 32, 22, 9, '#fff'); rr(-16, -2, 32, 4, 2, '#ff7a9c'); } else if (o.kind === 1) { rr(-14, -7, 28, 14, 7, '#45b7e8'); rr(-2, -8, 10, 16, 4, '#1f86b8'); } else { ci(0, 0, 11, '#b5793f'); ci(-8, -9, 5, '#b5793f'); ci(8, -9, 5, '#b5793f'); ci(0, 3, 5, '#f0cf9c'); ci(-4, -2, 1.700, '#321'); ci(4, -2, 1.700, '#321'); } g.restore(); }
@@ -128,7 +126,10 @@ const Ciz = (() => {
     if (role === 'kid') { const k = me; if (k.calm <= 0) text('Sen', k.x, k.y - 86, 22, '#fff', 'center', '#d64f74'); if (k.cheek > 0) ring(k.x, k.y - 88, k.cheek / 6, '#e63950', 32); }
     for (const s of S.spots) if (s.prog > 0) { ring(s.x, s.y - 66, s.prog, '#ff7a9c'); if (s.two && s.who < 2) text('1 kişi daha!', s.x, s.y - 106, 24, '#fff', 'center', '#a13fd0'); }
     const d = S.doc; if (d.actT > 0) ring(d.x, d.y - 106, d.actT / d.actDur, '#4fd0c5'); if (d.ch) { ring(d.x, d.y - 108, d.ch.t / d.ch.dur, COL[NobetSim.TOOLS[d.ch.tool]], 30); icon(NobetSim.TOOLS[d.ch.tool], d.x, d.y - 108, 32, '#fff'); }
-    if (role === 'doc') { const k = S.docTarget(); if (k && !d.ch) { g.strokeStyle = '#fff'; g.lineWidth = 4; g.setLineDash([12, 8]); g.beginPath(); g.ellipse(k.x, k.y + 8, 31, 16, T, 0, TAU); g.stroke(); g.setLineDash([]); } }
+    if (role === 'doc' && !d.pick && !d.ch) { // en yakın uyanık çocuğu göster
+      let k = null, bd = 1e9; for (const q of S.kids) { const e = NobetSim.dist(q, d); if (!q.calm && q.med !== 1 && q.med !== 2 && e < bd) { bd = e; k = q; } }
+      if (k) { const y = k.y - 84 + (still ? 0 : Math.sin(T * 7) * 5); g.fillStyle = '#fff'; g.strokeStyle = '#2b1b47'; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath(); g.moveTo(k.x - 15, y - 16); g.lineTo(k.x + 15, y - 16); g.lineTo(k.x, y + 4); g.closePath(); g.stroke(); g.fill(); }
+    }
     for (const p of parts) { g.globalAlpha = Math.min(1, p.life * 2); if (p.text) text(p.text, p.x, p.y, p.s, p.c, 'center', '#2b1b47'); else if (p.kind != null) shot({ x: p.x, y: p.y, kind: p.kind, r: p.r }, 4); else ci(p.x, p.y, p.s, p.c); } g.globalAlpha = 1;
     for (const b of bubbles) { const w = b.w || (g.font = "800 22px 'Baloo 2',system-ui", b.w = g.measureText(b.text).width + 30), x = Math.max(w / 2 + 36, Math.min(1244 - w / 2, b.o.x)), y = Math.max(76, b.o.y - 128); g.globalAlpha = Math.min(1, b.life * 4); rr(x - w / 2, y - 20, w, 40, 16, '#fff'); g.beginPath(); g.moveTo(b.o.x - 8, y + 19); g.lineTo(b.o.x + 8, y + 19); g.lineTo(b.o.x, y + 31); g.fill(); text(b.text, x, y + 2, 22, '#2b1b47'); g.globalAlpha = 1; }
     if (S.chaos > 70) { const a = (S.chaos - 70) / 30 * (still ? .4 : .3 + Math.sin(T * 7) * .15); g.strokeStyle = `rgba(255,50,80,${a})`; g.lineWidth = 46; g.strokeRect(-view.ox, -view.oy, view.w, view.h); }

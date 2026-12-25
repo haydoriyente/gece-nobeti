@@ -20,6 +20,14 @@ Durum: tek kişilik prototip. Doktor ya da çocuk olarak botlara karşı oynanı
 - Telefon: sol tarafta kumanda kolu, sağda tuşlar
 - Klavye: WASD ya da oklar, Yap için boşluk, diğer tuşlar için 1-4
 
+## Doktorun döngüsü
+
+1. Çocuğu yakala (dokunmak yeter).
+2. Derdini oku, üç seçenekten doğru yaklaşımı seç. Tek kişilikte seçim sırasında servis bekler.
+3. Çocuk bir süre yatağına döner; bu arada diğerlerini yakala, açık kalan TV, telefon, sebil gibi işleri toparla.
+
+Dertler ve çözümleri `sim.js` içindeki `CASES` listesinde. Seçenekler oyun içindir, tıbbi öneri değildir; bir çocuk psikiyatristinin gözden geçirmesi gerekir.
+
 ## İçerik kuralları
 
 Oyunda iğne, bağlama, elektrot, tanı adı, gerçek hasta ve hastane adı yer almaz.
