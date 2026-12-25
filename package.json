@@ -2,7 +2,7 @@
   "name": "gece-nobeti",
   "version": "1.0.0",
   "private": true,
-  "description": "Gece nöbeti: tarayıcıda oynanan Türkçe parti oyunu",
+  "description": "MANIGHT: tarayıcıda oynanan Türkçe parti oyunu",
   "type": "module",
   "engines": {
     "node": ">=22.19.0"
@@ -10,10 +10,13 @@
   "scripts": {
     "dev": "wrangler dev --local",
     "deploy": "wrangler deploy",
-    "test": "node --test --test-concurrency=1 --test-timeout=300000 \"test/server/*.test.mjs\""
+    "test": "node --test --test-concurrency=1 --test-timeout=300000 \"test/server/*.test.mjs\"",
+    "sahne": "esbuild src/sahne/index.js --bundle --minify --format=iife --target=es2020 --legal-comments=eof --outfile=public/js/sahne.js"
   },
   "devDependencies": {
     "wrangler": "4.177.0",
-    "ws": "8.23.4"
+    "ws": "8.23.4",
+    "three": "0.180.0",
+    "esbuild": "0.25.10"
   }
 }
