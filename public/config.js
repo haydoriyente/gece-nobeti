@@ -1,6 +1,6 @@
 // Oyun sunucusunun adresi. Sunucu kurulunca buraya yaz, ör. 'https://gece-nobeti.adin.workers.dev'
 // Boşken oyun bulunduğu adreste çalışır; orada sunucu yoksa tek başına oynanır.
-window.NOBET = { server: '' };
+window.NOBET = { server: 'https://gece-nobeti.haydaronurerol.workers.dev' };
 
 // Buradan aşağısına dokunma: sayfa başka adreste açıldıysa ziyaretçiyi sunucuya götürür, davet linkini korur.
 (() => {
