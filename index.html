@@ -17,9 +17,10 @@ button:focus-visible{outline:5px solid #fff;outline-offset:3px}
 #hud button{pointer-events:auto}
 #top{position:absolute;left:24px;right:24px;top:8px;display:flex;align-items:center;gap:18px}
 #clock{font-size:36px;font-weight:800;min-width:104px;font-variant-numeric:tabular-nums}
-#bar{flex:1;height:34px;border-radius:17px;background:#120a22;position:relative;overflow:hidden;border:4px solid #120a22}
-#fill{position:absolute;inset:0;transform-origin:0 50%;border-radius:12px;background:var(--sea)}
-#bar span{position:absolute;inset:0;text-align:center;font-size:22px;line-height:28px;text-shadow:0 2px 0 #0008}
+#nerve{width:270px;flex:none}#nerve.mad{animation:sh .12s infinite alternate}@keyframes sh{from{transform:translateX(-4px)}to{transform:translateX(4px)}}
+#bar{flex:1}#bar,#nerve{height:34px;border-radius:17px;background:#120a22;position:relative;overflow:hidden;border:4px solid #120a22}
+#fill,#nfill{position:absolute;inset:0;transform-origin:0 50%;border-radius:12px;background:var(--sea)}
+#bar span,#nerve span{position:absolute;inset:0;text-align:center;font-size:22px;line-height:28px;text-shadow:0 2px 0 #0008}
 #score{font-size:32px;font-weight:800;min-width:90px;text-align:right;color:var(--sun)}
 .sq{width:60px;height:52px;border-radius:16px;background:#46307099;display:grid;place-items:center}
 .sq svg{width:32px;height:32px}
@@ -49,6 +50,7 @@ p{margin:0;max-width:980px;font-size:28px;font-weight:500}
 .how b{display:block;font-size:26px}
 #care{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:1040px;background:var(--cream);color:var(--plum);border-radius:36px;padding:18px 28px 28px;text-align:center;box-shadow:0 12px 0 #0006}
 #c-t{font-size:36px;font-weight:800;line-height:1.1}#c-q{font-size:28px;font-weight:500;margin:2px 0 14px}
+#c-h{font-size:24px;font-weight:700;margin-top:12px;opacity:.8}
 #c-o{flex-wrap:nowrap}#c-o button{flex:1;height:150px;border-radius:28px;background:var(--c);color:#2b1b47;font-size:29px;font-weight:800;line-height:1.05;box-shadow:0 7px 0 #0004;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 #c-o svg{width:62px;height:62px}#c-o button:disabled{opacity:.28;box-shadow:none;text-decoration:line-through}
 #c-o .hint{outline:7px solid var(--plum);outline-offset:4px}
@@ -58,13 +60,13 @@ p{margin:0;max-width:980px;font-size:28px;font-weight:500}
 </style></head><body>
 <div id="stage"><canvas id="cv"></canvas>
 <div id="hud" hidden>
-  <div id="top"><div id="clock">00:00</div><div id="bar"><div id="fill"></div><span>Kaos</span></div><div id="score">0</div>
+  <div id="top"><div id="clock">00:00</div><div id="bar"><div id="fill"></div><span>Kaos</span></div><div id="nerve"><div id="nfill"></div><span>Sinir</span></div><div id="score">0</div>
     <button class="sq" id="snd" aria-label="Ses"></button><button class="sq" id="pause" aria-label="Duraklat"></button></div>
   <div id="toast" style="opacity:0" role="status"></div>
   <div id="pad"><div id="nub"></div></div>
   <div id="btns"><button class="b" id="act"><span>Yap</span></button><div id="tools"></div></div>
 </div>
-<div id="care" role="dialog" aria-label="Tedavi seç" hidden><div id="c-t"></div><div id="c-q"></div><div class="row" id="c-o"></div></div>
+<div id="care" role="dialog" aria-label="Tedavi seç" hidden><div id="c-t"></div><div id="c-q"></div><div class="row" id="c-o"></div><div id="c-h"></div></div>
 <div class="scr" id="s-home"><h1>Gece nöbeti</h1><p>Hiçbir çocuk uyumak istemiyor. Sabaha daha çok var.</p>
   <div class="row"><button class="big" id="ward" style="--c:var(--sun)">Çocuk servisi<small>Zıp zıp zıplayanlar</small></button><button class="big" disabled style="--c:var(--sea)">Erişkin servisi<small>Sonraki aşamada</small></button></div>
   <p style="font-size:24px;opacity:.85">Kişiler ve olaylar kurgudur. Telefonu yan çevirerek oyna.</p></div>
@@ -75,5 +77,5 @@ p{margin:0;max-width:980px;font-size:28px;font-weight:500}
 <div class="scr" id="s-pause" hidden><h2>Mola</h2><div class="row"><button class="big" id="resume">Devam et</button><button class="big ghost" id="quit">Menüye dön</button></div></div>
 <div class="scr" id="s-end" hidden><h2 id="e-t"></h2><div id="stars"></div><p id="e-p"></p><p id="e-s"></p><div class="row"><button class="big" id="next">Sonraki gece</button><button class="big ghost" id="again">Tekrar oyna</button><button class="big ghost" id="menu">Menü</button></div></div>
 </div>
-<script src="sim.js?v=2"></script><script src="audio.js?v=2"></script><script src="draw.js?v=2"></script><script src="main.js?v=2"></script>
+<script src="sim.js?v=3"></script><script src="audio.js?v=3"></script><script src="draw.js?v=3"></script><script src="main.js?v=3"></script>
 </body></html>

@@ -28,6 +28,13 @@ Durum: tek kişilik prototip. Doktor ya da çocuk olarak botlara karşı oynanı
 
 Dertler ve çözümleri `sim.js` içindeki `CASES` listesinde. Seçenekler oyun içindir, tıbbi öneri değildir; bir çocuk psikiyatristinin gözden geçirmesi gerekir.
 
+## Kovalamaca
+
+- Her çocuğun kaçış huyu farklı (`TRAITS`): Roket yorulur, Pamuk saklanır, Zıpır yana sıçrar, Fırtına terlik atar, Bıcır masa altından geçer.
+- Doktor "Atıl" ile sıçrar; ıskalarsa kısa süre yerde kalır.
+- Yatağın başında bekleyen doktor yastık bulur, çocuk başka yerden çıkar. Herkes uyursa gök gürültüsü birini uyandırır.
+- Sinir çubuğu dolunca doktorun tepesi atar: 7 saniye hızlanır ama korkan çocuk az uyur ve ağlayarak kalkar. Çay ve epikriz siniri düşürür.
+
 ## İçerik kuralları
 
 Oyunda iğne, bağlama, elektrot, tanı adı, gerçek hasta ve hastane adı yer almaz.

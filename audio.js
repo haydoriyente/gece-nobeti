@@ -32,6 +32,8 @@ const Ses = (() => {
     }
   }
   const fx = {
+    rage: t => { tone(90, t, .7, 'sawtooth', .22, null, 420); hiss(t, .7, .4, 1200); [0, .12, .24].forEach(d => tone(330, t + .5 + d, .1, 'square', .14)); }, shame: t => { tone(400, t, .5, 'sine', .25, null, 150); }, lunge: t => tone(260, t, .22, 'triangle', .3, null, 720), miss: t => { hiss(t, .18, .5, 500); tone(150, t, .22, 'sine', .4, null, 60); },
+    thunder: t => { hiss(t, .5, .9, 160); hiss(t + .15, .48, .7, 300); tone(70, t, .8, 'sine', .4, null, 35); }, decoy: t => [0, .1, .2, .3].forEach((d, i) => tone([700, 880, 700, 1050][i], t + d, .09, 'triangle', .2)), dodge: t => tone(500, t, .14, 'sine', .22, null, 1000), giggle: t => [0, .09, .18, .27].forEach((d, i) => tone(1000 + (i % 2) * 180, t + d, .07, 'sine', .16)),
     calm: t => [72, 76, 79, 84].forEach((n, i) => tone(f(n), t + i * .07, .3, 'sine', .25)), wrong: t => { tone(220, t, .16, 'square', .1); tone(165, t + .14, .26, 'square', .1); },
     talk: t => [0, .09, .18].forEach((d, i) => tone(300 + i * 40, t + d, .08, 'triangle', .22)), throw: t => tone(300, t, .16, 'sine', .16, null, 800), hit: t => { hiss(t, .14, .5, 900); tone(190, t, .2, 'sine', .4, null, 70); },
     prank: t => { tone(520, t, .1, 'square', .1); tone(390, t + .1, .1, 'square', .1); tone(620, t + .2, .16, 'square', .1); }, fix: t => { tone(520, t, .1, 'triangle', .25); tone(780, t + .08, .16, 'triangle', .25); },

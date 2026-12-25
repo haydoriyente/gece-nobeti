@@ -1,7 +1,7 @@
 // Yalnızca çizim: oyunun durumunu okur, asla değiştirmez.
 const Ciz = (() => {
   const { WALLS, FURN, SPOTS, PHONE, CAB, TEA, PUDDLE } = NobetSim, TAU = Math.PI * 2;
-  const ICON = { melatonin: 'M19.500 14.500A8.200 8.200 0 019.500 4.500a8.200 8.200 0 1010 10zM16 4v4M14 6h4', aile: 'M4 11l8-7 8 7M6 10v10h12V10M10 20v-5h4v5', cizelge: 'M12 3l2.700 5.800 6.300.7-4.700 4.200 1.400 6.300L12 16.800 6.300 20l1.400-6.300L3 9.500l6.300-.7z', resim: 'M4 20c0-4 2-5 4-5l2.500 2.500C10.500 20 8 21 4 20zM9 14.500L18.500 4 20.500 6 11 16', tamam: 'M4 12.500l5 5L20 6.500', oyun: 'M12 3a9 9 0 100 18 9 9 0 000-18M3 12c5-3.5 13-3.5 18 0M12 3c-3.5 5-3.5 13 0 18', sohbet: 'M4 4h16v12H11l-5 4.5V16H4zM8 8.5h8M8 12h5', nefes: 'M3 8.5h10.5a2.7 2.7 0 10-2.7-2.7M3 12.5h15a3 3 0 11-3 3M3 16.5h7', masal: 'M12 6.5C10 4.5 7 4.5 3 4.5v14c4 0 7 0 9 2 2-2 5-2 9-2v-14c-4 0-7 0-9 2zM12 6.5v14',
+  const ICON = { melatonin: 'M19.500 14.500A8.200 8.200 0 019.500 4.500a8.200 8.200 0 1010 10zM16 4v4M14 6h4', aile: 'M4 11l8-7 8 7M6 10v10h12V10M10 20v-5h4v5', cizelge: 'M12 3l2.700 5.800 6.300.7-4.700 4.200 1.400 6.300L12 16.800 6.300 20l1.400-6.300L3 9.500l6.300-.7z', resim: 'M4 20c0-4 2-5 4-5l2.500 2.500C10.500 20 8 21 4 20zM9 14.500L18.500 4 20.500 6 11 16', atil: 'M3 15c4-7 9-9 15-7M13 4l5.500 4-4 5.500M4 20h4M11 18.500h5', tamam: 'M4 12.500l5 5L20 6.500', oyun: 'M12 3a9 9 0 100 18 9 9 0 000-18M3 12c5-3.5 13-3.5 18 0M12 3c-3.5 5-3.5 13 0 18', sohbet: 'M4 4h16v12H11l-5 4.5V16H4zM8 8.5h8M8 12h5', nefes: 'M3 8.5h10.5a2.7 2.7 0 10-2.7-2.7M3 12.5h15a3 3 0 11-3 3M3 16.5h7', masal: 'M12 6.5C10 4.5 7 4.5 3 4.5v14c4 0 7 0 9 2 2-2 5-2 9-2v-14c-4 0-7 0-9 2zM12 6.5v14',
     ilac: 'M8.5 20.5a4.6 4.6 0 01-5-7.5l8.5-8.500a4.600 4.600 0 016.500 6.500L10 19.500a4.600 4.600 0 01-1.500 1zM8 9l6.500 6.500', firlat: 'M4 9c0-3 2-4 5-3 2-1 4-1 6 0 3-1 5 0 5 3-1 2-1 4 0 6 0 3-2 4-5 3-2 1-4 1-6 0-3 1-5 0-5-3 1-2 1-4 0-6z', kos: 'M4 7h8M2 12h8M4 17h8M13 5l7 7-7 7', agla: 'M12 3a9 9 0 100 18 9 9 0 000-18M8 17c2-3 6-3 8 0M7 9l3 1M17 9l-3 1M8.500 12.500v2M15.500 12.500v2' };
   const COL = { oyun: '#ffc83d', sohbet: '#ff7a9c', nefes: '#5fd6ee', melatonin: '#b79cff', aile: '#ff9f5c', cizelge: '#ffe27a', resim: '#8fdc7a' }, P2 = {}; for (const k in ICON) P2[k] = new Path2D(ICON[k]);
   const svg = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[n]}"/></svg>`;
@@ -64,20 +64,24 @@ const Ciz = (() => {
     if (s.id === 'sebil') { ci(PUDDLE.x, PUDDLE.y, PUDDLE.r, '#6bc9f2cc', 36); ci(PUDDLE.x + w * 3, PUDDLE.y - 6, 38, '#a8e6ffaa', 18); }
     if (s.id === 'kale') { [[-60, 0, '#ffc83d'], [-24, 6, '#ff7a9c'], [14, 0, '#5fd6ee'], [50, 6, '#b79cff'], [-42, -24, '#fff'], [-4, -22, '#7ccb5a'], [32, -24, '#ffc83d'], [-20, -46, '#ff7a9c'], [14, -46, '#fff']].forEach(([a, b, c]) => { rr(x + a - 21, y + b - 11, 42, 28, 11, '#0003'); rr(x + a - 21, y + b - 14, 42, 28, 11, c); }); line([[x, y - 58], [x, y - 92]], '#8a5128', 4); g.fillStyle = '#e63950'; g.beginPath(); g.moveTo(x, y - 92); g.lineTo(x + 30, y - 82 + w * 3); g.lineTo(x, y - 72); g.fill(); }
   }
+  function basket(o) { const w = Math.sin(T * 9) * (Math.sin(T * 2.2) > .5 ? .07 : 0); g.save(); g.translate(o.x, o.y + 8); ci(0, 3, 30, '#1d113355', 11); g.rotate(still ? 0 : w); rr(-27, -40, 54, 42, 10, '#c98d54'); for (let i = 0; i < 3; i++) line([[-24, -31 + i * 12], [24, -31 + i * 12]], '#a56c39', 3); rr(-31, -48, 62, 13, 6, '#e0aa70'); ci(-14, -49, 11, '#ff8fb4', 7); ci(4, -51, 14, '#fff', 8); ci(18, -48, 9, '#5fd6ee', 6); for (const s of [-1, 1]) { ci(s * 8, -26, 6, '#fff', (T % 2.700) < .12 ? 1 : 7); ci(s * 8 + 1, -25, 3, '#33203a', (T % 2.700) < .12 ? .5 : 3.600); } g.restore(); }
   function person(o, k, S) { // k: çocuk görünümü, yoksa doktor
+    if (o.hid > 0) return basket(o); const mad = !k && o.rage > 0, tense = !k && !mad && o.nerve > 55;
     const doc = !k, z = doc ? 1.32 : 1.08, ph = T * (doc ? 13 : 16) + (o.i || 0), mv = o.v || 0, bob = still ? 0 : Math.abs(Math.sin(ph)) * 5 * mv, sw = Math.sin(ph) * mv, up = o.fy < -.6, lx = o.fx * 5, cry = o.cry > 0, asleep = o.calm > 0 && mv < .2, hurt = o.stun > .15 && (doc || !o.held);
     g.save(); g.translate(o.x, o.y + 8); ci(0, 4, 21 * z, '#1d113355', 9 * z); if (hurt) g.rotate(Math.sin(T * 30) * .12); g.scale(z, z);
-    const skin = doc ? '#f3c7a2' : k.s, main = doc ? '#fff' : k.p;
+    if (o.lungeT > 0) g.rotate((o.fx < 0 ? -1 : 1) * .5); const skin = mad ? '#ff7d62' : tense ? '#f7b08f' : doc ? '#f3c7a2' : k.s, main = doc ? '#fff' : k.p;
     rr(-11, -9 - Math.max(0, sw) * 6, 9, 11, 4, doc ? '#3da99e' : k.p); rr(2, -9 - Math.max(0, -sw) * 6, 9, 11, 4, doc ? '#3da99e' : k.p); // ayak
     g.translate(0, -bob);
-    const throwing = !doc && o.throwCd > (o.bot ? 3.5 : 1.7), arm = cry ? -16 : throwing ? -14 : sw * 5;
-    rr(-19, -30 + arm * (throwing ? .2 : 1), 9, 19, 5, main); ci(-14.500, -12 + arm * (throwing ? .2 : 1), 4.500, skin); rr(10, -30 - arm * (cry ? -1 : 1) + (throwing ? -14 : 0), 9, 19, 5, main); ci(14.500, -12 - arm * (cry ? -1 : 1) + (throwing ? -14 : 0), 4.500, skin);
+    const throwing = !doc && o.throwCd > (o.bot ? 3.5 : 1.7), arm = cry || mad ? -16 : throwing ? -14 : sw * 5;
+    rr(-19, -30 + arm * (throwing ? .2 : 1), 9, 19, 5, main); ci(-14.500, -12 + arm * (throwing ? .2 : 1), 4.500, skin); rr(10, -30 - arm * (cry || mad ? -1 : 1) + (throwing ? -14 : 0), 9, 19, 5, main); ci(14.500, -12 - arm * (cry || mad ? -1 : 1) + (throwing ? -14 : 0), 4.500, skin);
     rr(-14, -33, 28, 28, 10, main);
     if (doc) { if (!up) { g.fillStyle = '#4fd0c5'; g.beginPath(); g.moveTo(-6, -33); g.lineTo(6, -33); g.lineTo(0, -19); g.fill(); g.strokeStyle = '#33234f'; g.lineWidth = 2.200; g.beginPath(); g.arc(0, -29, 7, .2, 2.9); g.stroke(); ci(6, -20, 2.600, '#33234f'); rr(-11, -20, 7, 7, 2, '#dfe6ee'); line([[-8, -24], [-8, -18]], '#e63950', 2); } g.fillStyle = '#dfe6ee'; g.fillRect(-.8, -18, 1.600, 12); }
     else for (let i = 0; i < 4; i++) ci(-7 + (i % 2) * 14, -25 + (i >> 1) * 11, 2.600, k.p2);
     // baş
     const hy = -48; const hair = doc ? '#4a2718' : k.h;
-    if (doc) { ci(-lx * .8, hy - 20, 8.500, hair); ci(-lx * .8, hy - 20, 4, '#ff7a9c'); }
+    if (mad) { g.fillStyle = hair; for (let i = -3; i <= 3; i++) { const a = i * .42, j = still ? 0 : Math.sin(T * 30 + i * 2) * 2; g.beginPath(); g.moveTo(Math.sin(a - .2) * 16, hy - Math.cos(a - .2) * 14); g.lineTo(Math.sin(a) * (34 + j), hy - Math.cos(a) * (34 + j)); g.lineTo(Math.sin(a + .2) * 16, hy - Math.cos(a + .2) * 14); g.fill(); } }
+    else if (doc) { ci(-lx * .8, hy - 20, 8.500, hair); ci(-lx * .8, hy - 20, 4, '#ff7a9c'); if (tense) for (const a of [-1, 1]) line([[a * 12, hy - 14], [a * 21, hy - 24], [a * 25, hy - 18]], hair, 2.600); }
+    if (mad || tense) for (const s of [-1, 1]) for (let i = 0; i < (mad ? 3 : 1); i++) { const t = (T * (mad ? 2.200 : 1) + i / 3) % 1; ci(s * (21 + t * 22), hy - 2 - t * 14, 4 + t * 6, `rgba(255,255,255,${.85 - t * .85})`); }
     if (k && k.st === 1) { ci(-19, hy - 2 + sw * 2, 7.500, hair, 10); ci(19, hy - 2 - sw * 2, 7.500, hair, 10); }
     if (k && k.st === 4) { ci(-13, hy - 15, 8, hair); ci(13, hy - 15, 8, hair); }
     ci(0, hy, 18.500, hair, 18); if (!up) { ci(lx * .5, hy + 3, 16, skin, 14.500); ci(-16.500 + lx * .2, hy + 3, 3.500, skin); ci(16.500 + lx * .2, hy + 3, 3.500, skin); }
@@ -86,20 +90,22 @@ const Ciz = (() => {
     if (k && (k.st === 0 || k.st === 3)) { g.fillStyle = hair; for (const a of k.st ? [-9, 0, 9] : [-4, 4]) { g.beginPath(); g.moveTo(a - 5, hy - 14); g.lineTo(a + (k.st ? a * .3 : 3), hy - 27); g.lineTo(a + 5, hy - 14); g.fill(); } }
     if (!up) {
       const e = '#33203a', ex = lx, y = hy + 3 + (o.fy > .5 ? 1.500 : 0);
-      if (asleep || cry || hurt) { for (const s of [-1, 1]) { g.strokeStyle = e; g.lineWidth = 2.400; g.lineCap = 'round'; g.beginPath(); if (hurt) { g.moveTo(ex + s * 6.500 - 3, y - 3); g.lineTo(ex + s * 6.500 + 3, y + 1); g.moveTo(ex + s * 6.500 + 3, y - 3); g.lineTo(ex + s * 6.500 - 3, y + 1); } else g.arc(ex + s * 6.500, y - 2, 3.400, cry ? Math.PI : 0, cry ? TAU : Math.PI); g.stroke(); } }
+      if (mad) { for (const s of [-1, 1]) { ci(ex + s * 7, y - 1, 6, '#fff', 6.500); ci(ex + s * 7 + Math.sin(T * 25) * 1.500, y - 1, 2, e); line([[ex + s * 13, y - 12], [ex + s * 2.500, y - 6]], hair, 3.200); } ci(ex, y + 8, 6.500, '#7a2038', 5 + Math.sin(T * 22) * 1.500); rr(ex - 5, y + 4, 10, 2.600, 1, '#fff'); }
+      else if (asleep || cry || hurt) { for (const s of [-1, 1]) { g.strokeStyle = e; g.lineWidth = 2.400; g.lineCap = 'round'; g.beginPath(); if (hurt) { g.moveTo(ex + s * 6.500 - 3, y - 3); g.lineTo(ex + s * 6.500 + 3, y + 1); g.moveTo(ex + s * 6.500 + 3, y - 3); g.lineTo(ex + s * 6.500 - 3, y + 1); } else g.arc(ex + s * 6.500, y - 2, 3.400, cry ? Math.PI : 0, cry ? TAU : Math.PI); g.stroke(); } }
       else { const bl = (T + (o.i || 7) * .7) % 3.300 < .1 ? .15 : 1; for (const s of [-1, 1]) { ci(ex + s * 6.500, y - 1, doc ? 2.700 : 3.300, e, (doc ? 3 : 3.900) * bl); if (bl === 1) ci(ex + s * 6.500 + 1, y - 2.500, 1.100, '#fff'); if (doc) { g.strokeStyle = '#b27a86'; g.lineWidth = 1.700; g.beginPath(); g.arc(ex + s * 6.500, y + 1, 4, .4, 2.700); g.stroke(); } else line([[ex + s * 10, y - 8], [ex + s * 3.500, y - 6]], hair, 2.200); } }
       if (!doc) { ci(ex - 10, y + 5, 3.400, '#ff7a7a66', 2.300); ci(ex + 10, y + 5, 3.400, '#ff7a7a66', 2.300); }
-      if (cry) { ci(ex, y + 8, 5.500, '#7a2038', 5 + Math.sin(T * 20)); ci(ex, y + 10.500, 3.300, '#ff7a8a', 2); for (const s of [-1, 1]) for (const q of [0, .5]) { const t = (T * 1.800 + q) % 1; ci(ex + s * (8 + t * 13), y + 1 + t * t * 20 - t * 7, 3 * (1 - t * .5), '#6bd2ff'); } }
+      if (mad) {} else if (cry) { ci(ex, y + 8, 5.500, '#7a2038', 5 + Math.sin(T * 20)); ci(ex, y + 10.500, 3.300, '#ff7a8a', 2); for (const s of [-1, 1]) for (const q of [0, .5]) { const t = (T * 1.800 + q) % 1; ci(ex + s * (8 + t * 13), y + 1 + t * t * 20 - t * 7, 3 * (1 - t * .5), '#6bd2ff'); } }
       else if (o.med === 2) { ci(ex + 9, y + 6, 6.500, skin, 5.800); g.strokeStyle = '#c4785e'; g.lineWidth = 1.600; g.beginPath(); g.arc(ex + 9, y + 6, 6, -.6, 1.900); g.stroke(); line([[ex - 4, y + 8], [ex + 2, y + 7]], e, 2.200); }
       else { g.strokeStyle = e; g.lineWidth = 2.200; g.beginPath(); if (doc) { const talk = o.ch || o.pick ? Math.abs(Math.sin(T * 14)) * 3 : 0; if (talk) ci(ex, y + 7, 3, '#7a2038', talk); else { g.arc(ex, y + 6, 3, .3, 2.800); g.stroke(); } } else { g.arc(ex, y + 5, 5, .15, 3); g.stroke(); } }
     }
     if (doc && o.tray) { rr(-16, -24, 32, 6, 3, '#9fb0c4'); for (let i = 0; i < 3; i++) rr(-12 + i * 9, -31, 6, 8, 2, ['#ff7a9c', '#fff', '#ffc83d'][i]); }
     g.restore();
     if (doc && o.tea > 0) for (let i = 0; i < 3; i++) { const t = (T * 2 + i / 3) % 1; ci(o.x - o.fx * (20 + t * 26), o.y - 10 - o.fy * t * 26, 5 * (1 - t), '#fff8'); }
+    if (o.tired > 0 && o.dashT <= 0 && !asleep) for (const s of [-1, 1]) { const t = (T * 2.500 + (s + 1) / 4) % 1; ci(o.x + s * (20 + t * 12), o.y - 58 - t * 12, 4.500 * (1 - t) + 1, '#8fdcff'); }
     if (asleep) for (let i = 0; i < 2; i++) { const t = (T * .5 + i * .5) % 1; g.globalAlpha = 1 - t; text('z', o.x + 22 + t * 14, o.y - 52 - t * 30, 18 + t * 10, '#fff', 'center', '#33234f'); g.globalAlpha = 1; }
   }
   function need(k, S, doc) {
-    if (k.calm > 0 || k.held) return; const y = k.y - 88; if (k.med === 2) { rr(k.x - 26, y - 24, 52, 48, 16, '#fff'); icon('ilac', k.x, y, 32, '#e63950', 2.600); return; }
+    if (k.calm > 0 || k.held || k.hid > 0) return; const y = k.y - 88; if (k.med === 2) { rr(k.x - 26, y - 24, 52, 48, 16, '#fff'); icon('ilac', k.x, y, 32, '#e63950', 2.600); return; }
     if (k.med === 1) { ci(k.x, y, 18, '#fff'); icon('ilac', k.x, y, 24, '#e63950', 2.800); }
   }
   const ring = (x, y, p, c, r = 26) => { g.lineCap = 'round'; g.strokeStyle = '#1d1133aa'; g.lineWidth = 11; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); g.strokeStyle = c; g.lineWidth = 7; g.beginPath(); g.arc(x, y, r, -TAU / 4, -TAU / 4 + TAU * Math.min(1, p)); g.stroke(); };
@@ -118,6 +124,7 @@ const Ciz = (() => {
     for (const f of FURN) items.push([f.y + f.h, () => furn(f, S)]);
     for (const w of WALLS) items.push([w.y + w.h, () => { rr(w.x, w.y - 26, w.w, w.h + 26, 5, '#5a3d8c'); rr(w.x, w.y - 26, w.w, w.h, 5, '#8c68c6'); }]);
     const kale = S.spots.find(s => s.id === 'kale'); if (kale.on) items.push([kale.y + 10, () => spotFx(kale)]);
+    for (const k of S.kids) if (k.decoy > 0) { const h = NobetSim.HOMES[k.i], c = KIDS[k.i]; items.push([h.y + 4, () => { g.globalAlpha = Math.min(1, k.decoy); rr(h.x - 20, h.y - 22, 40, 26, 10, '#fff'); rr(h.x - 16, h.y - 46, 32, 26, 10, c.p); ci(h.x - 6, h.y - 34, 2.500, '#33203a'); ci(h.x + 6, h.y - 34, 2.500, '#33203a'); line([[h.x - 5, h.y - 27], [h.x + 5, h.y - 27]], '#33203a', 2); g.globalAlpha = 1; }]); }
     for (const k of S.kids) items.push([k.y + 10, () => person(k, KIDS[k.i], S)]); items.push([S.doc.y + 10, () => person(S.doc, null, S)]);
     for (const o of S.shots) items.push([o.y + 30, () => shot(o)]);
     items.sort((a, b) => a[0] - b[0]); for (const i of items) i[1]();
@@ -127,11 +134,13 @@ const Ciz = (() => {
     for (const s of S.spots) if (s.prog > 0) { ring(s.x, s.y - 66, s.prog, '#ff7a9c'); if (s.two && s.who < 2) text('1 kişi daha!', s.x, s.y - 106, 24, '#fff', 'center', '#a13fd0'); }
     const d = S.doc; if (d.actT > 0) ring(d.x, d.y - 106, d.actT / d.actDur, '#4fd0c5'); if (d.ch) { ring(d.x, d.y - 108, d.ch.t / d.ch.dur, COL[NobetSim.TOOLS[d.ch.tool]], 30); icon(NobetSim.TOOLS[d.ch.tool], d.x, d.y - 108, 32, '#fff'); }
     if (role === 'doc' && !d.pick && !d.ch) { // en yakın uyanık çocuğu göster
-      let k = null, bd = 1e9; for (const q of S.kids) { const e = NobetSim.dist(q, d); if (!q.calm && q.med !== 1 && q.med !== 2 && e < bd) { bd = e; k = q; } }
+      let k = null, bd = 1e9; for (const q of S.kids) { const e = NobetSim.dist(q, d); if (!q.calm && !(q.hid > 0) && q.med !== 1 && q.med !== 2 && e < bd) { bd = e; k = q; } }
       if (k) { const y = k.y - 84 + (still ? 0 : Math.sin(T * 7) * 5); g.fillStyle = '#fff'; g.strokeStyle = '#2b1b47'; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath(); g.moveTo(k.x - 15, y - 16); g.lineTo(k.x + 15, y - 16); g.lineTo(k.x, y + 4); g.closePath(); g.stroke(); g.fill(); }
     }
     for (const p of parts) { g.globalAlpha = Math.min(1, p.life * 2); if (p.text) text(p.text, p.x, p.y, p.s, p.c, 'center', '#2b1b47'); else if (p.kind != null) shot({ x: p.x, y: p.y, kind: p.kind, r: p.r }, 4); else ci(p.x, p.y, p.s, p.c); } g.globalAlpha = 1;
     for (const b of bubbles) { const w = b.w || (g.font = "800 22px 'Baloo 2',system-ui", b.w = g.measureText(b.text).width + 30), x = Math.max(w / 2 + 36, Math.min(1244 - w / 2, b.o.x)), y = Math.max(76, b.o.y - 128); g.globalAlpha = Math.min(1, b.life * 4); rr(x - w / 2, y - 20, w, 40, 16, '#fff'); g.beginPath(); g.moveTo(b.o.x - 8, y + 19); g.lineTo(b.o.x + 8, y + 19); g.lineTo(b.o.x, y + 31); g.fill(); text(b.text, x, y + 2, 22, '#2b1b47'); g.globalAlpha = 1; }
+    if (S.doc.rage > 0 && !still) { g.strokeStyle = '#ffffff55'; g.lineWidth = 5; for (let i = 0; i < 22; i++) { const a = i / 22 * TAU + (T * 9 | 0) * .7, q = 330 + (i * 53) % 90; g.beginPath(); g.moveTo(d.x + Math.cos(a) * q, d.y - 30 + Math.sin(a) * q * .7); g.lineTo(d.x + Math.cos(a) * 1300, d.y - 30 + Math.sin(a) * 910); g.stroke(); } }
+    if (S.flash > 0) { g.fillStyle = `rgba(225,235,255,${still ? .2 : S.flash * .75})`; g.fillRect(-view.ox, -view.oy, view.w, view.h); }
     if (S.chaos > 70) { const a = (S.chaos - 70) / 30 * (still ? .4 : .3 + Math.sin(T * 7) * .15); g.strokeStyle = `rgba(255,50,80,${a})`; g.lineWidth = 46; g.strokeRect(-view.ox, -view.oy, view.w, view.h); }
   }
   return { frame, svg, COL };
