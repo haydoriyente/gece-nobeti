@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { FURN, HAR, FENER, izl, kis, kar, yum } from './ayar.js';
 import { ORT, servisMalz } from './golge.js';
-import { IsikAlani, dipDoku } from './isik.js';
+import { IsikAlani, Huzme, dipDoku } from './isik.js';
 import { servisKur, DIKLER, LAMBA, SAAT, GECE, PENCERE, YORGAN } from './servis.js';
 import { Yigin } from './geo.js';
 import { yaramazlikKur, SICAK } from './yaramazlik.js';
@@ -30,7 +30,7 @@ function kur() {
   D.kapi = isik.ekle('kapi', 1240, 415, 170, '#ffc078', .55); D.servis = new T.Mesh(servisKur(), servisMalz()); D.servis.castShadow = D.servis.receiveShadow = true; D.servis.frustumCulled = false; s.add(D.servis); D.servis.material.uniforms.uEsya.value = 0; { const g = D.servis.geometry, u = g.userData; D.servis.onBeforeShadow = () => g.setDrawRange(u.ince, u.kaba); D.servis.onAfterShadow = () => g.setDrawRange(0, u.ince); }
   D.saat = [[11.5, 1.5], [7.5, 2.4]].map(([b, w]) => { const y = new Yigin(); y.kutu(0, -1.5, 0, w, b, 1, { c: '#3a3148', b: .3 }); const m = new T.Mesh(y.bitir(), D.servis.material); m.position.set(SAAT.x, SAAT.y, 112); s.add(m); return m; }); // yelkovan, akrep: nöbetin saatini gösterir
   D.yar = yaramazlikKur(s, isik); isik.kur(); ORT.tIsik.value = isik.hedef.texture; ORT.tDip.value = dipDoku(DIKLER, PENCERE);
-  D.ef = new Efekt(s); D.es = new Esya(s); D.yuz = yuzDoku(1); kaliteAyar(kalite);
+  D.huz = new Huzme(s); D.ef = new Efekt(s); D.es = new Esya(s); D.yuz = yuzDoku(1); kaliteAyar(kalite);
 }
 function karakter(i) {
   if (!D.kar[i]) { const k = D.kar[i] = new Karakter(i, D.yuz); D.can[i] = new Canli(k, i); k.grup.visible = false; D.s.add(k.grup); if (i === 5) { D.es.tepsi.visible = false; D.es.tepsi.scale.setScalar(37); D.s.add(D.es.tepsi); } }
@@ -82,10 +82,11 @@ function kisiler(S, o, dt) {
     karakter(5); gor.add(5); const c = D.can[5], g = D.kar[5].grup, co = cos(c.yon), si = sin(c.yon); c.doktor(d, S, t, dt); g.visible = true; g.updateMatrixWorld(true); const x = g.position.x, z = g.position.z; ef.golge.koy(x, 1.5, z + 2, 74, 56, 0, '#080a1c', .8); D.es.tepsi.visible = !!d.tray; if (d.tray) { V.set(.13, -.36, .20).applyMatrix4(D.kar[5].kemik[KM.onL].matrixWorld); D.es.tepsi.position.copy(V); D.es.tepsi.rotation.set(0, c.yon, sin(t * 9) * .04); } c.kar.malz.uniforms.uKimlikR.value.set(KIM[5] / 255, 0, 0);
     // fener: ışık alanındaki koni + ucunda hale
     const duz = !(d.slipT > 0 || d.stun > 0); D.fyon = D.fyon ?? c.yon; let f = (c.yon - D.fyon) % (2 * PI); if (f > PI) f -= 2 * PI; if (f < -PI) f += 2 * PI; D.fyon += f * (1 - Math.exp(-(duz ? 22 : 4) * dt)); const yon = PI / 2 - D.fyon - (duz ? 0 : sin(t * 9) * .5), tit = (1 - .05 * sin(t * 23) * sin(t * 7)) * (D.karan > .3 && sin(t * 3.1) > .985 ? .5 : 1);
-    D.isik.fenerKur(x, z, yon, FENER.r, FENER.aci, FENER.yakin, (kar(.80, 1.5, D.karan) + D.kiz * .45) * tit, kar(.10, .30, D.karan), fen); if (!d.pick && !d.ch) V.set(...FENER_UC).applyMatrix4(D.kar[5].kemik[KM.onR].matrixWorld), ef.hale.koy(V.x, V.y, V.z, 30, 30, 0, D.kiz > .5 ? '#ff5a3a' : '#ffe9bd', .85);
+    D.isik.fenerKur(x, z, yon, FENER.r, FENER.aci, FENER.yakin, (kar(.85, 2.3, D.karan) + D.kiz * .45) * tit, kar(.10, .24, D.karan), fen); V.set(...FENER_UC).applyMatrix4(D.kar[5].kemik[KM.onR].matrixWorld); const el = d.pick || d.ch; if (!el) ef.hale.koy(V.x, V.y, V.z, 30 + 14 * D.karan, 30 + 14 * D.karan, 0, D.kiz > .5 ? '#ff5a3a' : '#ffe9bd', .85);
+    D.huz.kur(V, x, z, yon, FENER.aci, FENER.r * .92, el ? 0 : (kar(.16, .40, D.karan) + D.kiz * .10) * tit, ORT.uFener.value);
     const gergin = d.rage > 0 ? 1 : kis(((d.nerve || 0) - 60) / 40) * .75; if (gergin > 0 && dt > 0) { c.buh = (c.buh || 0) + dt * (d.rage > 0 ? 7 : 1.5 + 5 * gergin); while (c.buh > 1) { c.buh--; c.kemikYer(KM.bas, V); const e = Math.random() < .5 ? -1 : 1; ef.at({ x: V.x + co * e * 18, y: V.y + 16, z: V.z - si * e * 18, vx: co * e * 105 * gergin, vz: -si * e * 105 * gergin, vy: 34, g: -30, k: 3, s: 2.6 + 2 * gergin, om: .42, c: '#f4f0ff', buyu: 1 }); } }
     if (d.stun > 0 || d.slipT > 0) yildizlar(c, t); toz(c, d.lungeT > 0 ? 40 : c.savrul > .5 ? 22 : d.rage > 0 ? 16 : d.tea > 0 ? 10 : 0, dt, x, z);
-  } else { D.isik.renk[0].set(0, 0, 0, 0); D.es.tepsi.visible = false; }
+  } else { D.isik.renk[0].set(0, 0, 0, 0); D.huz.ag.visible = false; D.es.tepsi.visible = false; }
   for (let i = 0; i < 6; i++) if (D.kar[i] && !gor.has(i)) { D.kar[i].grup.visible = false; D.can[i].x = null; }
 }
 // Basılacak yerler: rolüne göre ince yer halkası
@@ -110,6 +111,7 @@ window.Sahne = {
   kare(S, o = {}) {
     if (!R || kayip || !S) return; const t0 = performance.now(), dt = kis(o.dt || 0, 0, .1); D.t = o.clock != null ? o.clock : D.t + dt; ORT.uZaman.value = D.t % 1000;
     ortam(S, dt); D.ef.sade = !!o.sade; D.ef.kare(dt); D.es.bas(); D.es.kare(S, D.t, dt, D.ef); D.yar.kare(S, D.t, dt, D.karan); D.rol = o.role; haleler(S); kisiler(S, o, dt); yerler(S, o); D.ef.bit(); D.es.bit(); kamera(S, o, dt);
+    if (TEST.kimlik) for (const m of [D.ef.hale.ag, D.ef.golge.ag, D.huz.ag]) m.visible = false; // ölçüm: ışık ve gölge kimlik rengini bozmasın (tuzak halkası eşya sayılır, kalır)
     R.info.reset(); D.isik.ciz(R); R.setClearColor(TEST.kimlik ? '#000000' : '#0d1024', 1); R.render(D.s, D.kam); sonMs = kar(sonMs, performance.now() - t0, .1); otomatik(dt);
   },
   ekran(x, y, yukseklik = 0) { if (!D) return { x: 0, y: 0, icinde: false }; V.set(x, yukseklik, y).project(D.kam); const a = (V.x * .5 + .5) * W, b = (-V.y * .5 + .5) * H; return { x: a, y: b, icinde: V.z < 1 && a >= 0 && a <= W && b >= 0 && b <= H }; },

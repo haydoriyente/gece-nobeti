@@ -51,7 +51,8 @@ const Ust = (() => {
     const g = O.ekran(p.x, p.y, 40), K = O.kenar, T = O.kume, sag = T.x > O.W / 2; let x = kis(g.x, K.l, O.W - K.r), y = kis(g.y, abs(x - O.W / 2) < O.orta.w ? O.orta.t + 18 : K.t, O.H - K.b);
     if (x > T.x - 20 && x < T.x + T.w + 20 && y > T.y - 20) { if (g.y > O.H - K.b && !(g.x > O.W || g.x < 0)) x = sag ? T.x - 20 : T.x + T.w + 20; else y = T.y - 20; }
     const dik = y === K.t || y === O.H - K.b || y === O.orta.t + 18, A = [0, 42, -42, 84, -84, 126, -126].map(d => dik ? [x + d, y - 19] : [x, y + d - 19]), q = yerlestir(o.sahip || p, A, 38, 38); if (!q) return false; [x, y] = [q[0], q[1] + 19];
-    const e = al('im'); doldur(e, { ...o, prog: 0 }); sinif(e, 'dis', true); sinif(e, 'u-iri', false); yaz(e, 'not', '', v => { e.q('.u-not').textContent = v; });
+    const e = al('im'); doldur(e, { ...o, prog: 0 }); sinif(e, 'dis', Math.hypot(g.x - x, g.y - y) > 48); // dibindeyse oka gerek yok
+     sinif(e, 'u-iri', false); yaz(e, 'not', '', v => { e.q('.u-not').textContent = v; });
     yaz(e, 'aci', round(Math.atan2(g.y - y, g.x - x) * 20) / 20, v => { e.q('.ok').style.transform = `rotate(${v}rad) translateX(23px)`; }); tut(x - 19, y - 19, x + 19, y + 19); koy(e, x, y); return true;
   }
 

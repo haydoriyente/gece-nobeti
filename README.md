@@ -12,7 +12,8 @@ Kişiler ve olaylar kurgudur. Kâr amacı yoktur: reklam, satın alma ve serbest
 - **Tek başına:** 3 gece, doktor ya da çocuk olarak.
 - **Arkadaşlarla:** Takma adla başla, arkadaşını linkle çağır, lobide yerini seç.
 - **Doktor:** Çocuğu yakala, derdini oku, üç çözümden doğrusunu seç. TV, telefon, zil gibi işleri toparla. Sinir çubuğu dolarsa tepen atar.
-- **Çocuklar:** İşaretli yerlerde yaramazlık yap, doktoru vur, tuzak kur, arkadaşını kurtar. Yakalanınca çırpın.
+- **Çocuklar:** İşaretli yerlerde yaramazlık yap, doktoru vur, tuzak kur, arkadaşını kurtar. Yakalanınca çırpın. Farklı çocuklar 7 saniye içinde farklı odalarda yaramazlık açarsa zincir olur.
+- **Gece:** Bir kez elektrik gider, doktor yalnız fenerinin gördüğünü görür. Son 20 saniye iki kat sayılır.
 - Kaos dolarsa çocuklar, sabah olursa doktor kazanır.
 
 ## Belgeler

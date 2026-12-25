@@ -122,7 +122,7 @@ const Oyun = (() => {
   kok.addEventListener('contextmenu', e => e.preventDefault());
   // Kolun görüntüsü yalnız parmak basılıyken durur
   function kolCiz() {
-    let p = kol(); if (!p) for (const z of P) if (!z.b && !z.kart) p = z; const gor = !!p && mode === 'oyna' && cirp.hidden && (C || care.hidden) && perde.hidden; pad.classList.toggle('on', !!gor); if (!gor) return;
+    let p = kol(); if (!p) for (const z of P) if (!z.b && !z.kart) p = z; const gor = !!p && mode === 'oyna' && cirp.hidden && care.hidden && perde.hidden; pad.classList.toggle('on', !!gor); if (!gor) return;
     const r = kok.getBoundingClientRect(), c = cevir(p.x0 - (rot ? r.right : r.left), p.y0 - r.top), v = cevir(p.x - p.x0, p.y - p.y0), m = Math.min(1, IZ / (Math.hypot(v.x, v.y) || 1));
     pad.style.transform = `translate3d(${c.x / u}px,${c.y / u}px,0)`; nub.style.transform = `translate3d(${v.x * m / u}px,${v.y * m / u}px,0)`; pad.classList.toggle('yon', !!p.yon);
   }
@@ -272,7 +272,7 @@ const Oyun = (() => {
     toastT -= dt; if (toastT <= 0 && toastP) { toastP = 0; toastEl.classList.remove('on'); engelT = 0; }
     const k = S.kids[S.mi], cx = overAt ? null : C ? C.context() : role === 'doc' ? (d.pick || d.ch ? null : S.docContext()) : k.calm > 0 || k.held ? null : S.kidContext(k);
     yakin = cx && cx.key; set('lab', cx ? cx.label : '', v => { act.hidden = !v; if (v) { const [ad, ek] = v.split(' ('); act.innerHTML = svg(cx.s ? cx.s.id : cx.q ? cx.q.kind : IKON[cx.type]) + `<span>${ad}${ek ? `<small>${ek.replace(')', ' gerek')}</small>` : ''}</span>`; } else inp.act = false; engelT = 0; }); set('surer', !!cx && (role === 'doc' ? d.actT > 0 : k.actT > 0), v => act.classList.toggle('surer', v));
-    if (role === 'doc') { set('tus', !!(d.pick || d.ch || overAt), v => { tus.hidden = v; }); cool(T.dash, d.lungeCd, d.rage > 0 ? .8 : 2.6, false, S.kids.some(z => !(z.calm > 0) && !z.held && !(z.hid > 0) && dist(z, d) < 165)); }
+    if (role === 'doc') { set('tus', !!(d.pick || d.ch || overAt), v => { tus.hidden = v; }); cool(T.dash, d.lungeCd, d.rage > 0 ? .8 : 2.6, false, S.kids.some(z => !(z.calm > 0) && !z.held && !(z.hid > 0) && !z.gizli && dist(z, d) < 165)); }
     else {
       const held = !!k.held && !S.doc.ch && !overAt; set('cirp', held, v => { cirp.hidden = !v; tus.hidden = v; inp.tap = 0; engelT = 0; kolCiz(); }); const off = k.calm > 0 || overAt;
       cool(T.throw, k.throwCd, k.i === 3 ? 1.3 : 2.1, off, dist(k, d) < 330 && !(d.hurt > 0)); cool(T.dash, k.dashCd, 3.2, off, dist(k, d) < 130); cool(T.trap, S.canTrap(k) ? 0 : S.traps.some(z => z.by === k.id) ? 1 : Math.max(.3, k.trapCd / 7), 1, off); cool(T.cry, k.cryCd, 12, off);
@@ -329,7 +329,7 @@ const Oyun = (() => {
   // Göstergelerin kapladığı yerler: balon ve oklar buralara girmez. Değişince ve saniyede birkaç kez ölçülür.
   function engeller(dt) {
     if ((engelT -= dt) > 0 || mode !== 'oyna') return engel; const r = kok.getBoundingClientRect(); engelT = r.width ? .25 : 0;
-    return engel = [q('.h-ust'), q('.h-kose'), toastP ? toastEl : null, care, act, cirp, rehber, ifadeEl, ...(tus.hidden ? [] : tus.children)].filter(e => e && !e.hidden).map(e => { const b = e.getBoundingClientRect(), p = 3; return (rot ? [b.top - r.top - p, r.right - b.right - p, b.bottom - r.top + p, r.right - b.left + p] : [b.left - r.left - p, b.top - r.top - p, b.right - r.left + p, b.bottom - r.top + p]).map(v => v / u); });
+    return engel = [q('.h-ust'), q('.h-kose'), toastP ? toastEl : null, care, act, cirp, rehber, ifadeEl, ...(tus.hidden ? [] : tus.children)].filter(e => e && !e.hidden).map(e => { const b = e.getBoundingClientRect(), p = e === act ? 16 : 3; /* büyüyerek açılır */ return (rot ? [b.top - r.top - p, r.right - b.right - p, b.bottom - r.top + p, r.right - b.left + p] : [b.left - r.left - p, b.top - r.top - p, b.right - r.left + p, b.bottom - r.top + p]).map(v => v / u); });
   }
   const kume = () => { const w = role === 'doc' ? 104 : 172, h = role === 'doc' ? 104 : 164, pl = view.pl / u, pr = view.pr / u, pb = view.pb / u; return { x: yerSol ? 0 : W / u - w - pr, y: H / u - h - pb, w: w + (yerSol ? pl : pr), h: h + pb }; };
 

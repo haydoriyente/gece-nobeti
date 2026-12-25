@@ -493,12 +493,12 @@ const ikon = (ad, stil, renk, sinif = '') => { const e = yer(h('span.na-ikon' + 
 const surukle = av => { const git = (e, n) => { e.style.setProperty('--git', n); return e; }; // parmak nereye giderse karakter oraya
   return [h('span.na-yol', { style: 'left:22%;right:26%;bottom:17%' }), git(oy(av, 'mutlu', { left: '6%', bottom: '30%' }, '.kucuk.kay'), 'min(56cqh,48cqw)'), git(yer(h('span.na-parmak.kay', null, ic('el')), { left: '14%', bottom: '5%' }), '46cqw')]; };
 const NASIL = {
-  doc: [['Bas ve sürükle', 'Ekranın herhangi bir yerine bas, parmağını sürükle: doktor o yöne koşar. Değdiğin çocuğu yakalarsın, uzaktakine Atıl.', () => surukle(5)],
+  doc: [['Bas ve sürükle', 'Ekranın herhangi bir yerine bas, parmağını sürükle: doktor o yöne koşar. Çocuğa yaklaşınca Atıl; ıskalarsan sersemlersin.', () => surukle(5)],
     ['Derdini çöz', 'Yakaladığın çocuk derdini söyler. Üç seçenekten ona iyi geleni seç, yatağına dönsün.', () => [oy(1, 'uyku', { left: '0', right: '0', margin: '0 auto', bottom: '37%' }, '.kucuk'), h('div.na-secenek', null, ['melatonin', 'sohbet', 'oyun'].map((a, i) => ikon(a, null, Simge.COL[a], i === 1 ? '.dogru' : '')))]],
-    ['Sinirini koru', 'Televizyon ve telefon kaosu büyütür. Yanına git, çıkan tuşa bas. Sinirin dolarsa tepen atar.', () => [oy(5, 'kizgin', { left: '0', right: '0', margin: '0 auto' }), ikon('tv', { left: '9%', top: '16%' }), ikon('telefon', { right: '9%', top: '16%' })]]],
-  kid: [['Bas ve sürükle', 'Ekranın herhangi bir yerine bas, parmağını sürükle: çocuk o yöne koşar. İşaretli yerde dur, çıkan tuşa bas, ortalık karışsın.', () => surukle(2)],
-    ['Doktordan kaç', 'Yakalanırsan tuşa hızlı hızlı bas, çırpın. Arkadaşın doktoru terlikle vurursa daha çabuk kurtulursun.', () => [oy(5, 'kizgin', { left: '4%' }), oy(0, 'saskin', { right: '6%' }, '.kucuk')]],
-    ['Tuzak kur', 'Koridora sabun, araba ya da ördek bırak. Doktor basınca kayar.', () => [oy(5, 'saskin', { left: '0', right: '0', margin: '0 auto' }), ikon('sabun', { left: '9%', bottom: '10%' }), ikon('ordek', { right: '9%', bottom: '10%' })]]],
+    ['Kaosu düşük tut', 'Açık yaramazlıkları kapat; önce en son açılanı, zincir kopsun. Elektrik giderse çocukları fenerinle ara.', () => [oy(5, 'kizgin', { left: '0', right: '0', margin: '0 auto' }), ikon('tv', { left: '9%', top: '16%' }), ikon('zil', { right: '9%', top: '16%' })]]],
+  kid: [['Bas ve sürükle', 'Ekranın herhangi bir yerine bas, parmağını sürükle: çocuk o yöne koşar. İşaretli yerde çıkan tuşa bas, kaos büyüsün.', () => surukle(2)],
+    ['Zincir yapın', 'Farklı çocuklar 7 saniye içinde farklı odalarda yaramazlık açarsa zincir olur, kaos katlanır.', () => [h('span.na-yol', { style: 'left:24%;right:24%;top:calc(14% + 28px)' }), ikon('tv', { left: '16%', top: '14%' }), ikon('kale', { right: '16%', top: '14%' }), oy(4, 'mutlu', { left: '5%' }, '.kucuk'), oy(3, 'mutlu', { right: '5%' }, '.kucuk')]],
+    ['Doktordan kaç', 'Köşelerden dönerek kaç. Yakalanırsan çırpın; arkadaşın doktoru terlikle vurursa kurtulursun.', () => [oy(5, 'kizgin', { left: '4%' }), oy(0, 'saskin', { right: '6%' }, '.kucuk')]]],
 };
 let naRol = 'doc', naI = 0, naBitti = null;
 function nasil(r, zorla) { if (!zorla && depo.al('nb-nasil-' + r)) return Promise.resolve(); naSon(); return new Promise(ok => { naRol = r; naI = 0; naBitti = ok; naCiz(); ac('s-nasil'); }); }

@@ -4,7 +4,7 @@ import * as T from 'three';
 import { WALLS, HAR, IC } from './ayar.js';
 
 const EN = 24, KATMAN = 3, KENAR = [{ x: -200, y: IC.z1, w: 2000, h: 60 }, { x: -200, y: IC.z0 - 60, w: 2000, h: 60 }, { x: IC.x0 - 60, y: 0, w: 60, h: 900 }, { x: IC.x1, y: 0, w: 60, h: 900 }], ENGEL = WALLS.concat(KENAR);
-function isin(ox, oy, dx, dy, r, D) { // en yakın engele uzaklık
+export function isin(ox, oy, dx, dy, r, D) { // en yakın engele uzaklık
   let t = r; for (const s of ENGEL) { let a = -1e9, b = 1e9; if (Math.abs(dx) > 1e-6) { const p = (s.x - ox) / dx, q = (s.x + s.w - ox) / dx; a = Math.max(a, Math.min(p, q)); b = Math.min(b, Math.max(p, q)); } else if (ox < s.x || ox > s.x + s.w) continue; if (Math.abs(dy) > 1e-6) { const p = (s.y - oy) / dy, q = (s.y + s.h - oy) / dy; a = Math.max(a, Math.min(p, q)); b = Math.min(b, Math.max(p, q)); } else if (oy < s.y || oy > s.y + s.h) continue; if (b >= a && b > 0 && a < t) t = Math.max(0, a); }
   if (D) for (const c of D) { const px = c.x - ox, py = c.y - oy, k = px * dx + py * dy; if (k < 8 || k > t) continue; const d2 = px * px + py * py - k * k; if (d2 < c.r * c.r) t = Math.min(t, k + 4); }
   return t;
@@ -51,6 +51,21 @@ export class IsikAlani {
     this.renk[0].set(0, 0, 0, guc / KATMAN); this.malz.uniforms.uYon.value.set(dx, dy, Math.cos(yari * 1.03), Math.cos(yari * .84)); this.malz.uniforms.uYak.value.set(r / yakin, yakGuc);
   }
   ciz(R) { for (const l of this.isik) this.renk[l.no].set(l.renk.r, l.renk.g, l.renk.b, 0).multiplyScalar(Math.max(0, l.guc) / KATMAN); const e = R.getRenderTarget(); R.setRenderTarget(this.hedef); R.setClearColor(0, 0); R.clear(true, false, false); R.render(this.sahne, this.kam); R.setRenderTarget(e); }
+}
+// Havadaki huzme: fenerin camından yere inen yumuşak ışık yelpazesi; yönü bir bakışta okutur
+export class Huzme {
+  constructor(sahne, n = 10) {
+    this.n = n; const g = new T.BufferGeometry(), I = [], U = []; for (let i = 0; i <= n; i++) { U.push(0, i / n * 2 - 1, 1, i / n * 2 - 1); if (i < n) { const o = i * 2; I.push(o, o + 1, o + 3, o, o + 3, o + 2); } }
+    this.pos = new T.BufferAttribute(new Float32Array((n + 1) * 6), 3); this.pos.setUsage(T.DynamicDrawUsage); this.uv = new T.BufferAttribute(new Float32Array(U), 2); this.uv.setUsage(T.DynamicDrawUsage); g.setAttribute('position', this.pos); g.setAttribute('uv', this.uv); g.setIndex(I);
+    this.malz = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { uR: { value: new T.Color() }, uG: { value: 0 } }, vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: 'varying vec2 vU; uniform vec3 uR; uniform float uG; void main(){ float u = clamp(vU.x, 0., 1.), k = max(0., 1. - vU.y * vU.y); gl_FragColor = vec4(uR * uG * pow(1. - u, 1.7) * k * k * smoothstep(0., .04, u), 1.); }' });
+    this.ag = new T.Mesh(g, this.malz); this.ag.frustumCulled = false; this.ag.renderOrder = 5; sahne.add(this.ag);
+  }
+  kur(uc, x, z, yon, yari, r, guc, renk) { // uc: fenerin camı (dünya)
+    const P = this.pos.array, U = this.uv.array, dx = -Math.sin(yon), dz = Math.cos(yon); this.ag.visible = guc > .01; if (!this.ag.visible) return;
+    for (let i = 0; i <= this.n; i++) { const v = i / this.n * 2 - 1, a = yon + v * yari * .92, d = Math.min(isin(x, z, Math.cos(a), Math.sin(a), r), r), o = i * 6; P[o] = uc.x + dx * v * 4; P[o + 1] = uc.y; P[o + 2] = uc.z + dz * v * 4; P[o + 3] = x + Math.cos(a) * d; P[o + 4] = Math.max(4, uc.y * (1 - d / r)); P[o + 5] = z + Math.sin(a) * d; U[i * 4 + 2] = d / r; }
+    this.pos.needsUpdate = this.uv.needsUpdate = true; this.malz.uniforms.uR.value.copy(renk); this.malz.uniforms.uG.value = guc;
+  }
 }
 // Dip karartması: duvar ve eşya çevresinde yumuşak temas gölgesi (bir kez hesaplanır)
 // G kanalı: pencereden zemine düşen ay ışığı (kayık dikdörtgen, ortada çıta gölgesi)

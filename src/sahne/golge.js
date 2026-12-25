@@ -100,12 +100,13 @@ float bol(float d){ float w = fwidth(d) * .75 + 1e-5; return smoothstep(-w, w, d
 vec4 parca(vec2 p, vec2 mer, vec2 boy, vec4 h){ vec2 q = (p - mer) / boy + .5; vec2 k = step(vec2(0.), q) * step(q, vec2(1.)); vec4 t = texture2D(tYuz, h.xy + clamp(q, .004, .996) * h.zw); return t * k.x * k.y; }
 void main(){
   vec3 N = normalize(vN), V = normalize(cameraPosition - vW), c = uA;
-  c = mix(c, uB, bol(vB.x)); c = mix(c, uE, bol(vB.w)); c = mix(c, uC, bol(vB.y)); float ten = bol(vB.z); c = mix(c, uD, ten); float parlak = 0.;
+  c = mix(c, uB, bol(vB.x)); c = mix(c, uE, bol(vB.w)); c = mix(c, uC, bol(vB.y)); float ten = bol(vB.z); c = mix(c, uD, ten); float parlak = 0., gozM = 0.;
   if (vY.x > -1.5) { // yüz: göz ve ağız ayrı hücre, bakış kaydırır
     vec2 p = vY;
     vec2 yk = vec2(abs(p.x) - .60, p.y + .26); c = mix(c, c * vec3(1.06, .52, .50) + vec3(.10, 0., .02), uAl * exp(-dot(yk, yk) * 26.) * .85);
     c = mix(c, vec3(.86, .16, .13), uKizar * .62);
-    vec4 z = parca(p, vec2(0., .06) + uBakis.xy, vec2(1.80, .90), uGoz); vec3 zr = z.rgb / max(z.a, .001); c = mix(c, zr * zr, z.a); parlak += z.a * .5;
+    vec4 z = parca(p, vec2(0., .06) + uBakis.xy, vec2(1.80, .90), uGoz); vec3 zr = z.rgb / max(z.a, .001); c = mix(c, zr * zr, z.a); parlak += z.a * .5; gozM = z.a * step(p.y - uBakis.y, .29); gozM *= smoothstep(.052, .074, length(vec2(abs(p.x - uBakis.x) - .39, (p.y - .05 - uBakis.y) * .85))); // karanlıkta parlayan göz: ortada bebek kalır, sevimli durur
+
     vec4 a = parca(p, vec2(0., -.46) + uBakis.xy * .8, vec2(.90, .90), uAgiz); zr = a.rgb / max(a.a, .001); c = mix(c, zr * zr, a.a);
   }
   float g = getShadowMask(), nl = dot(N, uAyYon), sar = saturate((nl + .42) / 1.42); sar *= mix(1., g, saturate(nl * 3. + .4));
@@ -113,15 +114,16 @@ void main(){
   float on = saturate(dot(N, normalize(vec3(.18, .55, .82))));                // karşıdan dolgu: yüz hep okunur
   vec3 ort = mix(uYer, uGok, N.y * .5 + .5);
   vec3 isik = ort * 1.25 * kapan + uAy * sar * 1.0 + (uGok * .75 + .10) * on;
-  float ob = max(max(L.r, L.g), L.b); isik += mix(vec3(ob), L.rgb, .45) * .30 + uFener * L.a * (.35 + .65 * on) * .85;
-  isik = max(isik * uParla, vec3(.24, .25, .32) * uTaban);                                       // karanlıkta bile seçilir
+  float ob = max(max(L.r, L.g), L.b); isik += mix(vec3(ob), L.rgb, .45) * .30 + uFener * min(L.a, 1.5) * (.35 + .65 * on) * .85;
+  isik = max(isik * uParla, vec3(.24, .25, .32) * (uTaban > 1.5 ? uTaban : mix(1., .80, uKar)));                                       // karanlıkta bile seçilir
   float dolu = saturate(1. - max(isik.r, max(isik.g, isik.b)) * .7);
   vec3 r = c * isik; r = mix(r, r * (c * 1.25 + .25), dolu * .55);             // gölge griye değil kendi doygununa düşer
   float fr = 1. - saturate(dot(N, V)), ay = saturate(dot(N, normalize(vec3(-.35, .55, -.75))) * .8 + .35);
-  r += pow(fr, 2.6) * ay * (vec3(.50, .62, 1.) * (.42 + uKar * .55)) + pow(fr, 1.6) * c * uTuy * .22 * (ort + uAy * .3);
+  r += pow(fr, 2.6) * ay * (vec3(.50, .62, 1.) * (.42 + uKar * .50)) + pow(fr, 1.6) * c * uTuy * .22 * (ort + uAy * .3);
   vec3 H = normalize(uAyYon + V); r += pow(saturate(dot(N, H)), 36.) * mix(.10, .20, ten) * uAy * g + pow(saturate(dot(N, normalize(vec3(-.2, .7, .7) + V))), 60.) * (parlak * .5 + .06);
   r += L.rgb * pow(fr, 2.) * .35;
   r = mix(r, r * vec3(1.06, .74, .72) + vec3(.08, 0., 0.), uKizar * (1. - ten) * .30);
+  if (uTaban < 1.5) r = mix(r, vec3(.78, .96, 1.) * 1.2, gozM * uKar * (1. - saturate(L.a * 2.5 - .2))); // karanlıkta gözler parlar
   r = mix(vec3(.012, .014, .028), r, uSol);                                    // karanlıktan belirme
   if (uKimlik > .5) { gl_FragColor = vec4(uKimlikR, 1.); return; }
   gl_FragColor = vec4(bitir(r), 1.);

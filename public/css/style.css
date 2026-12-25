@@ -385,6 +385,8 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
   .hos-form{gap:12px;max-width:480px} .koltuk .isim{font-size:19px} .koltuk .rol-yazi,.koltuk .cip,.ozellik,.rol span:last-child{font-size:16px} .son-liste li{min-height:68px} .rol{--w:min(36vw,270px)} .koltuk{--w:min(17vw,42vh,270px)} .koltuk.doktor{--w:min(19vw,46vh,300px)} .son-yildizi,.son-ust:has(.yildizlar:not(:empty))+.son-yildizi{--w:min(32vh,290px)} .son-ic{grid-template-rows:auto auto auto auto;row-gap:20px} .son-yildizi strong{font-size:28px} #ana-balon{bottom:min(54%,370px)}
 }
 @media (hover:hover){.tus:not([disabled]):hover{background:#ffd188} .tus.ikinci:hover,.lobi-basla .kare:hover,.ifadeler button:hover{background:var(--esya2)} .tus.kizil:hover{background:#ffb0a2} .kare:hover,.kisi .diger:hover,.satir:hover,.gece:not(.sira):hover{background:var(--zemin)} .gece:not(.sira):hover{background:var(--esya)} .yazi-tus:hover,.kapat:hover{color:var(--ay)} .avatar:not([aria-checked=true]):hover .kar{filter:brightness(.8) saturate(.8)}}
+/* iOS 15 gibi kapsayıcı birimi bilmeyen tarayıcılar */
+@supports not (width:1cqw){.kahraman .figur{--w:min(80vw,38vh)} .avatar .figur{--w:46px} .na-resim .figur{--w:min(40vw,150px)} .na-resim .figur.kucuk{--w:min(30vw,112px)} @media (orientation:landscape){.kahraman .figur{--w:min(40vw,62vh)}}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important} .tus.calisiyor::after,#serit .don,.kay,.kahraman .kar{animation:none!important}}
 
 /* --- gizlilik sayfası --- */
