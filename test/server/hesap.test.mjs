@@ -63,7 +63,7 @@ test('oda açma sınırı', async () => {
 
 test('paylaşım linkleri', async () => {
   const [a] = await uyeler(s, 'Dr. Ş-_x'), kod = await a.odaAc(0); const r = await fetch(`${s.url}/o/${kod.toLowerCase()}`), h = await r.text();
-  assert.equal(r.status, 200); assert.match(h, /<head><base href="\/">/); assert.match(h, /og:title" content="Dr. Ş-_x seni gece nöbetine çağırıyor"/); assert.match(h, new RegExp(`og:image" content="${s.url}/img/`)); assert.match(r.headers.get('content-security-policy'), /script-src 'self'/); assert.equal(r.headers.get('cache-control'), 'no-cache');
+  assert.equal(r.status, 200); assert.match(h, /<head><base href="\/">/); assert.match(h, /og:title" content="Dr. Ş-_x seni MANIGHT oynamaya çağırıyor"/); assert.match(h, new RegExp(`og:image" content="${s.url}/img/`)); assert.match(r.headers.get('content-security-policy'), /script-src 'self'/); assert.equal(r.headers.get('cache-control'), 'no-cache');
   assert.match(await (await fetch(`${s.url}/e/${a.id}`)).text(), /og:title" content="Dr. Ş-_x seni arkadaş eklemek istiyor"/); assert.equal((await fetch(`${s.url}/o/22222`)).status, 200, 'kapanmış oda linki de sayfayı açar'); assert.equal((await fetch(`${s.url}/e/2222222`)).status, 200);
   for (const y of ['/o/..%2f', '/o/%3Cscript%3E', '/e/abc', '/o/']) { const q = await fetch(s.url + y, { redirect: 'manual' }); assert.equal(q.status, 302, y); }
 });

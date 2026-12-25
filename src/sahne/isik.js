@@ -1,0 +1,56 @@
+// Işık alanı: servisin kuş bakışı ışık haritası. Her ışık, duvarların kestiği görüş çokgeniyle
+// küçük bir dokuya toplanır; bütün malzemeler buradan okur. Işık kapıdan sızar, duvardan geçmez.
+import * as T from 'three';
+import { WALLS, HAR, IC } from './ayar.js';
+
+const EN = 24, KATMAN = 3, KENAR = [{ x: -200, y: IC.z1, w: 2000, h: 60 }, { x: -200, y: IC.z0 - 60, w: 2000, h: 60 }, { x: IC.x0 - 60, y: 0, w: 60, h: 900 }, { x: IC.x1, y: 0, w: 60, h: 900 }], ENGEL = WALLS.concat(KENAR);
+function isin(ox, oy, dx, dy, r, D) { // en yakın engele uzaklık
+  let t = r; for (const s of ENGEL) { let a = -1e9, b = 1e9; if (Math.abs(dx) > 1e-6) { const p = (s.x - ox) / dx, q = (s.x + s.w - ox) / dx; a = Math.max(a, Math.min(p, q)); b = Math.min(b, Math.max(p, q)); } else if (ox < s.x || ox > s.x + s.w) continue; if (Math.abs(dy) > 1e-6) { const p = (s.y - oy) / dy, q = (s.y + s.h - oy) / dy; a = Math.max(a, Math.min(p, q)); b = Math.min(b, Math.max(p, q)); } else if (oy < s.y || oy > s.y + s.h) continue; if (b >= a && b > 0 && a < t) t = Math.max(0, a); }
+  if (D) for (const c of D) { const px = c.x - ox, py = c.y - oy, k = px * dx + py * dy; if (k < 8 || k > t) continue; const d2 = px * px + py * py - k * k; if (d2 < c.r * c.r) t = Math.min(t, k + 4); }
+  return t;
+}
+export class IsikAlani {
+  constructor(R) {
+    let tip = T.HalfFloatType; if (!R.extensions.has('EXT_color_buffer_half_float') && !R.extensions.has('EXT_color_buffer_float')) tip = T.UnsignedByteType;
+    this.hedef = new T.WebGLRenderTarget(320, 180, { type: tip, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false, generateMipmaps: false });
+    this.isik = []; this.renk = Array.from({ length: EN }, () => new T.Vector4()); this.P = []; this.M = []; this.I = [];
+    this.malz = new T.ShaderMaterial({ uniforms: { uR: { value: this.renk }, uH: { value: new T.Vector4(HAR.x, HAR.z, 1 / HAR.w, 1 / HAR.h) }, uYon: { value: new T.Vector4(0, 1, .8, .95) } }, depthTest: false, depthWrite: false, transparent: true, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneFactor,
+      vertexShader: `attribute vec4 mer; varying vec3 vD; varying vec4 vR; uniform vec4 uR[${EN}]; uniform vec4 uH; void main(){ vR = uR[int(mer.w + .5)]; vD = vec3((position.xy - mer.xy) / mer.z, mer.w); gl_Position = max(max(vR.r, vR.g), max(vR.b, vR.a)) <= 0. ? vec4(3., 3., 3., 1.) : vec4((position.xy - uH.xy) * uH.zw * 2. - 1., 0., 1.); }`,
+      fragmentShader: `varying vec3 vD; varying vec4 vR; uniform vec4 uYon; void main(){ float d = length(vD.xy), f = max(0., 1. - d * d); f *= f; f = f * (.35 + .65 / (1. + d * d * 7.)); if (vD.z < .5) { float c = dot(vD.xy / max(d, .001), uYon.xy); f = max(0., 1. - d); f = pow(f, 1.1) * smoothstep(uYon.z, uYon.w, c) * smoothstep(.0, .10, d) + .22 * pow(max(0., 1. - d * 3.4), 2.); } gl_FragColor = vR * f; }` });
+    this.sahne = new T.Scene(); this.kam = new T.Camera(); this.kurulu = false;
+    this.fN = 58 * KATMAN; this.fener = { x: 625, y: 300, r: 380 };
+  }
+  // Sabit konumlu ışık; dönen nesnenin guc ve renk alanı her karede değiştirilebilir
+  ekle(ad, x, y, r, renk, guc = 0) { const o = { ad, x, y, r, renk: new T.Color(renk), guc, no: this.isik.length + 1 }; this.isik.push(o); return o; }
+  kur() {
+    const P = [], M = [], I = [], yay = [[0, 0], [5, 3], [-4, 5]];
+    // 0 numara: doktorun feneri, her karede yeniden kurulur
+    for (let k = 0; k < this.fN + KATMAN; k++) { P.push(0, 0, 0); M.push(0, 0, 1, 0); } const s = this.fN / KATMAN + 1; for (let q = 0; q < KATMAN; q++) for (let i = 1; i < s - 1; i++) I.push(q * s, q * s + i, q * s + i + 1);
+    for (const l of this.isik) for (const [jx, jy] of yay) {
+      const x = l.x + jx, y = l.y + jy, A = []; for (let i = 0; i < 28; i++) A.push(-Math.PI + i / 28 * 2 * Math.PI);
+      for (const w of WALLS) for (const [a, b] of [[w.x, w.y], [w.x + w.w, w.y], [w.x, w.y + w.h], [w.x + w.w, w.y + w.h]]) if (Math.hypot(a - x, b - y) < l.r) { const t = Math.atan2(b - y, a - x); A.push(t - 3e-4, t + 3e-4); }
+      A.sort((a, b) => a - b); const o = P.length / 3; P.push(x, y, 0); M.push(l.x, l.y, l.r, l.no); for (const t of A) { const d = isin(x, y, Math.cos(t), Math.sin(t), l.r * 1.12); P.push(x + Math.cos(t) * d, y + Math.sin(t) * d, 0); M.push(l.x, l.y, l.r, l.no); }
+      for (let i = 0; i < A.length; i++) I.push(o, o + 1 + i, o + 1 + (i + 1) % A.length);
+    }
+    const g = new T.BufferGeometry(); this.pos = new T.BufferAttribute(new Float32Array(P), 3); this.mer = new T.BufferAttribute(new Float32Array(M), 4); this.pos.setUsage(T.DynamicDrawUsage); this.mer.setUsage(T.DynamicDrawUsage); g.setAttribute('position', this.pos); g.setAttribute('mer', this.mer); g.setIndex(I);
+    this.ag = new T.Mesh(g, this.malz); this.malz.side = T.DoubleSide; this.ag.frustumCulled = false; this.sahne.add(this.ag); this.kurulu = true;
+  }
+  // golge: feneri kesen çocuklar [{x,y,r}]
+  fenerKur(x, y, yon, r, yari, guc, golge) {
+    const P = this.pos.array, M = this.mer.array, s = this.fN / KATMAN + 1, dis = yari * 1.25, dx = Math.cos(yon), dy = Math.sin(yon); let o = 0;
+    for (let q = 0; q < KATMAN; q++) { const j = (q - 1) * 4.5, ox = x - dy * j, oy = y + dx * j; for (let i = 0; i < s; i++, o++) { let px = ox, py = oy; if (i) { const u = (i - 1) / (s - 2); let a; if (u < .8) a = yon + (u / .8 * 2 - 1) * dis; else a = yon + dis + (u - .8) / .2 * (2 * Math.PI - 2 * dis); const c = Math.cos(a), e = Math.sin(a), d = isin(ox, oy, c, e, u < .8 ? r : r * .34, u < .8 ? golge : null); px += c * d; py += e * d; } P[o * 3] = px; P[o * 3 + 1] = py; M[o * 4] = x; M[o * 4 + 1] = y; M[o * 4 + 2] = r; M[o * 4 + 3] = 0; } }
+    this.pos.clearUpdateRanges(); this.mer.clearUpdateRanges(); this.pos.addUpdateRange(0, o * 3); this.mer.addUpdateRange(0, o * 4); this.pos.needsUpdate = this.mer.needsUpdate = true;
+    this.renk[0].set(0, 0, 0, guc / KATMAN); this.malz.uniforms.uYon.value.set(dx, dy, Math.cos(yari * 1.12), Math.cos(yari * .72));
+  }
+  ciz(R) { for (const l of this.isik) this.renk[l.no].set(l.renk.r, l.renk.g, l.renk.b, 0).multiplyScalar(Math.max(0, l.guc) / KATMAN); const e = R.getRenderTarget(); R.setRenderTarget(this.hedef); R.setClearColor(0, 0); R.clear(true, false, false); R.render(this.sahne, this.kam); R.setRenderTarget(e); }
+}
+// Dip karartması: duvar ve eşya çevresinde yumuşak temas gölgesi (bir kez hesaplanır)
+export function dipDoku(dikler) {
+  const w = 320, h = 180, D = new Uint8Array(w * h * 4);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const x = HAR.x + (i + .5) * HAR.w / w, y = HAR.z + (j + .5) * HAR.h / h; let a = 1;
+    for (const s of dikler) { const dx = Math.max(s.x - x, 0, x - s.x - s.w), dy = Math.max(s.y - y, 0, y - s.y - s.h), d = Math.sqrt(dx * dx + dy * dy); if (d < (s.g || 40)) { const t = 1 - d / (s.g || 40); a *= 1 - (s.k || .5) * t * t; } }
+    const o = (j * w + i) * 4; D[o] = D[o + 1] = D[o + 2] = Math.round(Math.max(.25, a) * 255); D[o + 3] = 255;
+  }
+  const t = new T.DataTexture(D, w, h); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t;
+}
