@@ -1,47 +1,41 @@
 # Gece nöbeti
 
-Yukarıdan bakışlı, yatay oynanan komik bir parti oyunu. Doktor servisi sabaha çıkarmaya, çocuklar kaosu büyütmeye çalışır.
+Telefonda tarayıcıdan oynanan, yukarıdan bakışlı, komik bir parti oyunu. Bir doktor servisi sabaha çıkarmaya, dört çocuk kaosu büyütmeye çalışır. Boş yerleri bot doldurur.
 
-Durum: tek kişilik prototip. Doktor ya da çocuk olarak botlara karşı oynanır, 3 gece var. Kişiler ve olaylar kurgudur.
+Kişiler ve olaylar kurgudur. Kâr amacı yoktur: reklam, satın alma ve serbest yazışma yer almaz.
 
-## Çalıştırma
+## Oyna
 
-`index.html` dosyasını tarayıcıda aç. Kurulum ya da derleme gerekmez.
+- Tek başına: 3 gece, doktor ya da çocuk olarak.
+- Arkadaşlarla: takma adla üye ol, arkadaşını linkle çağır, lobide rolünü seç.
 
-## Dosyalar
+## Belgeler
 
-- `sim.js`: oyun kuralları ve botlar. Çizim ve ses içermez, ileride sunucuda da çalışacak.
-- `draw.js`: çizim
-- `audio.js`: müzik ve efektler
-- `main.js`: ekranlar, dokunma ve klavye
+- `docs/MIMARI.md`: bütün parçaların sözleşmesi
+- `docs/SUNUCU.md`: sunucu, yayına alma, kapatma
 
-## Kontroller
+## Klasörler
 
-- Telefon: sol tarafta kumanda kolu, sağda tuşlar
-- Klavye: WASD ya da oklar, Yap için boşluk, diğer tuşlar için 1-4
+- `public/`: oyunun kendisi. Derleme gerekmez, `public/index.html` tarayıcıda açılır.
+- `public/js/sim.js`: kurallar ve botlar. Aynı dosya hem telefonda hem sunucuda çalışır.
+- `public/js/netcode.js`: girdi kuyruğu, tahmin ve düzeltme.
+- `server/`: Cloudflare Workers sunucusu (üyelik, arkadaşlar, odalar, maç döngüsü).
+- `test/`: denge ölçümü, gecikmeli ağ denemesi, sunucu ve ekran testleri.
 
-## Doktorun döngüsü
+## Testler
 
-1. Çocuğu yakala (dokunmak yeter).
-2. Derdini oku, üç seçenekten doğru yaklaşımı seç. Tek kişilikte seçim sırasında servis bekler.
-3. Çocuk bir süre yatağına döner; bu arada diğerlerini yakala, açık kalan TV, telefon, sebil gibi işleri toparla.
+```
+node test/oyun/denge.mjs 14   # bot maçlarıyla denge
+node test/oyun/ag.mjs         # gecikmeli ağda tahmin sapması
+npm test                      # sunucu
+```
 
-Dertler ve çözümleri `sim.js` içindeki `CASES` listesinde. Seçenekler oyun içindir, tıbbi öneri değildir; bir çocuk psikiyatristinin gözden geçirmesi gerekir.
+## Kurallar, kısaca
 
-## Kovalamaca
-
-- Her çocuğun kaçış huyu farklı (`TRAITS`): Roket yorulur, Pamuk saklanır, Zıpır yana sıçrar, Fırtına terlik atar, Bıcır masa altından geçer.
-- Doktor "Atıl" ile sıçrar; ıskalarsa kısa süre yerde kalır.
-- Yatağın başında bekleyen doktor yastık bulur, çocuk başka yerden çıkar. Herkes uyursa gök gürültüsü birini uyandırır.
-- Sinir çubuğu dolunca doktorun tepesi atar: 7 saniye hızlanır ama korkan çocuk az uyur ve ağlayarak kalkar. Çay ve epikriz siniri düşürür.
+- **Doktor:** Çocuğu yakala, derdini oku, üç çözümden doğrusunu seç. TV, telefon, zil gibi işleri toparla. Sinir çubuğu dolunca tepen atar: hızlanırsın ama yatırdığın çocuk ağlayarak kalkar.
+- **Çocuklar:** İşaretli yerlerde yaramazlık yap, doktoru vur, tuzak kur, arkadaşını kurtar. Yakalanınca çırpın. Yatakta 2 saniye kalırsın.
+- Kaos %100 olursa çocuklar, sabah olursa doktor kazanır.
 
 ## İçerik kuralları
 
-Oyunda iğne, bağlama, elektrot, tanı adı, gerçek hasta ve hastane adı yer almaz.
-
-## Yapılacaklar
-
-1. Oda koduyla iki telefonu bağlamak
-2. Bir doktora karşı dört çocuk, gerçek oyuncularla denge
-3. Görsel cila ve yeni bölümler
-4. Erişkin servisi
+Oyunda iğne, bağlama, elektrot, tanı adı, gerçek hasta ve hastane adı yer almaz. Seçenekler oyun içindir, tıbbi öneri değildir; `CASES` listesini bir çocuk psikiyatristi gözden geçirmelidir.

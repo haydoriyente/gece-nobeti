@@ -1,0 +1,19 @@
+{
+  "name": "gece-nobeti",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gece nöbeti: tarayıcıda oynanan Türkçe parti oyunu",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "deploy": "wrangler deploy",
+    "test": "node --test --test-concurrency=1 --test-timeout=300000 \"test/server/*.test.mjs\""
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0",
+    "ws": "8.23.4"
+  }
+}

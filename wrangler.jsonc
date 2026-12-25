@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gece-nobeti",
+  "main": "server/index.js",
+  "compatibility_date": "2026-12-15",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // Yalnız bu yollar Worker'ı çalıştırır; geri kalan dosyalar günlük istek hakkından düşmez.
+    "run_worker_first": ["/api/*", "/ws/*", "/o/*", "/e/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "UYE", "class_name": "Uye" },
+      { "name": "ODA", "class_name": "Oda" },
+      { "name": "SINIR", "class_name": "Sinir" }
+    ]
+  },
+  // Ücretsiz planda yalnız SQLite tabanlı sınıflar çalışır.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Uye", "Oda", "Sinir"] }],
+  "observability": {
+    "enabled": true,
+    // İstek başına kayıt kapalı: IP tutulmaz, oyun mesajları günlük kayıt hakkını bitirmez.
+    "logs": { "enabled": true, "invocation_logs": false }
+  }
+}

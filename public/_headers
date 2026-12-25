@@ -1,0 +1,22 @@
+# Durağan dosyaların başlıkları (Worker'dan dönenlerinki server/index.js içinde, aynı tutulmalı)
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' wss://*.workers.dev; manifest-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000
+
+# ?v=N ile çağrılan dosyalar: sürüm artınca adres değişir
+/js/*
+  Cache-Control: public, max-age=31536000, immutable
+/css/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Yazı tipi hiç değişmez
+/font/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Sürümsüz dosyalar
+/img/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
