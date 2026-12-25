@@ -33,7 +33,7 @@ npm test                      # sunucu
 ## Kurallar, kısaca
 
 - **Doktor:** Çocuğu yakala, derdini oku, üç çözümden doğrusunu seç. TV, telefon, zil gibi işleri toparla. Sinir çubuğu dolunca tepen atar: hızlanırsın ama yatırdığın çocuk ağlayarak kalkar.
-- **Çocuklar:** İşaretli yerlerde yaramazlık yap, doktoru vur, tuzak kur, arkadaşını kurtar. Yakalanınca çırpın. Yatakta 2 saniye kalırsın.
+- **Çocuklar:** İşaretli yerlerde yaramazlık yap, doktoru vur, tuzak kur, arkadaşını kurtar. Yakalanınca çırpın; arkadaşının isabeti seni yarı yarıya kurtarır. Yatakta 2 saniye kalırsın.
 - Kaos %100 olursa çocuklar, sabah olursa doktor kazanır.
 
 ## İçerik kuralları

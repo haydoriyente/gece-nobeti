@@ -22,17 +22,25 @@ function telefon(x, rnd) {
   const p = setInterval(() => { x.oh.yolla({ t: 'ping', c: ++sn }); }, 2000); return { say, dur() { clearInterval(z); clearInterval(p); } };
 }
 
-test('gerçek hızda beş kişilik maç sonuna kadar, maliyet ölçümü', { timeout: 240000 }, async () => {
-  const s = await sunucu({}); let r = 5; const rnd = () => (r = r * 16807 % 2147483647) / 2147483647, tel = [];
+const topla = m => { const istek = (m['uye.istek'] || 0) + (m['oda.istek'] || 0) + (m['sinir.istek'] || 0), mesaj = (m['uye.mesaj'] || 0) + (m['oda.mesaj'] || 0); return { worker: m.worker || 0, istek, mesaj, toplam: istek + mesaj / 20, satir: m.satir || 0, esle: m['uye.esle'] || 0 }; };
+const yaz = (ad, t) => console.log(`# ${ad}: Worker ${t.worker}, nesne ${t.istek} + ${t.mesaj} mesaj/20 = ${t.toplam.toFixed(1)} (arkadaş haberi ${t.esle}), satır ${t.satir}`);
+
+test('gerçek hızda beş kişilik maç sonuna kadar; herkesin 12 çevrimiçi arkadaşıyla maliyet ölçümü', { timeout: 290000 }, async () => {
+  const s = await sunucu({}); let r = 5; const rnd = () => (r = r * 16807 % 2147483647) / 2147483647, tel = [], pg = [];
   try {
-    const k = await uyeler(s, 'Bir', 'İki', 'Üç', 'Dört', 'Beş'), [a, ...d] = k; for (const x of k) await x.sosyal(); for (const x of d) await dostYap(a, x); await s.say(true);
-    const kod = await a.odaAc(0); await a.odaya(kod); for (const x of d) { a.sh.yolla({ t: 'davet', id: x.id, room: kod }); await x.sh.bekle('davet'); await x.odaya(kod); } for (const x of k) { tel.push(telefon(x, rnd)); x.sh.yolla({ t: 'durum', on: 2 }); }
-    a.oh.yolla({ t: 'basla' }); await a.oh.bekle('basla'); const t0 = Date.now(), son = await Promise.all(k.map(x => x.oh.bekle('son', 180000))), sure = (Date.now() - t0) / 1000; tel.forEach(t => t.dur()); await uyu(300); const m = await s.say(), T = son[0].sonuc.t;
-    assert.ok(Math.abs(sure - T) < 1.5, `maç saati gerçek zamanla gider: ${sure} ~ ${T}`); assert.doesNotMatch(s.log, /"hata"/);
-    const girdi = tel.reduce((n, t) => n + t.say.girdi, 0), paket = a.oh.sayi.s, hz = paket / sure, kb = a.oh.bayt / 1024 / sure, istek = (m['uye.istek'] || 0) + (m['oda.istek'] || 0) + (m['sinir.istek'] || 0), mesaj = (m['uye.mesaj'] || 0) + (m['oda.mesaj'] || 0), toplam = istek + mesaj / 20, sap = tel.flatMap(t => t.say.sapma).sort((x, y) => x - y);
-    console.log(`# süre ${sure.toFixed(0)} sn; girdi ${(girdi / 5 / sure).toFixed(1)}/sn/kişi; paket ${hz.toFixed(1)}/sn, ${kb.toFixed(1)} KB/sn/kişi; tahmin sapması %95 ${sap[Math.floor(sap.length * .95)].toFixed(1)} px`);
-    console.log(`# Worker isteği ${m.worker}; nesne isteği ${istek} + ${mesaj} mesaj/20 = ${toplam.toFixed(0)}; yazılan satır ${m.satir}; süre ${(sure * .125).toFixed(1)} GB-sn`);
-    console.log(`# ücretsiz günlük hak: istekten ${Math.floor(1e5 / toplam)}, süreden ${Math.floor(13000 / ((sure + 15) * .125))}, satırdan ${Math.floor(1e5 / m.satir)} maç`);
-    assert.ok(hz > 14 && hz < 16, 'saniyede ~15 paket: ' + hz); assert.ok(toplam < 500); assert.ok(m.satir < 60);
-  } finally { tel.forEach(t => t.dur()); await s.dur(); }
+    const hepsi = await uyeler(s, 'Bir', 'İki', 'Üç', 'Dört', 'Beş', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'), k = hepsi.slice(0, 5), [a, ...d] = k; for (const x of hepsi) { await x.sosyal(); pg.push(setInterval(() => x.sh.ws.readyState === 1 && x.sh.yolla('{"t":"ping"}'), 25000)); }
+    for (let i = 0; i < 5; i++) for (let j = i + 1; j < 13; j++) await dostYap(hepsi[i], hepsi[j]); assert.ok(k.every(x => x.sh.ark.list.length === 12)); await uyu(500);
+    const sayfa = async x => { await x.api('health'); await x.api('me'); await x.sosyal(); };
+    await s.say(true); a.sh.kes(); await uyu(1200); await sayfa(a); assert.equal(a.sh.ark.list.filter(x => x.on === 1).length, 12, 'yenileyen arkadaşlarını hemen görür'); await uyu(9500); const yenile = topla(await s.say(true)); yaz('sayfa yenileme, 12 çevrimiçi arkadaş', yenile); assert.equal(yenile.esle, 0); assert.ok(yenile.toplam <= 3 && yenile.worker === 3);
+    a.sh.kes(); await uyu(9500); const kapa = topla(await s.say(true)); yaz('sayfayı kapatma', kapa); assert.equal(kapa.esle, 12); await sayfa(a); await uyu(700); const ac = topla(await s.say(true)); yaz('sayfayı açma', ac); assert.equal(ac.esle, 12);
+    const kod = await a.odaAc(0); await a.odaya(kod); for (const x of d) { a.sh.yolla({ t: 'davet', id: x.id, room: kod }); await x.sh.bekle('davet'); await x.odaya(kod); } const oda = topla(await s.say(true)); yaz('oda açma, 4 davet, 5 giriş', oda); for (const x of k) tel.push(telefon(x, rnd));
+    a.oh.yolla({ t: 'basla' }); await a.oh.bekle('basla'); for (const x of k) x.sh.yolla({ t: 'durum', on: 2 }); const t0 = Date.now(), son = await Promise.all(k.map(x => x.oh.bekle('son', 180000))), sure = (Date.now() - t0) / 1000; tel.forEach(t => t.dur()); await uyu(300); const ham = await s.say(true), mac = topla(ham), T = son[0].sonuc.t;
+    assert.ok(Math.abs(sure - T) < 1.5, `maç saati gerçek zamanla gider: ${sure} ~ ${T}`); for (const x of k) x.sh.yolla({ t: 'durum', on: 1 }); await uyu(27500); const bitis = topla(await s.say(true)); assert.doesNotMatch(s.log, /"hata"/); for (const x of k) assert.ok(x.sh.ark.list.every(y => y.on === 1), 'maçtan sonra herkes çevrimiçi görünür');
+    const girdi = tel.reduce((n, t) => n + t.say.girdi, 0), hz = a.oh.sayi.s / sure, kb = a.oh.bayt / 1024 / sure, sap = tel.flatMap(t => t.say.sapma).sort((x, y) => x - y);
+    console.log(`# süre ${sure.toFixed(0)} sn; girdi ${(girdi / 5 / sure).toFixed(1)}/sn/kişi; paket ${hz.toFixed(1)}/sn, ${kb.toFixed(1)} KB/sn/kişi; tahmin sapması %95 ${sap[Math.floor(sap.length * .95)].toFixed(1)} px; ${(sure * .125).toFixed(1)} GB-sn`); yaz('maç (başındaki "maçta" haberi dahil)', mac); yaz('maçtan çıkış haberi', bitis);
+    // Bir akşam: beş kişi sayfayı açar, oda kurar, üç maç oynar, kapatır. "Maçta" haberi üç maçta bir kez gider.
+    const top = 5 * (ac.toplam + kapa.toplam) + oda.toplam + 3 * mac.toplam - 2 * mac.esle + bitis.toplam;
+    console.log(`# üç maçlık akşam: ${top.toFixed(0)} nesne isteği, maç başına ${(top / 3).toFixed(0)}. Ücretsiz günlük hak: yalnız maç sayılırsa ${Math.floor(1e5 / mac.toplam)}, akşamın tamamı sayılırsa ${Math.floor(3e5 / top)} maç; süreden ${Math.floor(13000 / ((sure + 15) * .125))}`);
+    assert.ok(hz > 14 && hz < 16, 'saniyede ~15 paket: ' + hz); assert.ok(mac.toplam < 500); assert.ok(mac.satir < 40);
+  } finally { tel.forEach(t => t.dur()); pg.forEach(clearInterval); await s.dur(); }
 });

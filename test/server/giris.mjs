@@ -7,7 +7,7 @@ for (const [k, v] of Object.entries(ortam.AYAR || {})) AYAR[k] = v;
 
 let say = {}, sarili = false; const art = k => { say[k] = (say[k] || 0) + 1; };
 const bekle = ms => new Promise(r => setTimeout(r, Math.random() * ms));
-const RPC = ['kur', 'kimlik', 'tanit', 'odaGiris', 'odaIzni', 'kurtar', 'profil', 'yeniKod', 'cikis', 'sil', 'esle', 'davetGeldi', 'davetRet', 'bilgi', 'dene'];
+const RPC = ['kur', 'kimlik', 'tanit', 'odaGiris', 'odaIzni', 'kurtar', 'profil', 'yeniKod', 'cikis', 'sil', 'tekOda', 'macIzni', 'cikar', 'anahtar', 'esle', 'davetGeldi', 'davetRet', 'bilgi', 'dene'];
 function sar(Sinif, ad) {
   class T extends Sinif {
     constructor(ctx, env) {

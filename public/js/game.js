@@ -75,7 +75,7 @@ const Oyun = (() => {
   });
   addEventListener('keyup', e => { keys[e.code] = 0; });
   const release = () => { for (const k in keys) keys[k] = 0; inp.act = false; joy = null; padHome(); };
-  addEventListener('blur', release); document.addEventListener('visibilitychange', () => { if (document.hidden) { release(); if (mode === 'oyna' && !C) pause(); } else { last = 0; acc = 0; } });
+  addEventListener('blur', release); document.addEventListener('visibilitychange', () => { if (document.hidden) { release(); if (mode === 'oyna') C ? C.input({}) : pause(); } else { last = 0; acc = 0; } });
   function read() {
     const x = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0), y = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0);
     const r = { mx: x || (joy ? joy.dx : 0), my: y || (joy ? joy.dy : 0), act: inp.act || inp.tapAct || !!keys.Space || !!keys.KeyE, pick: inp.pick, throw: inp.throw, dash: inp.dash, cry: inp.cry, trap: inp.trap, tap: inp.tap > 0 };
@@ -113,10 +113,10 @@ const Oyun = (() => {
       switch (e.type) {
         case 'pts': if (doc || !live) parts.push({ x: e.x, y: e.y - 100, vx: 0, vy: -46, life: 1.1, s: 30, c: '#ffc83d', text: '+' + e.v }); break;
         case 'talk': ses('talk'); say(S.doc, LINES.talk[e.tool], 1.1); break;
-        case 'calm': ses('calm'); say(k, pick(LINES.calm[e.tool]), 1.8); burst(k.x, k.y - 40, ['#ffc83d', '#ff7a9c', '#5fd6ee', '#fff'], 14); if (mine(k)) To('Yatağa! 2 saniyeye kalkarsın', 1.8, 3); break;
+        case 'calm': ses('calm'); say(k, pick(LINES.calm[e.tool]), 1.8); burst(k.x, k.y - 40, ['#ffc83d', '#ff7a9c', '#5fd6ee', '#fff'], 14); if (mine(k)) To('Yatağa! 2 saniyeye kalkarsın', 1.8, 4); break;
         case 'wrong': ses('wrong'); if (!doc || C) say(k, pick(['Onu istemiyorum!', 'Yaa hayır!', 'Hiç anlamıyosun!'])); break;
         case 'catch': ses(doc || mine(k) ? 'yakala' : 'fix'); burst(k.x, k.y - 40, '#fff', 8); if (mine(k)) { To('Yakalandın! Çırpın, hızlı hızlı bas', 2.4, 4); } else if (!doc && live) To(k.name + ' yakalandı! Doktoru vur, kurtar', 2, 2); break;
-        case 'escape': ses('kurtul'); shake = .2; say(k, pick(['Kaçtııım!', 'Kaygan çocuk!', 'Tutamazsın!'])); burst(k.x, k.y - 30, ['#ffc83d', '#fff'], 14); To(doc ? k.name + ' elinden kurtuldu!' : mine(k) ? 'Kurtuldun, kaç!' : k.name + ' kurtuldu!', 1.8, 3); break;
+        case 'escape': ses('kurtul'); shake = .2; say(k, pick(['Kaçtııım!', 'Kaygan çocuk!', 'Tutamazsın!'])); burst(k.x, k.y - 30, ['#ffc83d', '#fff'], 14); To(doc ? k.name + ' elinden kurtuldu!' : mine(k) ? 'Kurtuldun, kaç!' : k.name + ' kurtuldu!', 1.8, mine(k) ? 4 : 3); break;
         case 'rage': ses('rage'); shake = .6; say(S.doc, 'YATAAAĞAAA!', 2.4); To(doc ? 'Tepen attı! Dokunduğun çocuk yatağa kaçar' : 'Doktorun tepesi attı, KAÇ!', 2.8, 5); for (const q of S.kids) if (!(q.calm > 0) && Math.random() < .6) say(q, pick(['Kaçııın!', 'Eyvaaah!', 'Ben bi şey yapmadım!']), 1.8); break;
         case 'shame': ses('shame'); say(S.doc, pick(['Ay… sesim çok mu çıktı?', 'Pardon çocuklar…', 'Bana bir çay lazım']), 2.4); break;
         case 'scare': ses('hit', uzak(k.x, mine(k))); say(k, pick(['Tamam tamam yattım!', 'Bağırmaaa!', 'Uyuyorum bile!'])); burst(k.x, k.y - 40, '#fff', 8); break;
@@ -131,7 +131,7 @@ const Oyun = (() => {
         case 'throw': if (!(C && mine(k))) ses('throw'); break;
         case 'hit': ses('hit', uzak(e.x, me && e.who === me.id)); shake = e.who === 'doc' ? .3 : .12; burst(e.x, e.y - 40, '#fff', 8); parts.push({ x: e.x, y: e.y - 20, vx: 60, vy: -90, life: 1, kind: e.kind, r: 1, g: 300 }, { x: e.x, y: e.y - 84, vx: 0, vy: -20, life: .6, s: 34, c: '#fff', text: 'PAT!' }); if (e.who !== 'doc') { const z = S.kids.find(z => z.id === e.who); z && say(z, pick(['Kim attı onu?', 'Şimdi gör!', 'Doktor, bana vurdu!'])); } break;
         case 'land': parts.push({ x: e.x, y: e.y, vx: 0, vy: 0, life: 1.6, kind: e.kind, r: 1 }); break;
-        case 'cut': if (doc) To('Çocuk elinden kaçtı!', 1.6); else if (mine(k)) To('Arkadaşın seni kurtardı!', 2, 3); break;
+        case 'cut': if (doc) To('Çocuk elinden kaçtı!', 1.6); else if (mine(k)) To(e.by && e.by !== k.id ? S.who(e.by).name + ' seni kurtardı, kaç!' : 'Kurtuldun, kaç!', 2, 4); else if (me && e.by === me.id) { To(k.name + ' senin sayende kurtuldu!', 2, 4); ses('kurtul'); } break;
         case 'prank': ses('prank'); shake = .12; burst(e.s.x, e.s.y - 30, ['#ff7a9c', '#ffc83d'], 12); if (e.s.two) To('Yastık kalesi kuruldu!', 2.2); break;
         case 'fix': ses('fix'); burst(e.s.x, e.s.y - 20, '#4fd0c5', 8); break;
         case 'trap': ses('tuzak'); if (mine(k)) once('tuzak', 'Tuzağın hazır. Doktoru üstüne çek!'); break;
@@ -216,12 +216,14 @@ const Oyun = (() => {
   // --- dış arayüz ---
   function reset(m) { mode = m; parts = []; bubbles = []; toastT = toastP = 0; toastEl.classList.remove('on'); acc = 0; last = 0; shake = 0; overAt = 0; sonuc = null; joy = null; cardKey = ''; hz = {}; care.hidden = cirp.hidden = act.hidden = perde.hidden = ifadeEl.hidden = agEl.hidden = true; tus.hidden = false; release(); clearInp(); inp.tap = 0; Ses.rage = false; if (!raf) raf = requestAnimationFrame(frame); }
   function begin() { reset('oyna'); hud.hidden = false; kok.classList.add('oyunda'); fit(); buttons(); padHome(); Ses.init(); Ses.music('oyun'); kilit(true); if (document.activeElement) document.activeElement.blur(); }
-  function solo(o) { opt = { night: 0, ch: 0, ...o }; role = opt.role; C = null; S = new Sim(opt.night, role, Date.now() & 0xffffff, { ch: opt.ch }); S.flash = 0; begin(); toast(role === 'doc' ? 'Oklu çocuğu yakala! Yaklaşınca Atıl' : 'İşaretli yerlere git, tuşu basılı tut', 4.5, 2); }
+  function solo(o) { opt = { night: 0, ch: 0, ...o }; role = opt.role; C = null; S = new Sim(opt.night, role, Date.now() & 0xffffff, { ch: opt.ch }); S.flash = 0; begin(); toast(role === 'doc' ? 'Oklu çocuğu yakala! Yaklaşınca Atıl' : 'İşaretli bir yere git, çıkan tuşa bas', 4.5, 2); }
   function online(m) {
     const again = C && mode === 'oyna'; role = m.you === 'doc' ? 'doc' : 'kid'; opt = { night: m.init.night, online: true }; C = new Client(m, x => window.Net && Net.send(x)); C.lastRecv = performance.now() / 1000; S = C.S;
-    begin(); if (!again) toast(role === 'doc' ? 'Sabaha kadar kaosu durdur!' : 'Kaosu 100 yapın, servis sizin olsun!', 3.6, 2);
+    begin(); if (!again) toast(role === 'doc' ? 'Sabaha kadar kaosu durdur!' : 'İşaretli yerlere git, çıkan tuşa bas: kaos dolsun!', 3.8, 2);
   }
   function snap(p) { if (!C || mode !== 'oyna') return; C.lastRecv = performance.now() / 1000; C.recv(p, C.lastRecv); }
+  // Maça sonradan gelen ya da çıkan olunca başların üstündeki adlar da değişsin
+  function adlar(m) { if (!C || !m.slots) return; for (const s of [C.S, C.A]) m.slots.forEach((k, i) => { const o = i ? s.kids[i - 1] : s.doc; if (o) o.name = k.p ? k.p.name : i ? NobetSim.NAMES[o.i] : 'Doktor'; }); }
   function emote(kim, e) { if (S && mode === 'oyna' && EMOTES[e]) { const o = S.who(kim); if (o) { say(o, EMOTES[e], 2.4); ses('ifade'); } } }
   function demo() { S = new Sim(1, null, Date.now() & 0xffff); S.cfg = { ...S.cfg, heat: .3 }; S.flash = 0; parts = []; bubbles = []; }
   function attract(on) { if (on) { C = null; role = null; hud.hidden = true; kok.classList.remove('oyunda'); demo(); reset('vitrin'); fit(); } else if (mode === 'vitrin') { mode = 'bos'; S = null; } }
@@ -231,7 +233,7 @@ const Oyun = (() => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && mode === 'oyna') kilit(true); });
   // Çentik ölçüleri
   const st = document.createElement('style'); st.textContent = ':root{--sat:env(safe-area-inset-top);--sar:env(safe-area-inset-right);--sab:env(safe-area-inset-bottom);--sal:env(safe-area-inset-left)}'; document.head.append(st);
-  if (window.Net && Net.on) { /* net.js yüklü: anlık paketler doğrudan buraya */ Net.on('s', snap); Net.on('ifade', m => { const r = Net.room, i = m.slot; if (r && r.slots[i]) emote(i === 0 ? 'doc' : 'k' + (i - 1), m.e); }); Net.on('son', m => serverEnd(m.sonuc)); }
+  if (window.Net && Net.on) { /* net.js yüklü: anlık paketler doğrudan buraya */ Net.on('s', snap); Net.on('oda', adlar); Net.on('ifade', m => { const r = Net.room, i = m.slot; if (r && r.slots[i]) emote(i === 0 ? 'doc' : 'k' + (i - 1), m.e); }); Net.on('son', m => serverEnd(m.sonuc)); }
   api.snap = snap; fit(); return api;
 })();
 window.Oyun = Oyun;

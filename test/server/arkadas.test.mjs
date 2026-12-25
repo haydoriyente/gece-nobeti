@@ -3,7 +3,7 @@ import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dostYap, olana, sunucu, uyeler, uyu } from './yardimci.mjs';
 
-const AYAR = { ip: { kayit: { n: 500, sn: 3600 }, kurtar: { n: 500, sn: 900 } }, ayrilis: 700, durumAra: 100, davetAra: 600, istek: 4, arkadas: 5, ekleHak: { n: 400, sn: 600 }, yokla: 1500, sessiz: 2500, pingsiz: 60000, uyeKova: { n: 40, sn: 40 } };
+const AYAR = { ip: { kayit: { n: 500, sn: 3600 }, kurtar: { n: 500, sn: 900 } }, ayrilis: 700, durumAra: 100, macSonu: 300, yayinHak: { n: 1e5, sn: 600 }, engelleHak: { n: 1e5, sn: 600 }, sosyalHak: { n: 1e5, sn: 600 }, davetHak: { n: 1e5, sn: 600 }, davetAra: 600, istek: 4, arkadas: 5, ekleHak: { n: 400, sn: 600 }, yokla: 1500, sessiz: 2500, pingsiz: 60000, uyeKova: { n: 40, sn: 40 } };
 let s; before(async () => { s = await sunucu({ ayar: AYAR }); }); after(() => s?.dur());
 const depo = async a => (await s.nesne('UYE', a.id, '_depo')).v;
 const durum = (a, b, on) => olana(() => a.sh.ark.list.find(x => x.id === b.id)?.on === on, 6000, `${a.ad} → ${b.ad} = ${on}`);
@@ -57,8 +57,8 @@ test('engellenen istek ve davet gönderemez, engellendiğini anlamaz', async () 
 
 test('sınırlar: bekleyen istek ve arkadaş sayısı', async () => {
   const k = await uyeler(s, 'Hedef', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6'), [h, ...d] = k; for (const x of k) await x.sosyal();
-  for (const x of d.slice(0, 4)) { x.sh.yolla({ t: 'ekle', id: h.id }); await x.sh.bekle(m => m.giden?.length); } await olana(() => h.sh.ark.istek.length === 4); d[4].sh.yolla({ t: 'ekle', id: h.id }); assert.equal((await d[4].sh.bekle('err')).err, 'karsi-dolu');
-  for (const x of d.slice(0, 4)) h.sh.yolla({ t: 'kabul', id: x.id }); await olana(() => h.sh.ark.list.length === 4); await dostYap(d[4], h); d[5].sh.yolla({ t: 'ekle', id: h.id }); await h.sh.bekle(m => m.istek?.length === 1); h.sh.yolla({ t: 'kabul', id: d[5].id }); assert.equal((await h.sh.bekle('err')).err, 'arkadas-dolu'); await kapat(...k);
+  for (const x of d.slice(0, 4)) { x.sh.yolla({ t: 'ekle', id: h.id }); await x.sh.bekle(m => m.giden?.length); } await olana(() => h.sh.ark.istek.length === 4); d[4].sh.yolla({ t: 'ekle', id: h.id }); await olana(() => h.sh.ark.istek.length === 4 && h.sh.ark.istek.some(x => x.id === d[4].id) && !h.sh.ark.istek.some(x => x.id === d[0].id), 5000, 'en eski istek düşer'); await olana(() => !d[0].sh.ark.giden.length); assert.equal(d[4].sh.sayi.err, undefined);
+  for (const x of d.slice(1, 5)) h.sh.yolla({ t: 'kabul', id: x.id }); await olana(() => h.sh.ark.list.length === 4); h.sh.gelen.length = 0; await dostYap(d[0], h); d[5].sh.yolla({ t: 'ekle', id: h.id }); await h.sh.bekle(m => m.istek?.length === 1); h.sh.yolla({ t: 'kabul', id: d[5].id }); assert.equal((await h.sh.bekle('err')).err, 'arkadas-dolu'); await kapat(...k);
 });
 
 test('nesne yeniden başlasa da liste ve durum toparlanır', async () => {
@@ -66,7 +66,7 @@ test('nesne yeniden başlasa da liste ve durum toparlanır', async () => {
 });
 
 test('bozuk, büyük ve sel gibi mesajlar', async () => {
-  const [a, b] = await uyeler(s, 'Tuna', 'Umut'); await a.sosyal(); for (const m of ['', '{', '[]', 'null', JSON.stringify({ t: 5 })]) a.sh.yolla(m); for (const t of ['constructor', '__proto__', 'toString', 'kur', 'sil', 'yokOl', 'hasOwnProperty']) a.sh.yolla({ t, id: b.id }); a.sh.yolla({ t: 'ping', x: 1 }); await a.sh.bekle('pong'); a.sh.yolla('x'.repeat(2000)); assert.equal((await a.sh.kapandi).kod, 4008);
+  const [a, b] = await uyeler(s, 'Tuna', 'Umut'); await a.sosyal(); for (const m of ['', '{', '[]', 'null', JSON.stringify({ t: 5 })]) a.sh.yolla(m); for (const t of ['constructor', '__proto__', 'toString', 'kur', 'sil', 'yokOl', 'hasOwnProperty']) a.sh.yolla({ t, id: b.id }); a.sh.yolla({ t: 'ping', x: 1 }); await a.sh.bekle('pong'); a.sh.yolla('x'.repeat(2000)); assert.equal((await a.sh.kapandi).kod, 4008); await a.sosyal(); a.sh.yolla('x'.repeat(4097)); assert.equal((await a.sh.kapandi).kod, 4009, 'dev mesaj ilk seferde kapatır');
   await a.sosyal(); a.sh.ws.send(Buffer.from([1, 2, 3])); a.sh.yolla({ t: 'ping', x: 1 }); await a.sh.bekle('pong'); for (let i = 0; i < 400 && !a.sh.kapali; i++) a.sh.yolla({ t: 'davetret', id: b.id }); assert.equal((await a.sh.kapandi).kod, 4008); assert.equal((await a.api('me')).kod, 200);
 });
 

@@ -891,8 +891,9 @@ const Ciz = (() => {
       if (k.med === 2) { halka(k.x, y, (k.cheek || 0) / 6, '#ff4d5e', 23); icon('ilac', k.x, y, 26, '#fff', 2.8); } else if (S.med.on) { ci(k.x, y, 17, '#fff', undefined, 0, INK, 3); icon('ilac', k.x, y, 23, '#8a63e8', 2.9); } }
     // isim etiketleri
     for (const k of S.kids) { if (k.hid > 0 && k !== ben && rol === 'doc') continue; const a = AN[k.i], uy = a.yatak > .5, y = uy ? FI['bed' + k.i].y - 56 : k.y - (k.med === 2 || (k.med === 1 && S.med.on) ? 148 : 98);
-      if (k === ben) { etiket('Sen', k.x + (uy ? 0 : a.kay), y, '#e0357a'); } else if (k.human && k.name) etiket(k.name, k.x + (uy ? 0 : a.kay), y, '#3a2358', KISI[k.i].pj); }
+      if (k === ben) continue; if (k.human && k.name) etiket(k.name, k.x + (uy ? 0 : a.kay), y, '#3a2358', KISI[k.i].pj); }
     if (d.human && d.name && rol !== 'doc') etiket(d.name, d.x, d.y - 122, '#1f7d74', '#fff'); else if (rol === 'doc' && S.t < 6) etiket('Sen', d.x, d.y - 122, '#1f7d74');
+    if (ben && rol === 'kid') { const a = AN[ben.i], uy = a.yatak > .5; etiket('Sen', ben.x + (uy ? 0 : a.kay), uy ? FI['bed' + ben.i].y - 56 : ben.y - (ben.med === 2 || (ben.med === 1 && S.med.on) ? 148 : 98), '#e0357a'); } // hep en üstte
     for (const k of S.kids) if (k.held && k.wrig > .03) { const x = k.x + AN[k.i].kay, y = max(100, k.y - 112); halka(x, y, k.wrig, '#ffd43d', 22); icon('cirpin', x, y, 27, '#fff', 2.6); }
     // doktorun işi
     if (d.actT > 0) halka(d.x, d.y - 128, d.actT / (d.actDur || 1), '#4fe0cf', 21); if (d.ch) { const ad = NobetSim.TOOLS[d.ch.tool], y = max(100, d.y - 130); halka(d.x, y, d.ch.t / (d.ch.dur || 1), COL[ad], 27);

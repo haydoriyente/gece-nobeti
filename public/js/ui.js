@@ -85,7 +85,7 @@ function ekran(ad) {
   for (const e of $('ekranlar').children) e.hidden = e.id !== 'e-' + ad;
   $('oyun').hidden = ad !== 'oyun'; ifadeKapat();
   const e = $('e-' + ad), b = e?.querySelector('h1'); if (e) e.scrollTop = 0; if (b) { b.tabIndex = -1; b.focus({ preventScroll: true }); }
-  if (ad === 'ana') { anaCiz(); if (yeniSurum) surumSerit(); } gecmis();
+  if (ad === 'ana') { anaCiz(); if (yeniSurum) surumSerit(); } gecmis(); if (dusmus) setTimeout(oturumBak, 300);
 }
 
 // --- sayfalar (alttan açılan dosya kâğıtları), üst üste açılabilir ---
@@ -123,16 +123,16 @@ addEventListener('popstate', () => {
 // Kısa soru: seçilen tuşun değerini verir, kapatılırsa false
 let soruCevap = null;
 function soruBitti(v) { const f = soruCevap; soruCevap = null; f?.(v); }
-const sor = (baslik, yazi, tuslar) => new Promise(ok => {
+const sor = (baslik, yazi, tuslar, ilk) => new Promise(ok => { // ilk: odak ilk tuşta (son tuş riskliyse)
   soruBitti(false); soruCevap = ok; $('on-b').textContent = baslik; $('on-yazi').textContent = yazi; $('on-yazi').hidden = !yazi;
   dolu($('on-tuslar'), tuslar.map(([ad, deger, sinif = 'tus genis']) => tus(sinif, ad, () => { soruCevap = null; kapat('s-onay'); ok(deger); })));
-  ac('s-onay'); $('on-tuslar').lastElementChild.focus({ preventScroll: true });
+  ac('s-onay'); $('on-tuslar')[ilk ? 'firstElementChild' : 'lastElementChild'].focus({ preventScroll: true });
 });
 const KIZIL = 'tus genis kizil', KREM = 'tus genis krem', VAZGEC = ['Vazgeç', false, 'yazi-tus'], KAPAT = ['Kapat', false, 'yazi-tus'];
 
 // --- hatalar ---
 const HATA = {
-  baglanti: 'İnternete ulaşılamadı. Bağlantını kontrol edip tekrar dene.', sunucu: 'Sunucu yanıt vermiyor. Birazdan tekrar dene.', yogun: 'Sunucu çok kalabalık. Birazdan tekrar dene.', koken: 'Bu adresten giriş yapılamıyor.', giris: 'Oturumun kapanmış. Sayfayı yenile.', 'cok-hizli': 'Biraz hızlı gittin. Birkaç saniye bekle.', tekrar: 'Olmadı, bir daha dene.', bicim: 'Olmadı, bir daha dene.',
+  baglanti: 'İnternete ulaşılamadı. Bağlantını kontrol edip tekrar dene.', sunucu: 'Sunucu yanıt vermiyor. Birazdan tekrar dene.', yogun: 'Sunucu çok kalabalık. Birazdan tekrar dene.', koken: 'Bu adresten giriş yapılamıyor.', giris: 'Bu telefonda oturumun kapanmış.', 'cok-hizli': 'Biraz hızlı gittin. Birkaç saniye bekle.', tekrar: 'Olmadı, bir daha dene.', bicim: 'Olmadı, bir daha dene.',
   ad: 'Bu ad olmadı. 2-12 karakter; harf, rakam ve boşluk kullan.', av: 'Bir karakter seç.', kod: 'Bu kod tutmadı. Bir harf kaymış olabilir.',
   kendin: 'Bu senin kendi kodun.', yok: 'Bu kodla kimse bulunamadı.', zaten: 'Zaten arkadaşsınız.', 'istek-yok': 'Bu istek artık geçerli değil.', 'arkadas-dolu': 'Arkadaş listen dolu. Yer açmak için birini çıkar.', 'istek-dolu': 'Çok fazla bekleyen isteği var, sonra tekrar dene.', 'karsi-dolu': 'Arkadaşının listesi dolu.', cevrimdisi: 'Arkadaşın az önce çıktı.', 'arkadas-degil': 'Önce arkadaş olmanız gerekiyor.',
   'ch-dolu': 'Bu karakter az önce kapıldı.', 'koltuk-dolu': 'Orası az önce doldu.', yetki: 'Bunu yalnız oda sahibi yapabilir.', 'simdi-olmaz': 'Şu an olmuyor, birazdan dene.', 'mac-koptu': 'Maç yarıda kesildi, yeniden başlatabilirsiniz.',
@@ -143,14 +143,38 @@ async function calis(t, is) { if (t.classList.contains('calisiyor')) return; t.c
 
 // --- ben kimim ---
 const ben = () => Net.me || Net.last, arkMi = id => Net.friends.list.some(a => a.id === id);
-// Sunucu bizi tanımıyorsa: telefonda kurtarma kodu varsa hesabı geri al, yalnız takma ad varsa üyeliği şimdi aç
-let tanisma = null;
-const tanis = () => tanisma ||= (async () => {
-  const b = Net.last, k = Net.recovery; try { if (k) { await Net.recover(k); depo.koy('nb-kod', k); } else if (b && !b.id) await Net.register(b.name, b.av); } catch {} tanisma = null; return !!Net.me;
-})();
+// Sunucu bizi tanımıyorsa: telefonda kod varsa hesabı geri al, yalnız takma ad varsa üyeliği şimdi aç.
+// 'tamam' | 'yok' (telefonda hesap izi yok) | 'kod' (kod artık geçersiz) | hata (hesap duruyor, ulaşılamadı)
+async function tanis() {
+  if (Net.me) return 'tamam'; const b = Net.last, kodlu = !!Net.recovery;
+  try { if (kodlu) await Net.restore(); else if (b && !b.id) await Net.register(b.name, b.av); else return 'yok'; return 'tamam'; } catch (e) { return Net.me ? 'tamam' : !kodlu ? 'yok' : e.err === 'kod' ? 'kod' : e; }
+}
+// Hesabı geri getirir, üyeysek true. Telefonda kod durdukça oyuncu istemeden yeni hesap açılmaz.
+// dustu: sunucu oturumu biz bağlıyken kapattı. Kendiliğinden geri girmeyiz, yoksa iki telefon birbirini atıp durur.
+let hesapIsi = null, dusmus = null;
+const hesabaDon = dustu => hesapIsi ||= (async () => {
+  let s = !dustu ? await tanis() : Net.recovery || Net.last ? 'dustu' : 'yok'; const YENI = ['Yeni hesapla başla', 'yeni', 'yazi-tus ayri'], TEK = ['Şimdilik tek başına oyna', 'tek', KREM];
+  for (;;) {
+    if (s === 'tamam') return true; if (s === 'yok') { hosAc(); return false; }
+    if (ekranAd === 'yukle') Net.last ? ekran('ana') : hosAc(); if (yigin.length) hepsiniKapat(); tostSus();
+    const c = await (s === 'dustu' ? sor('Bu telefonda oturumun kapandı', 'Hesabın başka bir telefonda açılmış ya da kurtarma kodun yenilenmiş.', [Net.recovery && ['Hesabıma dön', 'tekrar'], ['Kurtarma kodumu yaz', 'kod', Net.recovery ? KREM : 'tus genis'], KAPAT].filter(Boolean), true)
+      : s === 'kod' ? sor('Bu telefondaki kod eskimiş', 'Kurtarma kodun başka bir telefonda yenilenmiş ya da hesap silinmiş. Yeni kodunu yazarsan hesabına dönersin.', [['Yeni kodumu yaz', 'kod'], TEK, YENI], true)
+      : sor('Hesabına ulaşamadık', hataYazi(s) + ' Hesabın da arkadaşların da duruyor.', [['Tekrar dene', 'tekrar'], TEK, YENI], true));
+    if (c === 'tekrar') { tost('Hesabına dönülüyor…', 9); s = await tanis(); tostSus(); continue; }
+    if (c === 'kod') { girisAc('Kodunu yenilediğin telefonda, Ayarlar bölümünde yazıyor.'); return false; }
+    if (c === 'yeni') {
+      const k = !!Net.recovery; if (k && !await sor('Yeni hesap açılsın mı?', 'Arkadaş listen boş başlar. Şimdiki hesabının kodu bu telefonda durur, sonra Ayarlar bölümünden dönebilirsin.', [['Yeni hesap aç', true, KREM], VAZGEC])) continue;
+      const b = Net.last; Net.setAside(); hosAc(b); return false;
+    }
+    if (c === 'tek') tekAc(); return !!Net.me;
+  }
+})().finally(() => { hesapIsi = null; });
+// Oturum düştü: maçtaysak bitmesini bekle
+function oturumBak() { if (!dusmus || ekranAd === 'oyun') return; const d = dusmus; dusmus = null; if (Net.state === 'var' && !Net.me && ekranAd !== 'hos') hesabaDon(d.canli); }
+Net.on('oturum', m => { dusmus = m; oturumBak(); });
 // Çevrimiçi iş yapılabilir mi? Yapılamıyorsa nedenini kısaca söyler.
 async function cevrimici() {
-  if (Net.state === 'bekliyor') await Net.ready; if (Net.state === 'var' && !Net.me && !await tanis()) { hosAc(); return false; } if (Net.state === 'var') return true;
+  if (Net.state === 'bekliyor') await Net.ready; if (Net.state === 'var') return !!Net.me || hesabaDon();
   if (Net.state === 'yok') { if (await sor('Arkadaşlarla oyun yakında', 'Çevrimiçi oyun henüz bağlı değil. Şimdilik botlara karşı nöbet tutabilirsin.', [['Tek başına oyna', true], KAPAT])) tekAc(); return false; }
   const c = await sor('Sunucuya ulaşılamıyor', 'İnternetini kontrol et. Beklerken tek başına oynayabilirsin.', [['Tekrar dene', 'tekrar'], ['Tek başına oyna', 'tek', KREM], KAPAT]);
   if (c === 'tekrar') { await Net.retry(); return cevrimici(); } if (c === 'tek') tekAc(); return false;
@@ -167,20 +191,23 @@ const yanlis = (id, not, yazi) => { $(id).setAttribute('aria-invalid', 'true'); 
 for (const i of ['hos-ad', 'pr-ad', 'ko-kod', 'gi-kod', 'ar-kod']) $(i).addEventListener('input', e => e.target.removeAttribute('aria-invalid'));
 async function adKaydet(id, not, av) {
   const ad = adTemiz($(id).value); if (!adUygun(ad)) { yanlis(id, not, ad.length < 2 ? 'En az 2 harflik bir ad yaz.' : HATA.ad); return false; }
-  try { if (Net.state === 'var') Net.me ? await Net.profile({ name: ad, av }) : await Net.register(ad, av); else depo.koy('nb-ben', JSON.stringify({ ...Net.last, name: ad, av })); return true; }
-  catch (e) { e.err === 'ad' ? yanlis(id, not, HATA.ad) : notYaz(not, hataYazi(e), true); return false; }
+  try { if (Net.state === 'var') Net.me ? await Net.profile({ name: ad, av }) : await Net.register(ad, av); else depo.koy('nb-ben', JSON.stringify({ ...(Net.recovery && Net.last), name: ad, av })); return true; }
+  catch (e) { if (e.err === 'eski-hesap') return hesabaDon(); if (e.err === 'ad') { yanlis(id, not, HATA.ad); return false; }
+    if (id === 'hos-ad' && !Net.me && !window.NOBET?.hedef) { depo.koy('nb-ben', JSON.stringify({ name: ad, av })); tost(hataYazi(e) + ' Şimdilik tek başına oynayabilirsin.', 5); return true; } // üyelik sonra açılır, oyun beklemez
+    notYaz(not, hataYazi(e), true); return false; }
 }
 let hosAv = Math.random() * 5 | 0;
-function hosAc() {
-  const b = Net.last, hd = window.NOBET?.hedef; if (b) { hosAv = b.av; $('hos-ad').value = b.name; }
+function hosAc(b = Net.last) {
+  const hd = window.NOBET?.hedef, cikmis = !hd && !!Net.last?.id && !Net.me; if (b) { hosAv = b.av; $('hos-ad').value = b.name; }
   const ciz = () => dolu($('hos-yatak'), yatak(hosAv, { boy: 190 })); avatarSira($('hos-av'), hosAv, i => { hosAv = i; ciz(); }); ciz();
-  $('hos-cagri').hidden = !hd; $('hos-cagri').textContent = hd?.tur === 'o' ? 'Seni nöbete bekliyorlar!' : 'Arkadaşın seni listesine ekliyor!';
+  $('hos-cagri').hidden = !hd && !cikmis; $('hos-cagri').textContent = cikmis ? 'Bu telefonda oturumun kapanmış. Hesabına dönmek için aşağıdan Hesabım var de.' : hd?.tur === 'o' ? 'Seni nöbete bekliyorlar!' : 'Arkadaşın seni listesine ekliyor!';
   $('hos-basla').textContent = hd?.tur === 'o' ? 'Odaya gir' : 'Başla'; $('hos-kod').hidden = Net.state === 'yok'; notYaz('hos-not', '2-12 karakter. Gerçek adın olması gerekmiyor.'); hepsiniKapat(); ekran('hos');
 }
 $('hos-form').addEventListener('submit', e => { e.preventDefault(); calis($('hos-basla'), async () => { await Promise.race([Net.ready, new Promise(r => setTimeout(r, 6000))]); if (!await adKaydet('hos-ad', 'hos-not', hosAv)) return; document.activeElement?.blur(); if (!await hedefeGit()) ekran('ana'); }); });
-$('hos-kod').addEventListener('click', () => { notYaz('gi-not', 'Eski telefonunda Ayarlar bölümünde yazıyor.'); ac('s-giris', 'gi-kod'); });
+function girisAc(not = 'Eski telefonunda Ayarlar bölümünde yazıyor.') { const k = Net.oldRecovery; $('gi-kod').value = k || ''; $('gi-kod').removeAttribute('aria-invalid'); notYaz('gi-not', k ? 'Bu telefonda duran önceki hesabının kodu. Başka kodun varsa onu yaz.' : not); ac('s-giris', 'gi-kod'); }
+$('hos-kod').addEventListener('click', () => girisAc());
 $('gi-form').addEventListener('submit', e => { e.preventDefault(); const k = $('gi-kod').value.trim(); if (!k) return $('gi-kod').focus(); calis($('gi-form').lastElementChild, async () => {
-  try { await Net.ready; await Net.recover(k); depo.koy('nb-kod', k.toUpperCase()); $('gi-kod').value = ''; kapat('s-giris'); if (!await hedefeGit()) ekran('ana'); tost('Tekrar hoş geldin!'); } catch (err) { yanlis('gi-kod', 'gi-not', hataYazi(err)); } }); });
+  try { await Net.ready; await Net.recover(k); $('gi-kod').value = ''; kapat('s-giris'); if (!await hedefeGit()) ekran('ana'); tost('Tekrar hoş geldin!'); } catch (err) { yanlis('gi-kod', 'gi-not', hataYazi(err)); } }); });
 let prAv = 0;
 function profilAc() { const b = ben(); if (!b) return; prAv = b.av; $('pr-ad').value = b.name; $('pr-ad').removeAttribute('aria-invalid'); notYaz('pr-not', '2-12 karakter. Arkadaşların bu adı görür.'); avatarSira($('pr-av'), prAv, i => { prAv = i; }); ac('s-profil'); }
 $('pr-form').addEventListener('submit', e => { e.preventDefault(); calis($('pr-form').lastElementChild, async () => { if (await adKaydet('pr-ad', 'pr-not', prAv)) { kapat('s-profil'); if (ekranAd === 'ana') anaCiz(); tost('Kaydedildi'); } }); });
@@ -204,8 +231,8 @@ function anaCiz() {
   const b = ben(), f = Net.friends; if (!b) return; const s = b.av + '|' + b.name;
   if ($('ana-ben')._s !== s) { $('ana-ben')._s = s; dolu($('ana-ben'), yuz(b.av), h('span', null, b.name)); dolu($('ana-yatak'), yatak(b.av, { boy: 230 })); $('ana-yatak').setAttribute('aria-label', 'Karakterin, dokununca konuşur'); }
   for (const id of secilen) if (!f.list.some(a => a.id === id && a.on === 1)) secilen.delete(id);
-  const on = f.list.filter(a => a.on === 1).length, n = secilen.size, r = f.istek.length; dolu($('ark-b'), 'Arkadaşların', on > 0 && h('small', null, n ? '' : on > 1 ? on + ' kişi uyanık, dokun ve seç' : '1 kişi uyanık, dokun ve seç'));
-  tazele($('ana-serit'), [{ id: '+' }, ...sirali(f.list), ...(f.list.length ? [] : [{ id: 'bos' }])], a => a.id, a => a.id === 'bos' ? [Net.state] : [a.name, a.av, a.on, secilen.has(a.id)], a => a.id === '+' ? ekleYatak() : a.id === 'bos' ? bosSerit() : arkYatak(a));
+  if (Net.elsewhere) secilen.clear(); const on = Net.elsewhere ? 0 : f.list.filter(a => a.on === 1).length, n = secilen.size, r = f.istek.length; dolu($('ark-b'), 'Arkadaşların', on > 0 && h('small', null, n ? '' : on > 1 ? on + ' kişi uyanık, dokun ve seç' : '1 kişi uyanık, dokun ve seç'));
+  tazele($('ana-serit'), Net.elsewhere ? [{ id: 'bos' }] : [{ id: '+' }, ...sirali(f.list), ...(f.list.length ? [] : [{ id: 'bos' }])], a => a.id, a => a.id === 'bos' ? [Net.state, !!Net.me, Net.elsewhere] : [a.name, a.av, a.on, secilen.has(a.id)], a => a.id === '+' ? ekleYatak() : a.id === 'bos' ? bosSerit() : arkYatak(a));
   $('ana-alt-yazi').textContent = !n ? '' : n > 4 ? '4 yatak var, ilk gelen kapar' : n === 1 ? f.list.find(a => secilen.has(a.id)).name + ' çağrılacak' : n + ' arkadaşın çağrılacak';
   dolu($('ana-ark'), ic('arkadas'), r > 0 && h('span.rozet', null, r)); $('ana-ark').setAttribute('aria-label', r ? `Arkadaşlar, ${r} yeni istek` : 'Arkadaşlar');
 }
@@ -214,8 +241,9 @@ function ekleYatak() {
   return h('div', { role: 'listitem' }, h('button.ayatak', { type: 'button', tik: arkAc, 'aria-label': 'Arkadaş ekle' }, e, h('b', null, 'Ekle'), h('i', null, 'Yeni arkadaş')));
 }
 function bosSerit() {
-  const yazi = { yok: 'Çevrimiçi oyun henüz bağlı değil. Bağlanınca arkadaşların burada yatacak.', koptu: 'Sunucuya ulaşılamıyor. Bağlanınca arkadaşların burada görünür.' }[Net.state] || 'Yataklar boş. Arkadaşını ekle, uyanıkken burada görürsün.';
-  return h('div.serit-bos', { role: 'listitem' }, yazi, Net.state === 'koptu' && tus('yazi-tus', 'Tekrar dene', e => calis(e.currentTarget, () => Net.retry())));
+  if (Net.elsewhere) return h('div.serit-bos.genis', { role: 'listitem' }, h('span', null, 'Oyun başka sekmede açık. Davetler oraya gidiyor.'), tus('tus deniz ufak', 'Burada kullan', () => Net.useHere()));
+  const hesap = Net.state === 'var' && !Net.me, yazi = hesap ? 'Hesabına ulaşamadık. Dönünce arkadaşların burada görünür.' : { yok: 'Çevrimiçi oyun henüz bağlı değil. Bağlanınca arkadaşların burada yatacak.', koptu: 'Sunucuya ulaşılamıyor. Bağlanınca arkadaşların burada görünür.' }[Net.state] || 'Yataklar boş. Arkadaşını ekle, uyanıkken burada görürsün.';
+  return h('div.serit-bos', { role: 'listitem' }, yazi, (hesap || Net.state === 'koptu') && tus('yazi-tus', 'Tekrar dene', e => hesap ? hesabaDon() : calis(e.currentTarget, () => Net.retry())));
 }
 function arkYatak(a) {
   const s = secilen.has(a.id), b = h('button.ayatak', { type: 'button', 'aria-label': `${a.name}, ${DURUM_UZUN[a.on]}` + (a.on === 1 ? ', oyuna çağırmak için seç' : ''), 'aria-pressed': a.on === 1 ? String(s) : null, tik: () => { if (a.on !== 1) return kisiAc(a); s ? secilen.delete(a.id) : secilen.add(a.id); anaCiz(); } },
@@ -240,7 +268,7 @@ function kisiSatir(a, sag, alt) {
   const y = yuz(a.av, a.on === 0 ? 'uyku' : 'mutlu'); if (a.on != null) y.append(h('span.nokta.n' + a.on));
   return h('li.kisi' + (a.on === 0 ? '.uyur' : ''), null, y, h('div.met', null, h('b', null, a.name), h('span', null, alt ?? DURUM_UZUN[a.on] ?? '')), h('div.sag', null, sag));
 }
-async function arkAc() { if (!await cevrimici()) return; notYaz('ar-not', ''); $('ar-kod').value = ''; $('ar-kod').removeAttribute('aria-invalid'); $('ar-benim').textContent = Net.me.id; arkCiz(); ac('s-ark'); }
+async function arkAc() { if (!await cevrimici()) return; Net.useHere(); notYaz('ar-not', ''); $('ar-kod').value = ''; $('ar-kod').removeAttribute('aria-invalid'); $('ar-benim').textContent = Net.me.id; arkCiz(); ac('s-ark'); }
 function arkCiz() {
   const f = Net.friends; $('ar-istek').hidden = !f.istek.length;
   tazele($('ar-istekler'), f.istek, a => a.id, a => [a.name, a.av], a => kisiSatir(a, [tus('tus ufak', 'Kabul et', () => { Net.social({ t: 'kabul', id: a.id }); tost(a.name + ' artık arkadaşın'); }, { 'aria-label': a.name + ' isteğini kabul et' }), h('button.diger', { type: 'button', 'aria-label': a.name + ' isteğini sil', tik: () => Net.social({ t: 'ret', id: a.id }) }, ic('kapat'))], 'Seni ekledi'));
@@ -309,9 +337,10 @@ async function odayaGir(kod, yenileme) {
   try { await Net.join(kod); $('ko-kod').value = ''; kapat('s-kod'); tostSus(); } catch (e) { tostSus(); if (yenileme && ['yok', 'kapandi', 'dolu'].includes(e.err)) { ekran('ana'); tost('Odan bu arada kapanmış'); } else if (e.err !== 'ayrildi') odaHata(e.err, kod); }
 }
 async function odaHata(neden, kod) {
+  if (neden === 'uye') { await Net.retry(); dusmus = null; if (Net.state === 'var' && !Net.me) { if (await hesabaDon(true)) odayaGir(kod); return; } }
   if (['yukle', 'lobi', 'oyun'].includes(ekranAd)) ekran('ana'); const YENI = ['Yeni oda kur', 'yeni'], [b, y, ...t] = {
     dolu: ['Bu oda dolu', 'Bütün yataklar kapılmış. Kendi odanı kurup arkadaşlarını çağırabilirsin.', YENI], yok: ['Böyle bir oda yok', 'Oda kapanmış ya da kodda bir harf kaymış olabilir.', YENI, ['Kodu yeniden yaz', 'kod', KREM]], kapandi: ['Oda kapandı', 'Uzun süre kimse kalmayınca oda kendiliğinden kapanır.', YENI],
-    atildin: ['Odadan çıkarıldın', 'Oda sahibi yerini boşalttı. Kendi odanı kurabilirsin.', YENI], baska: ['Oyun başka sekmede açık', 'Bu odaya başka bir pencereden girdin. Buradan devam etmek ister misin?', ['Buradan devam et', 'tekrar']], cok: ['Çok hızlı girip çıktın', 'Birkaç saniye bekleyip tekrar dene.', ['Tekrar dene', 'tekrar']], uye: ['Seni tanıyamadık', 'Sayfayı yenileyip tekrar dene.', ['Yenile', 'yenile']],
+    atildin: ['Odadan çıkarıldın', 'Oda sahibi yerini boşalttı. Kendi odanı kurabilirsin.', YENI], baska: ['Oyun başka yerde açık', 'Başka bir sekmede ya da telefonda odaya girdin. Buradan devam etmek ister misin?', ['Buradan devam et', 'tekrar']], cok: ['Çok hızlı girip çıktın', 'Birkaç saniye bekleyip tekrar dene.', ['Tekrar dene', 'tekrar']], uye: ['Seni tanıyamadık', 'Sayfayı yenileyip tekrar dene.', ['Yenile', 'yenile']],
   }[neden] || ['Odaya bağlanılamadı', 'Bağlantın zayıf olabilir. Bir daha deneyelim.', ['Tekrar dene', 'tekrar']];
   const c = await sor(b, y, [...t, KAPAT]); if (c === 'yeni') { kapat('s-kod'); odaKur($('ana-basla')); } if (c === 'kod' && !acikMi('s-kod')) kodAc(); if (c === 'tekrar') odayaGir(kod); if (c === 'yenile') location.reload();
 }
@@ -345,7 +374,7 @@ function lobiCiz(m) {
     dolu(g, sahibim ? NIGHTS.map((n, i) => h('button', { type: 'button', role: 'radio', tabIndex: i === m.night ? 0 : -1, 'aria-checked': String(i === m.night), 'aria-label': `${i + 1}. gece: ${n.title}`, tik: () => { Net.send({ t: 'gece', n: i }); depo.koy('nb-gece', i); } }, i + 1 + '. gece')) : `${m.night + 1}. gece: ${NIGHTS[m.night]?.title || ''}`);
   }
   const bos = m.slots.filter(s => !s.p).length, sahip = m.slots.find(s => s.p?.id === m.host)?.p; const bitti = m.st === 'son'; $('lobi-basla').hidden = !sahibim && !bitti; $('lobi-bekle').hidden = sahibim || bitti; $('lobi-basla').firstElementChild.textContent = bitti ? 'Rövanş' : 'Başla';
-  $('lobi-bot').textContent = bitti ? 'Maç yeni bitti' : !bos ? 'Kadro tamam!' : bos === 4 ? 'Boş yerlere bot oturur' : bos + ' yere bot oturacak'; $('lobi-bekle').textContent = sahip?.on === 0 ? 'Oda sahibi koptu, dönmesi bekleniyor' : sahip ? sahip.name + ' başlatınca oyun açılacak' : 'Başlatması bekleniyor';
+  $('lobi-bot').textContent = bitti ? 'Maç yeni bitti' : !bos ? 'Kadro tamam!' : bos === 4 ? 'Boş yerlere bot oturur' : bos + ' yere bot oturacak'; $('lobi-bekle').textContent = sahip?.on === 0 ? sahip.name + ' birazdan döner' : sahip ? sahip.name + ' başlatınca oyun açılacak' : 'Başlatması bekleniyor';
 }
 function koltuk(s, i, m) {
   const benim = i === m.you, p = s.p, masa = i === 0, av = masa ? 5 : s.ch, yer = masa ? 'Doktor masası' : NAMES[s.ch] + ' yatağı', boy = masa ? 160 : 140;
@@ -442,18 +471,27 @@ $('son-kod').append(h('b', null, 'Hesabını kaybetme'), 'Kurtarma kodunu bir ye
 
 // --- ayarlar ---
 const sesKoy = o => { try { Ses.set(o); } catch {} }, doluluk = e => e.style.setProperty('--dolu', e.value + '%');
-function ayarAc() { let s = { muzik: .7, efekt: 1, titresim: true }; try { s = { ...s, ...Ses.get() }; } catch {} for (const [id, v] of [['ay-muzik', s.muzik], ['ay-efekt', s.efekt]].map(([i, v]) => [i, s.acik === false ? 0 : v])) { $(id).value = Math.round(v * 100); doluluk($(id)); } $('ay-titre').checked = !!s.titresim; for (const e of document.querySelectorAll('#s-ayar .uye')) e.hidden = !Net.me; ac('s-ayar'); }
+function ayarAc() { let s = { muzik: .7, efekt: 1, titresim: true }; try { s = { ...s, ...Ses.get() }; } catch {} for (const [id, v] of [['ay-muzik', s.muzik], ['ay-efekt', s.efekt]].map(([i, v]) => [i, s.acik === false ? 0 : v])) { $(id).value = Math.round(v * 100); doluluk($(id)); } $('ay-titre').checked = !!s.titresim; for (const e of document.querySelectorAll('#s-ayar .uye')) e.hidden = !Net.me; if (Net.recovery) $('ay-kurtar').hidden = false; ac('s-ayar'); }
 for (const id of ['ay-muzik', 'ay-efekt']) $(id).addEventListener('input', e => { doluluk(e.target); sesKoy({ acik: true, muzik: $('ay-muzik').value / 100, efekt: $('ay-efekt').value / 100 }); }); $('ay-efekt').addEventListener('change', () => cal('calm'));
 $('ay-titre').addEventListener('change', e => { sesKoy({ titresim: e.target.checked }); if (e.target.checked) titre([60]); });
 $('ay-profil').addEventListener('click', profilAc); $('ay-kurtar').addEventListener('click', kurtarAc);
 $('ay-nasil').addEventListener('click', async () => { const r = await sor('Hangisini anlatalım?', '', [['Doktor', 'doc', 'tus genis deniz'], ['Çocuk', 'kid', 'tus genis pembe'], KAPAT]); if (r) nasil(r, true); });
-$('ay-cikis').addEventListener('click', async () => { const c = await sor('Bu telefondan çıkılsın mı?', 'Geri dönmek için kurtarma kodun gerekir. Önce onu bir yere yaz.', [['Kodumu göster', 'kod'], ['Çık', 'cik', KIZIL], VAZGEC]); if (c === 'kod') return kurtarAc(); if (c !== 'cik') return; try { await Net.logout(); temizle(); } catch (e) { tost(hataYazi(e)); } });
+$('ay-cikis').addEventListener('click', async () => { const c = await sor('Bu telefondan çıkılsın mı?', 'Geri dönmek için kurtarma kodun gerekir. Önce onu bir yere yaz.' + (Net.oldRecovery ? ' Önceki hesabının kodu da bu telefondan silinir.' : ''), [['Kodumu göster', 'kod'], ['Çık', 'cik', KIZIL], VAZGEC]); if (c === 'kod') return kurtarAc(); if (c !== 'cik') return; try { await Net.logout(); temizle(); } catch (e) { tost(hataYazi(e)); } });
 $('ay-sil').addEventListener('click', async () => { if (!await sor('Hesabın silinsin mi?', 'Adın, arkadaş listen ve kurtarma kodun kalıcı olarak silinir. Geri alınamaz.', [['Hesabımı sil', true, KIZIL], VAZGEC])) return; try { await Net.remove(); temizle(); tost('Hesabın silindi'); } catch (e) { tost(hataYazi(e)); } });
-function temizle() { gorulen.clear(); cagrildi.clear(); secilen.clear(); ilkListe = true; $('hos-ad').value = ''; hosAc(); }
-function kurtarAc() { depo.koy('nb-kodgor', '1'); $('son-kod').hidden = true; kurtarCiz(); ac('s-kurtar'); }
-function kurtarCiz() { const k = Net.recovery; $('ku-kod').hidden = $('ku-kopya').hidden = !k; $('ku-kod').textContent = k || ''; $('ku-yazi').textContent = k ? 'Telefon değiştirirsen ya da tarayıcı verilerin silinirse hesabını bu kodla geri alırsın. Kimseyle paylaşma.' : 'Kodun bu telefonda kayıtlı değil. Bir yere yazdıysan hâlâ geçerli; kaybettiysen yenisini oluştur.'; }
+function unutArkadas() { gorulen.clear(); cagrildi.clear(); secilen.clear(); ilkListe = true; }
+function temizle() { unutArkadas(); $('hos-ad').value = ''; hosAc(); }
+async function kurtarAc() { // önce oturuma bak: kod başka telefonda yenilendiyse bu telefonun oturumu kapanmıştır
+  depo.koy('nb-kodgor', '1'); $('son-kod').hidden = true; kurtarCiz(true); ac('s-kurtar'); await Net.retry(); if (acikMi('s-kurtar')) kurtarCiz();
+}
+function kurtarCiz(bakiyor) {
+  const k = Net.recovery, uye = Net.state === 'var' && !!Net.me, supheli = Net.doubt, goster = !!k && !bakiyor; $('ku-kod').hidden = !goster; $('ku-kopya').hidden = !goster || supheli; $('ku-kod').textContent = goster ? k : ''; $('ku-kod').classList.toggle('supheli', supheli);
+  $('ku-yeni').hidden = bakiyor || !uye; $('ku-yeni').className = supheli ? 'tus genis' : 'yazi-tus'; $('ku-eski').hidden = bakiyor || !uye || !Net.oldRecovery;
+  $('ku-yazi').textContent = bakiyor ? 'Kodun denetleniyor…' : !k ? 'Kodun bu telefonda kayıtlı değil. Bir yere yazdıysan hâlâ geçerli; kaybettiysen yenisini oluştur.' : supheli ? 'Son yenileme yarıda kaldı, bu kod artık çalışmayabilir. Yeni bir kod oluştur.'
+    : !uye ? 'Şu an sunucuya soramadık. Kodunu başka telefonda yenilediysen bu kod geçersizdir.' : 'Telefon değiştirirsen ya da tarayıcı verilerin silinirse hesabını bu kodla geri alırsın. Kimseyle paylaşma.';
+}
+$('ku-eski').addEventListener('click', async e => { const t = e.currentTarget; if (await sor('Önceki hesabına dönülsün mü?', 'Şimdiki hesabının kodu bu telefonda durur, istersen geri dönersin.', [['Önceki hesabıma dön', true], VAZGEC])) calis(t, async () => { try { await Net.recover(Net.oldRecovery); hepsiniKapat(); unutArkadas(); ekran('ana'); anaCiz(); tost('Önceki hesabındasın'); } catch (err) { kurtarCiz(); tost(hataYazi(err)); } }); });
 $('ku-kopya').addEventListener('click', () => kopyala(Net.recovery, 'Kod kopyalandı'));
-$('ku-yeni').addEventListener('click', async e => { const t = e.currentTarget; if (await sor('Yeni kod oluşturulsun mu?', 'Eski kodun artık çalışmaz.', [['Yeni kod oluştur', true], VAZGEC])) calis(t, async () => { try { await Net.newRecovery(); kurtarCiz(); tost('Yeni kodun hazır'); } catch (err) { tost(hataYazi(err)); } }); });
+$('ku-yeni').addEventListener('click', async e => { const t = e.currentTarget; if (await sor('Yeni kod oluşturulsun mu?', 'Eski kodun çalışmaz olur, öbür telefonlarda da oturumun kapanır.', [['Yeni kod oluştur', true], VAZGEC])) calis(t, async () => { try { await Net.newRecovery(); kurtarCiz(); tost('Yeni kodun hazır'); } catch (err) { kurtarCiz(); tost(hataYazi(err)); } }); });
 
 // --- nasıl oynanır: rol başına üç kart, bir kez ---
 const oy = (av, mood, stil, kucuk) => { const c = portre(av, mood, 136, null, 190); c.className = 'oyuncu' + (kucuk ? ' kucuk' : '') + (kucuk === 'ustte' ? ' ustte' : ''); Object.assign(c.style, stil); return c; };
@@ -462,8 +500,8 @@ const NASIL = {
   doc: [['Yakala', 'Uyumayan çocuğun peşinden koş. Dokunman yeter; uzaksa Atıl tuşuna bas.', () => [oy(5, 'mutlu', { left: '2%' }), oy(0, 'saskin', { right: '4%' }, 1), ikon('atil', '#ff9f5c', { left: orta, top: '22px' })]],
     ['Derdini çöz', 'Yakaladığın çocuk derdini söyler. Üç seçenekten ona iyi geleni seç, yatağına dönsün.', () => [oy(1, 'uyku', {}, 'ustte'), h('div.na-secenek', null, [['melatonin', '#b79cff'], ['sohbet', '#ff7a9c'], ['oyun', '#ffc83d']].map(([a, c]) => renkli(h('span', null, ic(a)), c)))]],
     ['Sinirini koru', 'Televizyon ve telefon kaosu büyütür: yanına git, çıkan tuşa bas. Sinirin dolarsa tepen atar!', () => [oy(3, 'saskin', { left: '0' }, 1), oy(5, 'kizgin', { left: '0', right: '0', margin: '0 auto' }), oy(2, 'saskin', { right: '0' }, 1)]]],
-  kid: [['Ortalığı karıştır', 'İşaretli yere git, Yap tuşunu basılı tut. Kaos çubuğu dolarsa çocuklar kazanır.', () => [oy(2, 'mutlu', { left: '3%' }), oy(4, 'mutlu', { right: '5%' }, 1), ikon('tamam', '#ffc83d', { left: orta, top: '22px' })]],
-    ['Doktordan kaç', 'Yakalanırsan hızlı hızlı bas, çırpın. Arkadaşın doktoru terlikle vurursa da kurtulursun.', () => [oy(5, 'kizgin', { left: '2%' }), oy(0, 'saskin', { right: '4%' }, 1), ikon('firlat', '#ff7a9c', { left: orta, top: '22px' })]],
+  kid: [['Ortalığı karıştır', 'İşaretli yere git, çıkan tuşa bas ve bitene kadar kıpırdama. Ağla tuşu da kaosu büyütür. Çubuk dolarsa kazanırsınız!', () => [oy(2, 'mutlu', { left: '3%' }), oy(4, 'mutlu', { right: '5%' }, 1), ikon('tamam', '#ffc83d', { left: orta, top: '22px' })]],
+    ['Doktordan kaç', 'Yakalanırsan hızlı hızlı bas, çırpın. Arkadaşın doktoru terlikle vurursa çok daha çabuk kurtulursun.', () => [oy(5, 'kizgin', { left: '2%' }), oy(0, 'saskin', { right: '4%' }, 1), ikon('firlat', '#ff7a9c', { left: orta, top: '22px' })]],
     ['Tuzak kur', 'Koridora sabun, araba, ördek bırak. Doktor basınca kayar, sen de gülersin.', () => [ikon('sabun', '#5fd6ee', { left: '8%', bottom: '18px' }), oy(5, 'saskin', { left: '0', right: '0', margin: '0 auto' }), ikon('ordek', '#ffc83d', { right: '8%', bottom: '18px' })]]],
 };
 let naRol = 'doc', naI = 0, naBitti = null;
@@ -475,13 +513,14 @@ $('na-gec').addEventListener('click', () => kapat('s-nasil')); $('na-ileri').add
 // --- sunucu durumu, sürüm ---
 let yeniSurum = false; function surumSerit() { serit('Oyunun yeni sürümü hazır', 'Yenile', () => location.reload(), true); }
 Net.on('surum', () => { yeniSurum = true; if (ekranAd === 'ana') surumSerit(); });
-Net.on('sunucu', async d => { if (d === 'var' && !Net.me && !['hos', 'yukle', 'oyun'].includes(ekranAd)) { if (!await tanis() && ekranAd === 'ana') hosAc(); } if (ekranAd === 'ana') anaCiz(); });
-Net.on('me', () => { if (ekranAd === 'ana') anaCiz(); });
+Net.on('sunucu', async d => { if (d === 'var' && !Net.me && !['hos', 'yukle', 'oyun'].includes(ekranAd)) { await hesabaDon(); } if (ekranAd === 'ana') anaCiz(); });
+Net.on('baskasekme', acik => { if (acik && ekranAd !== 'oyun') tost('Oyun başka sekmede açıldı'); if (ekranAd === 'ana') anaCiz(); });
+Net.on('me', m => { if (ekranAd === 'ana') anaCiz(); if (m && acikMi('s-kurtar')) kurtarCiz(); });
 
 // --- sabit simgeler ---
 $('ana-yatak').before(document.querySelector('.pencere').cloneNode(true));
 for (const [id, s, y] of [['ana-ayar', 'ayar'], ['ana-ark', 'arkadas'], ['ana-gonder', 'paylas', 'Arkadaşına gönder'], ['lobi-cik', 'geri'], ['lobi-paylas', 'paylas', 'Çağır'], ['lobi-ifade', 'sohbet'], ['ar-paylas', 'paylas', 'Linkimi gönder'], ['da-paylas', 'paylas', 'Link gönder'], ['da-kopya', 'kopyala', 'Kopyala'], ['ku-kopya', 'kopyala', 'Kodu kopyala'], ['say-cevir', 'cevir', 'Telefonu yan çevir'], ['ay-profil', 'kalem', 'Adım ve karakterim'], ['ay-nasil', 'soru', 'Nasıl oynanır?'], ['ay-kurtar', 'anahtar', 'Kurtarma kodum'], ['ay-cikis', 'cikis', 'Bu telefondan çık'], ['ay-sil', 'cop', 'Hesabımı sil']]) dolu($(id), ic(s), y);
-document.querySelector('#e-tek .geri').append(ic('geri')); $('da-wa').textContent = 'WhatsApp';
+document.querySelector('#e-tek .geri').append(ic('geri')); $('da-wa').textContent = 'WhatsApp'; $('ku-eski').textContent = 'Önceki hesabıma dön';
 document.addEventListener('contextmenu', e => { if (!e.target.closest('input,.kod-goster,#ar-benim')) e.preventDefault(); });
 
 // Klavye açılınca sayfa ve form onun üstünde kalsın (telefonlar yalnız görünen alanı küçültür)
@@ -497,8 +536,8 @@ async function hedefeGit() { // linkle gelen doğrudan odaya ya da arkadaşlığ
 }
 (async () => {
   if (Net.last && !window.NOBET?.hedef && !Net.pending) ekran('ana'); // bilinen oyuncu beklemez
-  await Net.ready; if (Net.state === 'var' && !Net.me) await tanis();
-  if (!Net.me && (Net.state === 'var' || !Net.last)) return hosAc();
+  await Net.ready; if (Net.state === 'var' && !Net.me && !await hesabaDon()) return;
+  if (!Net.me && !Net.last) return hosAc();
   if (!await hedefeGit() && ekranAd === 'yukle') ekran('ana');
 })();
 window.Ekran = { get ad() { return ekranAd; }, ekran, ac, kapat, tost };

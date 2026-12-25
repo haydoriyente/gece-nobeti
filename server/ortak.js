@@ -12,10 +12,8 @@ export function rastgele(n) {
   while (s.length < n) for (const b of crypto.getRandomValues(new Uint8Array(n * 2))) if (b < 248 && s.length < n) s += ALFABE[b % 31];
   return s;
 }
-export async function ozet(s) {
-  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
-  return btoa(String.fromCharCode(...new Uint8Array(h))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
+export const b64 = h => btoa(String.fromCharCode(...new Uint8Array(h))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export const ozet = async s => b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
 export function ayni(a, b) { // süre sızdırmayan karşılaştırma
   if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
   let f = 0; for (let i = 0; i < a.length; i++) f |= a.charCodeAt(i) ^ b.charCodeAt(i); return f === 0;
@@ -55,16 +53,17 @@ export class Kova { // bellekte jeton kovası: n birikir, saniyede sn dolar
   al() { const t = Date.now(); this.n = Math.min(this.kap, this.n + (t - this.t) / 1000 * this.sn); this.t = t; if (this.n < 1) return false; this.n--; return true; }
 }
 // Saklanan pencere sayacı [başlangıç, sayı]; hak bittiyse kalan saniye, yoksa 0
-export function pencere(kap, ad, { n, sn }) {
+export function pencere(kap, ad, { n, sn }, adet = 1) {
   const t = Date.now(), p = kap[ad];
-  if (!p || t - p[0] >= sn * 1000) { kap[ad] = [t, 1]; return 0; }
-  if (p[1] >= n) return Math.max(1, Math.ceil((p[0] + sn * 1000 - t) / 1000));
-  p[1]++; return 0;
+  if (!p || t - p[0] >= sn * 1000) { kap[ad] = [t, adet]; return 0; }
+  if (p[1] + adet > n) return Math.max(1, Math.ceil((p[0] + sn * 1000 - t) / 1000));
+  p[1] += adet; return 0;
 }
 
 // --- soket ---
 export function yolla(ws, m) { try { if (ws.readyState === 1) ws.send(typeof m === 'string' ? m : JSON.stringify(m)); } catch { /* kapanmış */ } }
 export function kapat(ws, kod, neden) { try { ws.close(kod, neden); } catch { /* kapanmış */ } }
+export const devMi = v => (typeof v === 'string' ? v.length : v.byteLength) > AYAR.mesajDev;
 // Gelen ham mesaj → nesne. Bozuk ya da büyükse null.
 export function coz(veri) {
   if (typeof veri !== 'string' || veri.length > AYAR.mesajBoy) return null;

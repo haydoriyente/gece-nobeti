@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { KOK, Kisi, olana, sunucu, uyeler, uyu } from './yardimci.mjs';
 import { adTemizle, kabaMi, kurtarmaOku, kurtarmaYaz, rastgele } from './saf.mjs';
 
-let s; before(async () => { s = await sunucu({ ayar: { ip: { kayit: { n: 30, sn: 3600 }, kurtar: { n: 14, sn: 900 } }, kurtarKilit: 1500, profilHak: { n: 6, sn: 600 }, odaHak: { n: 4, sn: 600 } } }); }); after(() => s?.dur());
+let s; before(async () => { s = await sunucu({ ayar: { ip: { kayit: { n: 30, sn: 3600 }, kurtar: { n: 16, sn: 900 } }, kurtarKilit: 60000, profilHak: { n: 6, sn: 600 }, odaHak: { n: 4, sn: 600 } } }); }); after(() => s?.dur());
 const ipli = ip => ({ 'cf-connecting-ip': ip });
 
 test('takma ad süzgeci', () => {
@@ -46,10 +46,10 @@ test('profil değişir ve sınırlanır', async () => {
 
 test('kurtarma: doğru kod, yenilenen kod, yanlışta kilit', async () => {
   const [a] = await uyeler(s, 'Kurtar'), b = new Kisi(s, 'x'); const r = await b.api('recover', { code: a.kurtarma.toLowerCase().replace(/-/g, ' ') }, ipli('10.0.0.1')); assert.equal(r.kod, 200); assert.equal(r.j.me.id, a.id); assert.equal((await b.api('me')).j.me.id, a.id); assert.equal((await a.api('me')).kod, 200, 'eski telefon da açık kalır');
-  const y = await a.api('recovery', {}); assert.notEqual(y.j.kurtarma, a.kurtarma); assert.equal((await new Kisi(s).api('recover', { code: a.kurtarma })).kod, 403, 'eski kod ölür');
+  await b.sosyal(); const y = await a.api('recovery', {}); assert.notEqual(y.j.kurtarma, a.kurtarma); await b.sh.bekle(m => m.err === 'uye'); assert.equal((await b.api('me')).kod, 401, 'yeni kod öbür cihazları çıkarır'); assert.equal((await a.api('me')).kod, 200); assert.equal((await new Kisi(s).api('recover', { code: a.kurtarma })).kod, 403, 'eski kod ölür');
   const c = new Kisi(s), yanlis = a.id + 'AAAAAAAAAAAAA'; let kilit = null; for (let i = 0; i < 12 && !kilit; i++) { const q = await c.api('recover', { code: yanlis }); if (q.j.err === 'kilit') kilit = q; else assert.equal(q.j.err, 'kod'); }
-  assert.equal(kilit?.kod, 429); assert.equal((await c.api('recover', { code: y.j.kurtarma })).j.err, 'kilit', 'kilitliyken doğru kod da geçmez'); assert.equal((await a.api('me')).kod, 200, 'kilit açık oturumu etkilemez');
-  await uyu(1600); let son; for (let i = 0; i < 6; i++) son = await c.api('recover', { code: rastgele(20) }); assert.equal(son.j.err, 'cok', 'aynı ağdan deneme sınırı'); assert.ok(son.j.sn > 0);
+  assert.equal(kilit?.kod, 429); assert.ok(kilit.j.sn > 0); const d = new Kisi(s); assert.equal((await d.api('recover', { code: y.j.kurtarma })).j.me?.id, a.id, 'yabancı kilitlese de doğru kod geçer'); assert.equal((await a.api('me')).kod, 200, 'kilit açık oturumu etkilemez');
+  let son; for (let i = 0; i < 6; i++) son = await c.api('recover', { code: rastgele(20) }); assert.equal(son.j.err, 'cok', 'aynı ağdan yanlış deneme sınırı'); assert.ok(son.j.sn > 0); assert.equal((await d.api('recover', { code: y.j.kurtarma })).kod, 200, 'ağın hakkı bitse de doğru kod geçer');
 });
 
 test('cihaz sınırı: altıncı giriş en eskisini düşürür', async () => {

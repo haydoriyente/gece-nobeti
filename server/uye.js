@@ -9,10 +9,12 @@
 //  - Ulaşılamayan kişiye haber "y" ile işaretli kalır, bir sonraki bağlanışta yeniden gider.
 import { DurableObject } from 'cloudflare:workers';
 import { AYAR, BOLGE } from './ayar.js';
-import { Kova, PING, PONG, ayni, coz, hataYaz, kapat, odaMi, pencere, soketRet, uyeMi, yolla } from './ortak.js';
+import { Kova, PING, PONG, ayni, coz, devMi, hataYaz, kapat, odaMi, pencere, soketRet, uyeMi, yolla } from './ortak.js';
 
 const SOSYAL = new Set(['ekle', 'kabul', 'ret', 'cikar', 'engelle', 'davet', 'davetret']);
+const HAK = { ekle: 'ekleHak', engelle: 'engelleHak', kabul: 'sosyalHak', ret: 'sosyalHak', cikar: 'sosyalHak', davet: 'davetHak', davetret: 'davetHak' }; // ayar.js'teki sınır
 const SON = Number.MAX_SAFE_INTEGER;
+const kisa = h => h.slice(0, 10); // cihazın odadaki işareti
 // Kişi kaydı e: {n: ad, a: avatar, b: [istiyorum, sürüm], s: iptal ettiğim sürüm, o: onun [istiyor, sürüm, iptal], y: ona henüz ulaşmamış son değişikliğin damgası}
 const iliski = e => { if (!e) return 'yok'; const ben = e.b[0] && e.b[1] > e.o[2], o = e.o[0] && e.o[1] > e.s; return ben && o ? 'ark' : ben ? 'gid' : o ? 'ist' : 'yok'; };
 const haberMi = m => m && uyeMi(m.id) && Array.isArray(m.r) && m.r.length === 3 && m.r.every(Number.isFinite);
@@ -20,12 +22,12 @@ const haberMi = m => m && uyeMi(m.id) && Array.isArray(m.r) && m.r.length === 3 
 export class Uye extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    // u: {id, name, av, son, cihaz:[{h,t}], kur, kilit:[sayı,zaman], hak:{}, k:{id: kişi kaydı}, eng:{id:1}}
+    // u: {id, name, av, son, cihaz:[{h,t}], kur, kilit:[sayı,zaman], hak:{}, k:{id: kişi kaydı}, eng:{id:1}, odalar:[[kod, içeride olabilir mi]]}
     this.u = ctx.storage.kv.get('u') || null;
-    this.sira = new Map(); this.damga = new Map(); this.z = 0; this.kova = new WeakMap(); this.hata = new WeakMap(); this.sonMesaj = new WeakMap();
+    this.sira = new Map(); this.damga = new Map(); this.z = 0; this.kova = new Kova(AYAR.uyeKova); this.hata = new WeakMap(); this.sonMesaj = new WeakMap();
     this.davetAt = new Map(); this.odaKova = new Kova({ n: 20, sn: .5 });
     // Çevrimiçi arkadaşlar soketin ekinde durur: uykudan uyanınca kaybolmaz, veri tabanına yazılmaz.
-    this.on = new Map(); this.yayinda = 0; this.bellek = false; this.duyuruAt = 0; this.duyuruZ = null; this.listeZ = false; this.yaz = false;
+    this.on = new Map(); this.yayinda = 0; this.bellek = false; this.duyuruAt = 0; this.alarmAt = null; this.listeZ = false; this.yaz = false; this.kirli = false; this.siliniyor = false;
     for (const ws of ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (!a) continue; this.bellek = true; this.yayinda = Math.max(this.yayinda, a.y || 0); for (const [id, v] of Object.entries(a.m || {})) this.on.set(id, v); }
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
   }
@@ -33,17 +35,21 @@ export class Uye extends DurableObject {
   // ---------- yardımcılar ----------
   soketler() { return this.ctx.getWebSockets().filter(w => w.readyState === 1 && !w.deserializeAttachment()?.eski); }
   kaydet() { // aynı anda olan değişiklikler tek satır yazılır; mikro görev, haber ağa çıkmadan önce biter
-    if (this.yaz) return; this.yaz = true; queueMicrotask(() => { this.yaz = false; if (this.u) this.ctx.storage.kv.put('u', this.u); });
+    this.kirli = true; if (this.yaz) return; this.yaz = true; queueMicrotask(() => { this.yaz = false; if (this.u && this.kirli && !this.siliniyor) try { this.kirli = false; this.ctx.storage.kv.put('u', this.u); } catch (e) { hataYaz('uye.yaz', e); } });
   }
+  kaydetSimdi() { this.kirli = false; try { this.ctx.storage.kv.put('u', this.u); } catch (e) { this.u = this.ctx.storage.kv.get('u') || null; throw e; } } // yazılamazsa bellek de eski haline döner, Worker "yogun" der
+  async alarmKur(z) { this.alarmAt ??= (await this.ctx.storage.getAlarm()) ?? 0; if (!this.alarmAt || this.alarmAt > z) await this.alarmYaz(z); } // yalnız öne çeker
+  async alarmYaz(z) { this.alarmAt = z; await this.ctx.storage.setAlarm(z); }
   kart() { return { id: this.u.id, name: this.u.name, av: this.u.av }; }
   uye(id) { return this.env.UYE.get(this.env.UYE.idFromName(id), { locationHint: BOLGE }); }
   acik() { return [...this.on.keys()].filter(id => this.on.get(id)); }
   saat() { return this.z = Math.max(Date.now(), this.z + 1); } // hep artan damga
   idler(tur) { return Object.keys(this.u.k).filter(id => iliski(this.u.k[id]) === tur); }
-  cihazBul(h) { return this.u && typeof h === 'string' ? this.u.cihaz.find(c => ayni(c.h, h)) || null : null; }
+  cihazBul(h) { return this.u && !this.siliniyor && typeof h === 'string' ? this.u.cihaz.find(c => ayni(c.h, h)) || null : null; }
   // Karşı üyeyi çağırır, geçici hatada bir kez daha dener. Ulaşılamazsa undefined.
-  async cagir(id, is) {
-    for (let n = 0; n < 2; n++) try { return await is(this.uye(id)); } catch (e) { if (n) hataYaz('uye.cagir', e); else await new Promise(r => setTimeout(r, 150)); }
+  cagir(id, is) { return this.cagirYer(() => this.uye(id), is); }
+  async cagirYer(yer, is) {
+    for (let n = 0; n < 2; n++) try { return await is(yer()); } catch (e) { if (n) hataYaz('uye.cagir', e); else await new Promise(r => setTimeout(r, 150)); }
     return undefined;
   }
   ekYaz() { // soket eklerini güncel tut
@@ -64,54 +70,80 @@ export class Uye extends DurableObject {
   async kur(id, name, av, h, kur) {
     if (this.u) return false;
     const t = Date.now();
-    this.u = { id, name, av, son: t, cihaz: [{ h, t }], kur, kilit: [0, 0], hak: {}, k: {}, eng: {} };
-    this.kaydet(); await this.ctx.storage.setAlarm(t + AYAR.hesapOmru); return true;
+    this.u = { id, name, av, son: t, cihaz: [{ h, t }], kur, kilit: [0, 0], hak: {}, k: {}, eng: {}, odalar: [] };
+    this.kaydetSimdi(); await this.alarmYaz(t + AYAR.hesapOmru); return true;
   }
   kimlik(h) { return this.cihazBul(h) ? this.kart() : null; }
   tanit() { return this.u ? this.kart() : null; } // /e/ID sayfası için herkese açık kart
-  // Oda soketi için kimlik; çok sık deneyene null yerine 'cok'
-  odaGiris(h) { if (!this.cihazBul(h)) return null; return this.odaKova.al() ? this.kart() : 'cok'; }
-  odaIzni(h) {
+
+  // ---------- odalar: bir üye aynı anda tek odada oturur ----------
+  // Oda soketi için kimlik. diger: başka odada da yeri olabilir. Çok sık deneyene 'cok'
+  odaGiris(h, kod) { if (!this.cihazBul(h)) return null; if (!this.odaKova.al()) return 'cok'; this.odaNot(kod); return { kart: this.odaKarti(h), diger: this.u.odalar.some(x => x[1] && x[0] !== kod) }; }
+  odaIzni(h, kod) {
     if (!this.cihazBul(h)) return { err: 'giris' };
     const sn = pencere(this.u.hak, 'oda', AYAR.odaHak); if (sn) return { err: 'cok', sn };
-    this.kaydet(); return { kart: this.kart() };
+    this.odaNot(kod); this.kaydetSimdi(); return { kart: this.odaKarti(h) };
   }
+  odaKarti(h) { return { ...this.kart(), c: kisa(h), z: this.saat() }; } // z: oda, çıkış haberinden önce kesilmiş kartı geri çevirir
+  odaNot(kod) { // adım bu odada geçebilir; önce yazılır, sonra girilir
+    const l = this.u.odalar ??= [], e = l.find(x => x[0] === kod); if (e?.[1]) return;
+    this.u.odalar = [[kod, 1], ...l.filter(x => x !== e)]; for (const x of this.u.odalar.splice(AYAR.odaListe)) this.odadanCik(x[0], 'baska', null, true); this.kaydet();
+  }
+  tekOda(kod) { // kod dışındaki odalardan kalk. İki cihaz aynı anda iki odaya girdiyse ilk gelen kazanır.
+    const l = this.u?.odalar; if (!l?.some(x => x[1] && x[0] === kod)) return false;
+    for (const x of l) if (x[1] && x[0] !== kod) { x[1] = 0; this.odadanCik(x[0], 'baska'); this.kaydet(); } return true;
+  }
+  // Oda sahibi maç başlatırken oda sorar: saatlik hak ve tek oda kuralı
+  macIzni(kod) {
+    if (!this.u) return { err: 'uye' }; this.odaNot(kod); this.tekOda(kod);
+    const sn = pencere(this.u.hak, 'basla', AYAR.baslaHak); if (sn) return { err: 'cok', sn }; this.kaydet(); return {};
+  }
+  odadanCik(kod, neden, c = null, sil = false, id = this.u.id, z = this.saat()) { // c: yalnız o cihaz oturuyorsa; sil: odanın kayıtlarındaki izini de temizle
+    const is = this.cagirYer(() => this.env.ODA.get(this.env.ODA.idFromName(kod), { locationHint: BOLGE }), s => s.cikar(id, neden, c, sil, z)); this.ctx.waitUntil(is); return is;
+  }
+
+  // ---------- kurtarma, profil, çıkış ----------
   kurtar(kur, h) {
     const u = this.u, t = Date.now(); if (!u) return { err: 'kod' };
-    if (u.kilit[0] >= AYAR.kurtarHak && t < u.kilit[1]) return { err: 'kilit', sn: Math.ceil((u.kilit[1] - t) / 1000) };
-    if (t >= u.kilit[1]) u.kilit = [0, t + AYAR.kurtarKilit];
-    if (!ayni(u.kur, kur)) { u.kilit[0]++; if (u.kilit[0] >= AYAR.kurtarHak) u.kilit[1] = t + AYAR.kurtarKilit; this.kaydet(); return { err: 'kod' }; }
+    if (!ayni(u.kur, kur)) { // üye kimliği herkese açık: kilit yalnız yanlış denemeyi durdurur, doğru kod her zaman geçer (gizli bölüm 64 bit)
+      if (u.kilit[0] >= AYAR.kurtarHak && t < u.kilit[1]) return { err: 'kilit', sn: Math.ceil((u.kilit[1] - t) / 1000) };
+      if (t >= u.kilit[1]) u.kilit = [0, t + AYAR.kurtarKilit];
+      u.kilit[0]++; if (u.kilit[0] >= AYAR.kurtarHak) u.kilit[1] = t + AYAR.kurtarKilit; this.kaydet(); return { err: 'kod' }; }
     u.kilit = [0, 0]; u.cihaz.push({ h, t }); u.cihaz.sort((a, b) => b.t - a.t);
-    for (const c of u.cihaz.splice(AYAR.cihaz)) this.oturumKapat(c.h);
-    this.kaydet(); return { me: this.kart() };
+    const eski = u.cihaz.splice(AYAR.cihaz); this.kaydetSimdi(); for (const c of eski) this.oturumKapat(c.h);
+    return { me: this.kart() };
   }
   profil(h, p) {
     if (!this.cihazBul(h)) return { err: 'giris' };
     const u = this.u; if ((p.name ?? u.name) === u.name && (p.av ?? u.av) === u.av) return { me: this.kart() };
     const sn = pencere(u.hak, 'profil', AYAR.profilHak); if (sn) return { err: 'cok', sn };
-    if (p.name != null) u.name = p.name; if (p.av != null) u.av = p.av; this.kaydet();
-    if (this.yayinda) this.herkese(this.acik()); // çevrimiçi arkadaşlar yeni adı hemen görsün
+    if (p.name != null) u.name = p.name; if (p.av != null) u.av = p.av; this.kaydetSimdi();
+    if (this.yayinda) { const a = this.acik(); if (this.butce(a.length)) this.herkese(a); } // çevrimiçi arkadaşlar yeni adı hemen görsün
     return { me: this.kart() };
   }
-  yeniKod(h, kur) {
-    if (!this.cihazBul(h)) return { err: 'giris' };
+  yeniKod(h, kur) { // yeni kod = "hesabım başkasının elinde olabilir": bu cihaz dışındaki bütün oturumlar biter
+    const c = this.cihazBul(h); if (!c) return { err: 'giris' };
     const sn = pencere(this.u.hak, 'kod', AYAR.profilHak); if (sn) return { err: 'cok', sn };
-    this.u.kur = kur; this.u.kilit = [0, 0]; this.kaydet(); return { me: this.kart() };
+    this.u.kur = kur; this.u.kilit = [0, 0]; const eski = this.u.cihaz.filter(x => x !== c); this.u.cihaz = [c]; this.kaydetSimdi(); for (const x of eski) this.oturumKapat(x.h); return { me: this.kart() };
   }
   cikis(h) {
     const c = this.cihazBul(h); if (!c) return false;
-    this.u.cihaz = this.u.cihaz.filter(x => x !== c); this.kaydet(); this.oturumKapat(h); return true;
+    this.u.cihaz = this.u.cihaz.filter(x => x !== c); this.kaydetSimdi(); this.oturumKapat(h); return true;
   }
-  oturumKapat(h) { for (const ws of this.soketler()) if (ws.deserializeAttachment()?.h === h) this.soketBirak(ws, 4010, 'cikis'); }
-  async sil(h) { if (!this.cihazBul(h)) return false; await this.yokOl(); return true; }
-  async yokOl() {
-    const u = this.u; if (!u) return; this.u = null;
+  oturumKapat(h) { // cihazın bütün bağlantıları: üye soketi ve oturduğu oda
+    for (const ws of this.soketler()) if (ws.deserializeAttachment()?.h === h) this.soketBirak(ws, 4010, 'cikis');
+    for (const [kod, a] of this.u.odalar || []) if (a) this.odadanCik(kod, 'uye', kisa(h), true);
+  }
+  async sil(h) { if (!this.cihazBul(h)) return { err: 'giris' }; return await this.yokOl() ? {} : { err: 'yogun' }; }
+  async yokOl() { // önce veri tabanı, sonra bellek: silinemezse hesap olduğu gibi kalır, yarım hesap oluşmaz
+    if (!this.u || this.siliniyor) return false; this.siliniyor = true; // bu sırada hiçbir şey yazılmaz
+    try { await this.ctx.storage.deleteAll(); } catch (e) { hataYaz('uye.sil', e); this.siliniyor = false; this.kaydet(); return false; }
+    const u = this.u; this.u = null; this.siliniyor = false; this.on.clear(); this.yayinda = 0; this.alarmAt = null;
     for (const ws of this.soketler()) this.soketBirak(ws, 4010, 'silindi');
-    clearTimeout(this.duyuruZ); this.duyuruZ = null; this.on.clear(); this.yayinda = 0;
-    await this.ctx.storage.deleteAll(); await this.ctx.storage.deleteAlarm();
-    // Kendi verisi gitti; şimdi başkalarının listelerinden düş. Ulaşılamayan kişi bir sonraki haberinde "yok" yanıtı alır.
+    // Kendi verisi gitti; şimdi odalardan ve başkalarının listelerinden düş. Ulaşılamayan arkadaş bir sonraki haberinde "yok" yanıtı alır.
     const m = { id: u.id, z: this.saat(), on: 0, r: [0, 0, SON] };
-    await Promise.all(Object.keys(u.k).map(async id => { const y = this.sira.get(id); if (y) await (y.sonra || y.simdi); await this.cagir(id, s => s.esle(m)); }));
+    await Promise.all([this.ctx.storage.deleteAlarm().catch(e => hataYaz('uye.sil', e)), ...(u.odalar || []).map(x => this.odadanCik(x[0], 'uye', null, true, u.id)), ...Object.keys(u.k).map(async id => { const y = this.sira.get(id); if (y) await (y.sonra || y.simdi); await this.cagir(id, s => s.esle(m)); })]);
+    return true;
   }
 
   // ---------- arkadaşlık eşitleme ----------
@@ -125,7 +157,10 @@ export class Uye extends DurableObject {
     e.o = [m.r[0] ? 1 : 0, m.r[1], m.r[2]]; if (e.b[0] && e.b[1] <= e.o[2]) e.b = [0, e.b[1]]; // isteğimi iptal etmiş: bir daha öne sürme
     if (typeof m.name === 'string') { e.n = m.name; e.a = m.av; }
     if (u.eng[id]) e.s = Math.max(e.s, e.o[1]); // engellenenin yolda kalmış isteği görünmesin
-    const il = iliski(e); if (il !== once && (il === 'ark' && this.idler('ark').length > AYAR.arkadas || il === 'ist' && this.idler('ist').length > AYAR.istek)) { e.b = [0, e.b[1]]; e.s = e.o[1]; neden = 'dolu'; }
+    const il = iliski(e); if (il !== once && il === 'ark' && this.idler('ark').length > AYAR.arkadas) { e.b = [0, e.b[1]]; e.s = e.o[1]; neden = 'dolu'; }
+    if (il !== once && il === 'ist') { // istek kutusu taştı: en eski istek düşer, gönderenin listesinden de kalkar. Kutu sahte hesaplarla tıkanamaz.
+      const l = this.idler('ist').filter(x => x !== id); if (l.length >= AYAR.istek) { const eski = l.reduce((a, b) => u.k[b].o[1] < u.k[a].o[1] ? b : a); this.geri(eski); this.ctx.waitUntil(this.esitle(eski)); }
+    }
     let gor = JSON.stringify(e) !== ilk; if (gor) this.kaydet();
     if (iliski(e) !== 'ark') this.on.delete(id); else if (this.yayinda && (this.on.get(id) || 0) !== m.on) { this.on.set(id, m.on); gor = true; }
     if (gor) this.liste(); return neden;
@@ -159,16 +194,22 @@ export class Uye extends DurableObject {
 
   // ---------- çevrimiçi durumu ----------
   hedef() { let v = 0; for (const ws of this.soketler()) v = Math.max(v, ws.deserializeAttachment()?.on || 1); return v; }
-  duyur() { // durum değiştiyse çevrimiçi arkadaşlara haber ver
-    if (!this.u || this.duyuruZ) return; const h = this.hedef(); if (!h || h === this.yayinda) return; // çevrimdışı olmak alarmın işi
-    const ara = this.duyuruAt + AYAR.durumAra - Date.now();
-    if (ara > 0) { this.duyuruZ = setTimeout(() => { this.duyuruZ = null; this.duyur(); }, ara); return; }
-    this.duyuruAt = Date.now(); this.yayinda = h; this.ekYaz(); this.herkese(this.acik());
+  // Durum haberi arkadaş başına bir istek tutar, bu yüzden seyrektir: maçtan çıkış gecikir (rövanş yapana hiç gitmez),
+  // iki haber arası en az durumAra. Bekleyen haberi alarm verir; zamanlayıcı nesneyi uyanık tutardı.
+  async duyur() {
+    const h = this.u ? this.hedef() : 0; if (!h || h === this.yayinda) return; // çevrimdışı olmak alarmın işi
+    const t = Date.now(), z = h < this.yayinda ? t + AYAR.macSonu : this.duyuruAt + AYAR.durumAra; if (z > t) return this.alarmKur(z); this.duyurSimdi();
   }
+  duyurSimdi() {
+    const h = this.hedef(); if (!h || h === this.yayinda) return;
+    const kime = this.acik().filter(id => h === 1 || this.on.get(id) === 1); // maçtaki arkadaşa "ben de maçtayım" denmez: maçı bitince zaten sorar
+    if (!this.butce(kime.length)) return; this.duyuruAt = Date.now(); this.yayinda = h; this.ekYaz(); this.herkese(kime);
+  }
+  butce(adet) { if (!adet) return true; if (pencere(this.u.hak, 'yayin', AYAR.yayinHak, adet)) return false; this.kaydet(); return true; }
   herkese(idler) { const is = Promise.all(idler.map(id => this.esitle(id))); this.ctx.waitUntil(is); return is; }
-  tazele() { return this.herkese(Object.keys(this.u.k).filter(id => this.u.k[id].y || iliski(this.u.k[id]) === 'ark')); } // bağlanınca: herkesin durumunu sor, ulaşmamış haberleri yolla
+  tazele() { const l = Object.keys(this.u.k).filter(id => this.u.k[id].y || iliski(this.u.k[id]) === 'ark'); return this.butce(l.length) ? this.herkese(l) : null; } // bağlanınca: herkesin durumunu sor, ulaşmamış haberleri yolla
   cevrimdisi() { // son soket de gitti
-    if (!this.u) return; clearTimeout(this.duyuruZ); this.duyuruZ = null;
+    if (!this.u) return;
     const idler = this.bellek ? this.acik() : this.idler('ark');
     this.yayinda = 0; this.bellek = false; this.on.clear(); return this.herkese(idler);
   }
@@ -182,17 +223,18 @@ export class Uye extends DurableObject {
   }
   soketBirak(ws, kod, neden) { if (kod === 4010) yolla(ws, { t: 'err', err: 'uye' }); try { ws.serializeAttachment({ ...ws.deserializeAttachment(), eski: 1 }); } catch { /* kapanmış */ } kapat(ws, kod, neden); }
   async alarm() {
+    this.alarmAt = 0;
     try {
-      if (!this.u) return; this.oluleriAyikla(); const t = Date.now();
-      if (this.soketler().length) { await this.ctx.storage.setAlarm(t + AYAR.yokla); return; }
-      if (t - this.u.son >= AYAR.hesapOmru) { await this.yokOl(); return; }
+      if (!this.u || this.siliniyor) return; this.oluleriAyikla(); const t = Date.now();
+      if (this.soketler().length) { this.duyurSimdi(); await this.alarmYaz(t + AYAR.yokla); return; }
+      if (t - this.u.son >= AYAR.hesapOmru) { if (!await this.yokOl()) await this.alarmYaz(t + 36e5); return; }
       let z = this.u.son + AYAR.hesapOmru + 6e4;
       if (this.yayinda || !this.bellek) { // yarıda kalırsa alarm yeniden çalışır
         const y = await this.cevrimdisi(); if (!this.u) return;
         if (y?.includes('hata') && (this.u.dene || 0) < 3) { this.u.dene = (this.u.dene || 0) + 1; this.kaydet(); z = t + 6e4; } // ulaşılamayan arkadaş beni çevrimiçi sanmasın
         else if (this.u.dene) { delete this.u.dene; this.kaydet(); }
       }
-      if (this.u && !this.yayinda) await this.ctx.storage.setAlarm(z); // bu arada bağlandıysa alarmı o kurdu
+      if (this.u && !this.yayinda) await this.alarmYaz(z); // bu arada bağlandıysa alarmı o kurdu
     } catch (e) { hataYaz('uye.alarm', e); throw e; } // hata atınca çalışma ortamı alarmı yeniden dener
   }
 
@@ -204,18 +246,18 @@ export class Uye extends DurableObject {
       while (once.length >= AYAR.soketUye) this.soketBirak(once.shift(), 4001, 'baska');
       this.ctx.acceptWebSocket(ws); ws.serializeAttachment({ h, bas: t, on: 1, y: 0, m: {} });
       if (t - this.u.son > 864e5 || t - c.t > 864e5) { this.u.son = c.t = t; this.kaydet(); }
-      await this.ctx.storage.setAlarm(t + AYAR.yokla);
       const taze = !this.bellek || !this.yayinda; this.bellek = true; if (taze) { this.on.clear(); this.yayinda = this.hedef() || 1; this.duyuruAt = t; }
       this.ekYaz(); yolla(ws, this.listeMesaji());
-      if (taze) this.tazele();
+      if (taze) this.tazele(); // birkaç saniye içinde dönen kimseyi rahatsız etmez
+      await this.alarmYaz(t + (this.hedef() === this.yayinda ? AYAR.yokla : AYAR.macSonu));
       return new Response(null, { status: 101, webSocket: ist });
     } catch (e) { hataYaz('uye.fetch', e); return soketRet('yogun', 1013); }
   }
   async webSocketMessage(ws, veri) {
     try {
-      if (!this.u || ws.deserializeAttachment()?.eski) return; this.sonMesaj.set(ws, Date.now());
-      let k = this.kova.get(ws); if (!k) this.kova.set(ws, k = new Kova(AYAR.uyeKova));
-      const m = coz(veri), bol = k.al();
+      if (!this.u || this.siliniyor || ws.deserializeAttachment()?.eski) return; this.sonMesaj.set(ws, Date.now());
+      if (devMi(veri)) { this.soketBirak(ws, 4009, 'buyuk'); return this.sonSoket(); }
+      const m = coz(veri), bol = this.kova.al(); // sınır üyenin, soketin değil: sekme açmak hak kazandırmaz
       if (!m || !bol) { const n = (this.hata.get(ws) || 0) + 1; this.hata.set(ws, n); if (n > AYAR.hataHak * (m ? 10 : 1)) this.soketBirak(ws, 4008, 'cok'), this.sonSoket(); return; }
       await this.mesaj(ws, m);
     } catch (e) { hataYaz('uye.mesaj', e); yolla(ws, { t: 'err', err: 'tekrar' }); }
@@ -223,16 +265,15 @@ export class Uye extends DurableObject {
   async mesaj(ws, m) {
     const ret = (err, id = m.id) => yolla(ws, { t: 'err', err, id });
     if (m.t === 'ping') return yolla(ws, PONG);
-    if (m.t === 'durum') { if (m.on === 1 || m.on === 2) { ws.serializeAttachment({ ...ws.deserializeAttachment(), on: m.on }); this.duyur(); } return; }
+    if (m.t === 'durum') { if (m.on === 1 || m.on === 2) { ws.serializeAttachment({ ...ws.deserializeAttachment(), on: m.on }); await this.duyur(); } return; }
     if (!SOSYAL.has(m.t)) return;
     const id = typeof m.id === 'string' ? m.id.toUpperCase() : ''; if (!uyeMi(id)) return ret('yok', String(m.id ?? '').slice(0, 12));
-    m.id = id; if (id === this.u.id) return ret('kendin');
+    m.id = id; if (id === this.u.id) return ret('kendin'); const hak = HAK[m.t]; if (pencere(this.u.hak, hak, AYAR[hak])) return ret('cok-hizli');
     return this[m.t](id, ret, m);
   }
   async ekle(id, ret) {
     const u = this.u, il = iliski(u.k[id]); if (il === 'ark') return ret('zaten'); if (il === 'ist') return this.kabul(id, ret);
     if (this.idler('ark').length >= AYAR.arkadas) return ret('arkadas-dolu'); if (il !== 'gid' && this.idler('gid').length >= AYAR.istek) return ret('istek-dolu');
-    if (pencere(u.hak, 'ekle', AYAR.ekleHak)) return ret('cok-hizli');
     delete u.eng[id]; const v = this.iste(id), r = await this.esitle(id), e = this.u?.k[id]; if (!this.u) return;
     if (r === 'yok') return ret('yok'); if (r === 'dolu') return ret('karsi-dolu');
     if (r === 'hata' && e && e.b[1] === v && iliski(e) === 'gid') { this.geri(id); ret('tekrar'); } // ulaşılamadı: istek askıda kalmasın
@@ -250,18 +291,18 @@ export class Uye extends DurableObject {
   engelle(id) { const e = this.u.eng; if (!e[id]) { const k = Object.keys(e); if (k.length >= AYAR.engel) delete e[k[0]]; e[id] = 1; this.kaydet(); } return this.cikar(id); }
   async davet(id, ret, m) {
     const t = Date.now(); if (!odaMi(m.room)) return; if (iliski(this.u.k[id]) !== 'ark') return ret('arkadas-degil');
-    if (t - (this.davetAt.get(id) || 0) < AYAR.davetAra) return ret('cok-hizli'); if (this.davetAt.size > 200) this.davetAt.clear(); this.davetAt.set(id, t);
+    if (t - (this.davetAt.get(id) || 0) < AYAR.davetAra) return ret('cok-hizli'); if (this.davetAt.size > 200) this.davetAt.clear(); this.davetAt.set(id, t); this.kaydet(); // davet hakkı saklansın
     const kart = this.kart(), r = await this.cagir(id, s => s.davetGeldi(kart, m.room));
     if (r === 'tamam') return; if (r === 'cevrimdisi' && this.on.get(id)) { this.on.set(id, 0); this.liste(); } ret(r === 'cevrimdisi' ? r : r === 'yok' ? 'arkadas-degil' : 'tekrar');
   }
   async davetret(id) {
-    const t = Date.now(), a = 'r' + id; if (iliski(this.u.k[id]) !== 'ark' || t - (this.davetAt.get(a) || 0) < 2000) return; this.davetAt.set(a, t);
+    const t = Date.now(), a = 'r' + id; if (iliski(this.u.k[id]) !== 'ark' || t - (this.davetAt.get(a) || 0) < 2000) return; this.davetAt.set(a, t); this.kaydet();
     const kart = this.kart(); await this.cagir(id, s => s.davetRet(kart));
   }
   async webSocketClose(ws, kod) { kapat(ws, kod >= 3000 && kod < 5000 ? kod : 1000); await this.sonSoket(); }
   async webSocketError() { await this.sonSoket(); }
   // Son soket kapandı: hemen değil, birkaç saniye sonra çevrimdışı olunur (sayfa yenileme)
   async sonSoket() {
-    try { if (!this.u) return; if (this.soketler().length) return this.duyur(); if (this.yayinda || !this.bellek) await this.ctx.storage.setAlarm(Date.now() + AYAR.ayrilis); } catch (e) { hataYaz('uye.kapanis', e); }
+    try { if (!this.u) return; if (this.soketler().length) return this.duyur(); if (this.yayinda || !this.bellek) await this.alarmYaz(Date.now() + AYAR.ayrilis); } catch (e) { hataYaz('uye.kapanis', e); }
   }
 }

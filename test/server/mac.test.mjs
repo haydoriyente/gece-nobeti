@@ -3,7 +3,7 @@ import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { olana, sunucu, uyeler, uyu } from './yardimci.mjs';
 
-const AYAR = { hiz: 12, ip: { kayit: { n: 500, sn: 3600 }, kurtar: { n: 500, sn: 900 } }, odaHak: { n: 100, sn: 600 }, sahipBekle: 800, koltukLobi: 5000, koltukMac: 2500, macSessiz: 1500, sayimMs: 120 };
+const AYAR = { hiz: 12, ip: { kayit: { n: 500, sn: 3600 }, kurtar: { n: 500, sn: 900 } }, odaHak: { n: 100, sn: 600 }, baslaHak: { n: 500, sn: 3600 }, sahipBekle: 800, koltukLobi: 5000, koltukMac: 2500, macSessiz: 1500, sayimMs: 120 };
 let s; before(async () => { s = await sunucu({ ayar: AYAR }); }); const surenler = new Set(); after(() => { surenler.forEach(clearInterval); return s?.dur(); });
 const KIM = ['doc', 'k0', 'k1', 'k2', 'k3'], cik = (...k) => k.forEach(x => { clearInterval(x.surer); if (x.oh?.ws.readyState === 1) x.oh.yolla({ t: 'ayril' }); });
 // Elindeki telefonla oynar gibi: yön değiştirir, tuşa basar, ping atar

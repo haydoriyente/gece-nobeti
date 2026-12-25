@@ -1,10 +1,12 @@
-// IP başına sayaç. Adı IP'nin özetidir, IP hiçbir yere yazılmaz; iş bitince kendini siler.
+// Ağ (IP) başına sayaç. Adı IP'nin gizli anahtarla alınmış özetidir (HMAC), IP hiçbir yere yazılmaz; iş bitince kendini siler.
+// Anahtar ilk kullanımda rastgele üretilir ve adı 'anahtar' olan nesnede durur: elle kurulum gerekmez, özetten IP'ye dönülemez.
 import { DurableObject } from 'cloudflare:workers';
 import { AYAR } from './ayar.js';
 import { pencere } from './ortak.js';
 
 export class Sinir extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.s = ctx.storage.kv.get('s') || null; }
+  anahtar() { let a = this.ctx.storage.kv.get('a'); if (!a) this.ctx.storage.kv.put('a', a = crypto.getRandomValues(new Uint8Array(32))); return a; }
   // Hak varsa 0, yoksa beklenecek saniye
   async dene(tur) {
     const kural = AYAR.ip[tur]; if (!kural) return 60;

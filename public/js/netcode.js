@@ -16,7 +16,7 @@ const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 // Sunucuda oyuncu başına bir kuyruk. Mesaj yalnız değişimde gelir: {t:'i', k: tik, d: yön, f: eylem}
 class InputQueue {
   constructor() { this.reset(); }
-  reset() { this.buf = []; this.d = 0; this.act = 0; this.ack = 0; this.on = false; this.lead = 99; this.n = 0; }
+  reset() { this.buf = []; this.d = 0; this.act = 0; this.ack = 0; this.on = false; this.lead = 99; this.n = 0; this.sus = 0; }
   push(m) {
     if (!m || !int(m.k, 0, 1e7) || !int(m.d, 0, DIRS * 2) || !int(m.f, 0, 255)) return false;
     if (!this.on) { this.on = true; this.ack = Math.max(0, m.k - 3); }
@@ -24,11 +24,12 @@ class InputQueue {
     const last = this.buf[this.buf.length - 1]; if (last && m.k < last.k) return false;
     if (m.k <= this.ack) this.ack = Math.max(0, m.k - 1);            // geç kaldı: saati geri al, istemci düzeltir
     else if (m.k > this.ack + 45) { this.ack = m.k - 3; }            // çok ileride: yakala
-    this.lead = Math.min(this.lead, m.k - this.ack); this.buf.push({ k: m.k, d: m.d, f: m.f }); return true;
+    this.lead = Math.min(this.lead, m.k - this.ack); this.buf.push({ k: m.k, d: m.d, f: m.f }); this.sus = 0; return true;
   }
   next() { // her sunucu tikinde bir kez
     if (!this.on) return toInput(0, 0);
     this.ack++; if (++this.n >= 60) { if (this.lead < 99 && this.lead > 4) this.ack++; this.n = 0; this.lead = 99; } // birikme olursa yavaşça erit
+    if (++this.sus > 45) { this.d = 0; this.act = 0; } // 1,5 sn ses yoksa dur: kopan oyuncu duvara koşmasın (telefon en geç saniyede bir yazar)
     let f = 0; while (this.buf.length && this.buf[0].k <= this.ack) { const m = this.buf.shift(); this.d = m.d; this.act = m.f & F.act; f |= m.f & 62; if (m.f >> 6) f = f & 63 | m.f & 192; }
     return toInput(this.d, f | this.act);
   }

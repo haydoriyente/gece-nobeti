@@ -3,7 +3,7 @@ import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { olana, sunucu, uyeler, uyu } from './yardimci.mjs';
 
-const AYAR = { ip: { kayit: { n: 500, sn: 3600 }, kurtar: { n: 500, sn: 900 } }, odaHak: { n: 100, sn: 600 }, sahipBekle: 800, koltukLobi: 3000, koltukZorla: 500, odaBos: 4000, sayimMs: 150, ifadeAra: 300 };
+const AYAR = { ip: { kayit: { n: 500, sn: 3600 }, kurtar: { n: 500, sn: 900 } }, odaHak: { n: 100, sn: 600 }, sahipBekle: 800, sahipLobi: 800, koltukLobi: 3000, koltukKurucu: 9000, koltukZorla: 500, odaBos: 4000, sayimMs: 150, ifadeAra: 300, baslaHak: { n: 3, sn: 3600 } };
 let s; before(async () => { s = await sunucu({ ayar: AYAR }); }); after(() => s?.dur());
 const kisi = (m, x) => m.slots.findIndex(k => k.p?.id === x.id), cik = (...k) => k.forEach(x => x.oh?.ws.readyState === 1 && x.oh.yolla({ t: 'ayril' }));
 
@@ -40,13 +40,18 @@ test('hazır ifadeler yayılır ve seyrelir', async () => {
   const [a, b] = await uyeler(s, 'Ada', 'Bora'), kod = await a.odaAc(); await a.odaya(kod); await b.odaya(kod); for (const e of [8, -1, 'x', 1.5]) a.oh.yolla({ t: 'ifade', e }); for (let i = 0; i < 5; i++) a.oh.yolla({ t: 'ifade', e: 3 }); assert.deepEqual(await b.oh.bekle('ifade'), { t: 'ifade', slot: 0, e: 3 }); await uyu(350); a.oh.yolla({ t: 'ifade', e: 0 }); assert.equal((await b.oh.bekle('ifade')).e, 0); assert.equal(b.oh.sayi.ifade, 2); cik(a, b);
 });
 
-test('sahip koparsa sahiplik geçer, dönünce koltuğu durur; uzun kopan koltuğunu yitirir', async () => {
-  const [a, b, c] = await uyeler(s, 'Ada', 'Bora', 'Cem'), kod = await a.odaAc(); for (const x of [a, b, c]) await x.odaya(kod); a.oh.kes(); await b.oh.bekle(m => m.t === 'oda' && m.slots[0].p.on === 0 && m.host === a.id); await b.oh.bekle(m => m.t === 'oda' && m.host === b.id, 4000);
-  await a.odaya(kod); assert.equal(a.oh.oda.you, 0); assert.equal(a.oh.oda.host, b.id); assert.equal(a.oh.oda.slots[0].p.on, 1); b.oh.yolla({ t: 'ayril' }); await a.oh.bekle(m => m.t === 'oda' && m.host === c.id); c.oh.kes(); await a.oh.bekle(m => m.t === 'oda' && kisi(m, c) < 0 && m.host === a.id, 6000); cik(a);
+test('link atmaya çıkan kurucu: vekil geçer, dönünce sahipliği ve koltuğu geri alır', async () => {
+  const [a, b] = await uyeler(s, 'Ada', 'Bora'), kod = await a.odaAc(); for (const x of [a, b]) await x.odaya(kod); a.oh.kes(); await b.oh.bekle(m => m.t === 'oda' && m.slots[0].p.on === 0 && m.host === a.id); await b.oh.bekle(m => m.t === 'oda' && m.host === b.id, 4000);
+  await uyu(3600); assert.equal(b.oh.oda.slots[0].p?.id, a.id, 'kurucunun koltuğu ötekilerden uzun saklanır'); await a.odaya(kod); assert.equal(a.oh.oda.you, 0); assert.equal(a.oh.oda.host, a.id); assert.equal(a.oh.oda.slots[0].p.on, 1); cik(a, b);
+});
+
+test('kurucu kendi isteğiyle çıkarsa sahiplik kalıcı geçer; uzun kopan koltuğunu yitirir', async () => {
+  const [a, b, c] = await uyeler(s, 'Ada', 'Bora', 'Cem'), kod = await a.odaAc(); for (const x of [a, b, c]) await x.odaya(kod); a.oh.yolla({ t: 'ayril' }); await b.oh.bekle(m => m.t === 'oda' && m.host === b.id); await a.odaya(kod); assert.equal(a.oh.oda.host, b.id);
+  c.oh.kes(); await b.oh.bekle(m => m.t === 'oda' && kisi(m, c) < 0, 6000); assert.equal(b.oh.oda.host, b.id); cik(a, b);
 });
 
 test('dolu lobide kopuk oyuncunun yeri yeni gelene verilir', async () => {
-  const k = await uyeler(s, 'A1', 'A2', 'A3', 'A4', 'A5', 'A6'), kod = await k[0].odaAc(); for (const x of k.slice(0, 5)) await x.odaya(kod); k[2].oh.kes(); await k[0].oh.bekle(m => m.t === 'oda' && m.slots.some(x => x.p?.on === 0)); await k[5].odaya(kod); assert.equal(k[5].oh.son.err, 'dolu'); await uyu(600); await k[5].odaya(kod); assert.ok(k[5].oh.oda); assert.ok(kisi(k[5].oh.oda, k[2]) < 0); cik(...k);
+  const k = await uyeler(s, 'A1', 'A2', 'A3', 'A4', 'A5', 'A6'), kod = await k[0].odaAc(); for (const x of k.slice(0, 5)) await x.odaya(kod); k[2].oh.kes(); await k[1].oh.bekle(m => m.t === 'oda' && m.slots.some(x => x.p?.on === 0)); await k[5].odaya(kod); assert.equal(k[5].oh.son.err, 'dolu'); await uyu(600); await k[5].odaya(kod); assert.ok(k[5].oh.oda); assert.ok(kisi(k[5].oh.oda, k[2]) < 0); cik(...k);
 });
 
 test('aynı üye ikinci sekmeden girerse eskisi bırakılır', async () => {
@@ -73,6 +78,19 @@ test('lobi uyur, uyanınca eksiksiz döner; sunucu yeniden başlasa da oda durur
 
 test('bozuk, büyük ve sel gibi mesajlar yalnız göndereni düşürür', async () => {
   const [a, b] = await uyeler(s, 'Ada', 'Bora'), kod = await a.odaAc(); await a.odaya(kod); await b.odaya(kod);
-  for (const m of ['', '{{', '"x"', JSON.stringify({ t: {} })]) b.oh.yolla(m); for (const t of ['constructor', '__proto__', 'toString', 'odaSil', 'i', 'son']) b.oh.yolla({ t, k: 1, d: 1, f: 1 }); b.oh.yolla({ t: 'ping', c: { x: 1 } }); assert.deepEqual(await b.oh.bekle('pong'), { t: 'pong' }); b.oh.yolla('x'.repeat(1e6)); b.oh.yolla('y'.repeat(600)); assert.equal((await b.oh.kapandi).kod, 4008); await olana(() => a.oh.oda.slots.some(x => x.p?.id === b.id && !x.p.on));
+  for (const m of ['', '{{', '"x"', JSON.stringify({ t: {} })]) b.oh.yolla(m); for (const t of ['constructor', '__proto__', 'toString', 'odaSil', 'i', 'son']) b.oh.yolla({ t, k: 1, d: 1, f: 1 }); b.oh.yolla({ t: 'ping', c: { x: 1 } }); assert.deepEqual(await b.oh.bekle('pong'), { t: 'pong' }); b.oh.yolla('x'.repeat(4096)); b.oh.yolla('y'.repeat(600)); assert.equal((await b.oh.kapandi).kod, 4008); await olana(() => a.oh.oda.slots.some(x => x.p?.id === b.id && !x.p.on));
+  await b.odaya(kod); b.oh.yolla('x'.repeat(1e5)); assert.equal((await b.oh.kapandi).kod, 4009, 'dev mesaj ilk seferde kapatır');
   await b.odaya(kod); for (let i = 0; i < 600 && !b.oh.kapali; i++) b.oh.yolla({ t: 'ping', c: i }); assert.equal((await b.oh.kapandi).kod, 4008); assert.equal(a.oh.kapali, null); a.oh.yolla({ t: 'ping', c: 2 }); await a.oh.bekle(m => m.c === 2); cik(a);
+});
+
+test('oturum kapanınca ve hesap silinince oda bağlantısı da biter, ad oda kaydında kalmaz', async () => {
+  const [a, b, c] = await uyeler(s, 'Adalet', 'Boranım', 'Cemre'), kod = await a.odaAc(); for (const x of [a, b, c]) await x.odaya(kod); const iz = async x => { const t = JSON.stringify((await s.nesne('ODA', kod, '_depo')).v); return t.includes(x.id) || t.includes(x.ad); };
+  const bs = b.oh; assert.equal((await b.api('logout', {})).kod, 200); assert.equal((await bs.bekle('err')).err, 'uye'); await a.oh.bekle(m => m.t === 'oda' && kisi(m, b) < 0); assert.equal(await iz(b), false);
+  const as = a.oh; assert.equal((await a.api('delete', {})).kod, 200); assert.equal((await as.bekle('err')).err, 'uye'); await c.oh.bekle(m => m.t === 'oda' && kisi(m, a) < 0 && m.host === c.id); assert.equal(await iz(a), false); await c.api('delete', {}); await olana(async () => (await s.nesne('ODA', kod, '_depo')).v === null);
+});
+
+test('üye aynı anda tek odada oturur; başlatma hakkı saatliktir', async () => {
+  const [a, b] = await uyeler(s, 'Ada', 'Bora'), k1 = await a.odaAc(); await a.odaya(k1); await b.odaya(k1); const ilk = a.oh, k2 = await a.odaAc(); await uyu(150); assert.equal(ilk.kapali, null, 'yeni oda açmak tek başına eskisinden çıkarmaz'); await a.odaya('22222'); await uyu(150); assert.equal(ilk.kapali, null, 'yanlış kod da çıkarmaz');
+  await a.odaya(k2); assert.equal((await ilk.bekle('err')).err, 'baska'); await b.oh.bekle(m => m.t === 'oda' && kisi(m, a) < 0 && m.host === b.id); assert.equal(a.oh.oda.you, 0); cik(b);
+  for (let n = 0; n < 3; n++) { a.oh.yolla({ t: 'basla' }); await a.oh.bekle(m => m.t === 'oda' && m.st === 'sayim'); await s.nesne('ODA', k2, '_oldur'); await a.oh.kapandi; await a.odaya(k2); } a.oh.yolla({ t: 'basla' }); const e = await a.oh.bekle(m => m.t === 'err' && m.err !== 'mac-koptu'); assert.equal(e.err, 'cok'); assert.ok(e.sn > 0); assert.equal(a.oh.oda.st, 'lobi'); cik(a);
 });

@@ -14,13 +14,14 @@
 .h-bar.k{flex:1}.h-bar.s{width:250px;flex:none}
 .h-bar i{position:absolute;inset:0;transform-origin:0 50%;border-radius:14px;background:#4fd0c5;will-change:transform}
 .h-bar i::after{content:"";position:absolute;left:6px;right:6px;top:4px;height:7px;border-radius:5px;background:#fff5}
-.h-bar span{position:absolute;inset:0;text-align:center;font-size:24px;line-height:30px;text-shadow:0 2px 0 #000a,0 0 6px #0008}
+.h-bar span{position:absolute;inset:0;text-align:center;font-size:26px;line-height:30px;text-shadow:0 2px 0 #000a,0 0 6px #0008}
 .h-bar.mad{animation:h-titre .12s infinite alternate}
 .h-bar.dur{animation:h-nabiz .5s infinite alternate}
 @keyframes h-titre{from{transform:translateX(-4px)}to{transform:translateX(4px)}}
 @keyframes h-nabiz{from{box-shadow:0 0 0 0 #ff3d5c}to{box-shadow:0 0 0 7px #ff3d5c88}}
 .h-puan{font-size:32px;font-weight:800;min-width:84px;text-align:right;color:#ffc83d;text-shadow:0 3px 0 #0006}
 .h-kare{width:84px;height:62px;margin:-8px 0;border-radius:20px;background:#463070cc!important;display:grid;place-items:center;box-shadow:0 5px 0 #0005}
+.h-kare{position:relative}.h-kare::after{content:"";position:absolute;inset:-14px -7px} /* parmak için görünmez pay */
 .h-kare svg{width:36px;height:36px}
 .h-toast{position:absolute;left:50%;top:72px;transform:translate(-50%,-12px) scale(.96);opacity:0;background:#fff3dc;color:#2b1b47;padding:8px 28px;border-radius:26px;font-size:29px;font-weight:800;white-space:nowrap;transition:opacity .16s,transform .16s;box-shadow:0 6px 0 #0005}
 .h-toast.on{opacity:1;transform:translate(-50%,0)}
