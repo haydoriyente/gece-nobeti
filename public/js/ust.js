@@ -3,9 +3,8 @@
 const Ust = (() => {
   const { FURN, PHONE, CAB, TEA, TOOLS, dist } = NobetSim, BOY = 75;
   const RENK = ['#ff8a24', '#ff9cc8', '#86e04a', '#25d3e6', '#ffd22e'], YATAK = FURN.filter(f => f.k === 'bed').map(f => ({ x: f.x + f.w / 2, y: f.y + f.h * .55 }));
-  const kis = (v, a, b) => Math.max(a, Math.min(b, v)), S24 = '<svg viewBox="0 0 24 24"></svg>';
-  const simge = ad => { try { return (typeof Simge !== 'undefined' ? Simge : Ciz).svg(ad); } catch { return S24; } };
-  const yuz = (av, hal) => typeof Simge !== 'undefined' && Simge.kar ? { yuz: Simge.kar(av, hal), yedek: Simge.yedek && Simge.yedek(av, hal), renk: RENK[av] || '#fff' } : { renk: RENK[av] || '#fff' };
+  const kis = (v, a, b) => Math.max(a, Math.min(b, v));
+  const yuz = (av, hal) => ({ yuz: Simge.kar(av, hal), yedek: Simge.yedek(av, hal), renk: RENK[av] || '#fff' });
   let kok = null, O = null, balon = [], yazi = [], kareNo = 0;
   const havuz = {};
   const SABLON = {
@@ -27,15 +26,16 @@ const Ust = (() => {
   // Yer işareti. Nokta ekrandaysa üstünde durur; dışındaysa (kenar: true) ekranın kenarında okla gösterir.
   // o: {ikon | yuz, tur: 'is'|'firsat'|'tehlike'|'hedef'|'sade', h, dx, prog, not, kenar, a, buyuk}
   function isaret(p, o) {
-    const s = O.ekran(p.x, p.y, o.h ?? 96), K = O.kenar, ic = s.x > K.l - 8 && s.x < O.W - K.r + 8 && s.y > K.t - 14 && s.y < O.H - K.b + 14; if (!ic && !o.kenar) return false;
+    const s = O.ekran(p.x, p.y, o.h ?? 96), K = O.kenar, orta = Math.abs(s.x - O.W / 2) < O.orta.w, ic = s.x > K.l - 8 && s.x < O.W - K.r + 8 && s.y > (orta ? O.orta.t - 8 : K.t - 14) && s.y < O.H - K.b + 14;
+    if (!ic && !o.kenar) return false; // saatin altında kalan da dışarıda sayılır
     const e = al('im'); let x = s.x + (ic ? o.dx || 0 : 0), y = s.y, aci = null;
     if (!ic) {
-      const g = O.ekran(p.x, p.y, 40); x = kis(g.x, K.l, O.W - K.r); y = kis(g.y, K.t, O.H - K.b);
+      const g = O.ekran(p.x, p.y, 40); x = kis(g.x, K.l, O.W - K.r); y = kis(g.y, Math.abs(x - O.W / 2) < O.orta.w ? O.orta.t : K.t, O.H - K.b); // üst ortada saat ve ileti var
       const T = O.kume; if (T && x > T.x && x < T.x + T.w && y > T.y) { if (Math.abs(g.y - O.H) < Math.abs(g.x - (T.x > O.W / 2 ? O.W : 0)) || g.x > T.x && g.x < T.x + T.w) x = T.x > O.W / 2 ? T.x : T.x + T.w; else y = T.y; } // tuşların altında kalmasın
       aci = Math.atan2(g.y - y, g.x - x);
     }
     yaz(e, 'tur', o.tur || 'is', v => { e.d.dataset.tur = v; }); sinif(e, 'dis', !ic); sinif(e, 'buyuk', o.buyuk && ic);
-    yaz(e, 'ikon', (o.yuz ? '@' + o.yuz : '') + '|' + (o.ikon || '') + '|' + (o.renk || ''), () => { const n = e.q('.sim'); if (o.yuz) { n.innerHTML = ''; const r = new Image(); r.alt = ''; r.src = o.yuz; r.onerror = () => { r.onerror = null; if (o.yedek) r.src = o.yedek; else { r.remove(); n.style.background = o.renk || ''; } }; n.append(r); } else { n.innerHTML = o.ikon ? simge(o.ikon) : ''; } n.style.background = o.yuz ? '' : o.renk || ''; });
+    yaz(e, 'ikon', (o.yuz ? '@' + o.yuz : '') + '|' + (o.ikon || '') + '|' + (o.renk || ''), () => { const n = e.q('.sim'); if (o.yuz) { n.innerHTML = ''; const r = new Image(); r.alt = ''; r.src = o.yuz; r.onerror = () => { r.onerror = null; if (o.yedek) r.src = o.yedek; else { r.remove(); n.style.background = o.renk || ''; } }; n.append(r); } else { n.innerHTML = o.ikon ? Simge.svg(o.ikon) : ''; } n.style.background = o.yuz ? '' : o.renk || ''; });
     const pr = o.prog > 0 ? Math.round(Math.min(1, o.prog) * 50) * 2 : 0; sinif(e, 'dolar', pr > 0); yaz(e, 'pr', pr, v => { e.q('.d').style.strokeDashoffset = 100 - v; });
     yaz(e, 'not', ic && o.not || '', v => { e.q('.not').textContent = v; });
     if (aci != null) yaz(e, 'aci', Math.round(aci * 20) / 20, v => { e.q('.ok').style.transform = `rotate(${v}rad) translateX(23px)`; });
@@ -43,7 +43,7 @@ const Ust = (() => {
   }
 
   // Karakterin şu anki yeri: yatıyorsa yatağının ortası
-  const yer = k => k.calm > 0 && !(k.zip > 0) && k.i != null ? YATAK[k.i] : k, basi = k => k.calm > 0 && k.i != null ? 46 : k.hid > 0 ? 52 : k.id === 'doc' ? BOY + 22 : BOY + 12;
+  const yer = k => k.calm > 0 && !(k.zip > 0) && k.i != null ? YATAK[k.i] : k, basi = k => k.calm > 0 && k.i != null ? 46 : k.hid > 0 ? 52 : k.id === 'doc' ? 108 : 99;
 
   function isaretler(S) {
     const d = S.doc, doc = O.rol === 'doc', ben = doc ? d : S.kids[S.mi], dis = [], uz = p => dist(p, ben), yakin = O.yakin; // yakin: tuşu şu an çıkmış olan iş
@@ -87,8 +87,8 @@ const Ust = (() => {
       yaz(e, 'no', b.no, () => { e.q('span').textContent = b.text; e.w = e.d.offsetWidth; e.h = e.d.offsetHeight; e.d.classList.remove('gel'); void e.d.offsetWidth; e.d.classList.add('gel'); });
       sinif(e, 'bagir', b.text.length > 3 && b.text === b.text.toLocaleUpperCase('tr'));
       const dis = s.x < -10 || s.x > O.W + 10 || s.y < 0 || s.y > O.H + 40; if (dis && !(b.onem > 1)) { gizle(e); continue; }
-      const x = kis(s.x, O.kenar.l + e.w / 2 - 12, O.W - O.kenar.r - e.w / 2 + 12); let y = kis(s.y, 50 + e.h, O.H - 14);
-      for (const o of B) if (Math.abs(o.x - x) < (o.w + e.w) / 2 + 4 && Math.abs(o.y - y) < e.h + 2) y = o.y - o.h - 4 > 46 + e.h ? o.y - o.h - 4 : o.y + e.h + 6;
+      const x = kis(s.x, O.kenar.l + e.w / 2 - 12, O.W - O.kenar.r - e.w / 2 + 12); let y = kis(s.y, (Math.abs(x - O.W / 2) < O.orta.w + e.w / 2 ? O.orta.t - 12 : 24) + e.h, O.H - 14);
+      for (const o of B) if (Math.abs(o.x - x) < (o.w + e.w) / 2 + 4 && Math.abs(o.y - y) < e.h + 2) y = o.y - o.h - 4 > 60 + e.h ? o.y - o.h - 4 : o.y + e.h + 6;
       B.push({ x, y, w: e.w, h: e.h }); yaz(e, 'uc', Math.round(kis(s.x - x, -e.w / 2 + 14, e.w / 2 - 14)), v => { e.q('i').style.transform = `translateX(${v}px)`; }); koy(e, x - e.w / 2, y - e.h - 6, Math.min(1, b.life * 6));
     }
     balon = balon.filter(b => b.life > 0);
@@ -105,7 +105,7 @@ const Ust = (() => {
     // onem 0: boş laf (ekran sakinse), 1: olay, 2: oyuncunun sözü
     soyle(o, text, life = 1.7, onem = 1) { const v = balon.filter(b => b.o !== o); if (onem === 0 && (v.length > 1 || v.length !== balon.length)) return; balon = v; if (balon.length > 2) balon.splice(Math.max(0, balon.findIndex(b => b.onem < 2)), 1); balon.push({ o, text, life, onem, no: ++no, yer: bosYer(balon, 3) }); },
     yazi(text, x, y, h = BOY, tur = 'pat') { if (yazi.length > 5) yazi.shift(); yazi.push({ text, x, y, h, tur, life: tur === 'puan' ? 1 : .8, no: ++no, yer: bosYer(yazi, 6) }); },
-    // o: {dt, rol, ekran, W, H, kenar:{l,r,t,b}, kume, yakin, gecen}
+    // o: {dt, rol, ekran, W, H, kenar:{l,r,t,b}, orta:{w,t}, kume, yakin, gecen}
     kare(S, o) { if (!kok) return; O = o; kareNo++; for (const t in havuz) havuz[t].n = 0; if (o.rol) { isaretler(S); adlar(S); balonlar(o.dt); yazilar(o.dt); } for (const t in havuz) for (const e of havuz[t]) if (e.kare !== kareNo) gizle(e); },
     sil() { balon = []; yazi = []; for (const t in havuz) for (const e of havuz[t]) gizle(e); },
     get balon() { return balon; },

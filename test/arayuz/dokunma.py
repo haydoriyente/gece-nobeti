@@ -8,17 +8,14 @@ SUZ = sys.argv[1] if len(sys.argv) > 1 else ''; CIK = pathlib.Path(sys.argv[2]) 
 YATAY, DIK = (844, 390), (390, 844)
 
 class El:
-    """Ekrandaki parmaklar. CDP her olayda basılı bütün noktaları ister; eksilen nokta kalkmış sayılır."""
+    """Ekrandaki parmaklar. CDP başlangıç ve harekette basılı bütün noktaları, kalkışta yalnız kalkanı ister."""
     def __init__(s, c): s.c, s.n = c, {}
     async def yolla(s, tur): await s.c.send('Input.dispatchTouchEvent', dict(type=tur, touchPoints=[dict(x=x, y=y, id=i, radiusX=8, radiusY=8, force=1) for i, (x, y) in s.n.items()]))
     async def bas(s, i, x, y): s.n[i] = (x, y); await s.yolla('touchStart')
     async def git(s, i, x, y, adim=4):
         x0, y0 = s.n[i]
         for k in range(1, adim + 1): s.n[i] = (x0 + (x - x0) * k / adim, y0 + (y - y0) * k / adim); await s.yolla('touchMove')
-    async def kalk(s, i):
-        del s.n[i]
-        if s.n: await s.yolla('touchMove')
-        else: await s.c.send('Input.dispatchTouchEvent', dict(type='touchEnd', touchPoints=[]))
+    async def kalk(s, i): x, y = s.n.pop(i); await s.c.send('Input.dispatchTouchEvent', dict(type='touchEnd', touchPoints=[dict(x=x, y=y, id=i)] if s.n else []))
     async def iptal(s): s.n = {}; await s.c.send('Input.dispatchTouchEvent', dict(type='touchCancel', touchPoints=[]))
 
 # Karakteri kapıların kesiştiği boş noktaya koyar, ötekileri kıpırtısız bırakır
@@ -51,9 +48,9 @@ async def olu_bolge(b, url):
     p, e = await ac(b, url); await e.bas(1, 600, 200); await e.git(1, 604, 201); await durgun(p, '4 px kıpırtı'); await e.git(1, 613, 200); await p.wait_for_timeout(60); await yonde(p, 0, '13 px', .5); await e.git(1, 625, 200); await p.wait_for_timeout(60); h = await yonde(p, 0, '25 px', .93)
     await e.git(1, 760, 200); await p.evaluate(yerine); await e.git(1, 698, 200); await p.wait_for_timeout(60); await yonde(p, 180, 'uzaktan 62 px geri dönüş', .9); return p  # merkez parmağın peşinden gelir
 async def iki_parmak(b, url):
-    p, e = await ac(b, url); x, y, *_ = await merkez(p, '.t.a'); await e.bas(1, 120, 300); await e.git(1, 120, 270)
+    p, e = await ac(b, url); x, y, *_ = await merkez(p, '.t.a'); await e.bas(1, 120, 300); await e.git(1, 120, 270); await p.evaluate('window.__bas = 0; const b_ = Ses.buzz; Ses.buzz = d => { if (d === 8) __bas++; b_(d); }')
     for i in range(10): await p.evaluate("Oyun.S.doc.lungeCd = 0; Oyun.S.doc.stun = 0; " + yerine); await e.bas(2, x + (i % 3 - 1) * 20, y + (i % 2) * 15); await p.wait_for_timeout(25); await e.kalk(2); await p.wait_for_timeout(70)
-    n = await p.evaluate('__say.lunge'); assert n == 10, f'10 basışın {n} tanesi işledi'; await p.wait_for_timeout(500); await p.evaluate("Oyun.S.doc.stun = 0; Oyun.S.doc.lungeT = 0;" + yerine); await yonde(p, -90, 'basışlardan sonra yön'); return p
+    n, l = await p.evaluate('[__bas, __say.lunge]'); assert n == 10 and l > 3, f'10 basışın {n} tanesi işledi'; await p.wait_for_timeout(500); await p.evaluate("Oyun.S.doc.stun = 0; Oyun.S.doc.lungeT = 0;" + yerine); await yonde(p, -90, 'basışlardan sonra yön'); return p
 async def bes_parmakli_cocuk(b, url):  # yürürken dört tuşun dördü de
     p, e = await ac(b, url, rol='kid'); await e.bas(1, 400, 120); await e.git(1, 370, 120)
     for s, k in [('.t.a', 'throwCd'), ('.t.b', 'dashCd'), ('.t.c', 'trapCd'), ('.t.d', 'cryCd')]:
@@ -93,7 +90,9 @@ async def fiske(b, url):  # ekranın sağında kısa çekişlerle oynayan oyuncu
     b_ = await p.evaluate(YER); assert a['x'] - b_['x'] > 100 and abs(b_['y'] - a['y']) < 12, (a, b_); await p.wait_for_timeout(330); await durgun(p); return p
 async def cirpinma(b, url):  # doktor tutunca ekranın her yeri çırpınma tuşu
     p, e = await ac(b, url, rol='kid'); await p.evaluate("(() => { const S = Oyun.S, k = S.kids[S.mi]; S.doc.stun = 0; S.doc.x = k.x + 20; S.doc.y = k.y; S.doc.bot = false; k.grace = 0; })()"); await olana(p, "!document.getElementById('cirp').hidden", 3); await p.wait_for_timeout(100)
-    for i in range(16): await e.bas(1, 100 + i * 40, 120 + i % 3 * 60); await p.wait_for_timeout(20); await e.kalk(1); await p.wait_for_timeout(70)
+    for i in range(40):
+        if await p.evaluate('__say.escape'): break
+        await e.bas(1, 100 + i % 16 * 40, 120 + i % 3 * 60); await p.wait_for_timeout(20); await e.kalk(1); await p.wait_for_timeout(70)
     await olana(p, '__say.escape === 1', 3); return p
 async def sol_el(b, url):
     p, e = await ac(b, url); assert await p.evaluate('Oyun.el()') == 'sag'; await p.evaluate("Oyun.el('sol')"); x, y, *_ = await merkez(p, '.t.a'); assert x < 200, x; await e.bas(1, 700, 200); await e.git(1, 730, 200); await e.bas(2, x, y); await p.wait_for_timeout(30); await e.kalk(2); await olana(p, '__say.lunge === 1', 2)

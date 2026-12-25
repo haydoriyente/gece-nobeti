@@ -45,8 +45,8 @@ export class Cocuk {
     if (p.kac) return i; // yalnız kaçan
     if (this.mod !== 'is' || this.t <= 0 || !this.s || this.s.on) {
       if (this.mod === 'is' && this.s && this.s.on) { this.mod = 'gez'; this.h = GEZ[rnd() * GEZ.length | 0]; this.dal = p.dal * (.5 + rnd()); return i; }
-      const z = S.zincir, birlik = z && z.t > 1 && z.kim !== k.id && rnd() < p.zincir ? z : null, wait = S.spots.find(q => q.two && !q.on && q.cd <= 0 && q.who === 1 && dist(q, k) < 420);
-      const L = S.spots.filter(q => !q.on && q.cd <= 0 && !q.two && dist(q, d) > 190 && (!birlik || oda(q) !== oda(birlik.son))).sort((a, b) => dist(a, k) - dist(b, k));
+      const z = S.zincir, birlik = z && z.t > 1 && !z.l.includes(k.id) && rnd() < p.zincir ? z : null, wait = S.spots.find(q => q.two && !q.on && q.cd <= 0 && q.who === 1 && dist(q, k) < 420);
+      const L = S.spots.filter(q => !q.on && q.cd <= 0 && !q.two && dist(q, d) > 190 && (!birlik || !birlik.l.includes(oda(q)))).sort((a, b) => dist(a, k) - dist(b, k));
       this.mod = 'is'; this.t = 6; this.s = wait && rnd() < p.kurtar ? wait : L[Math.floor(rnd() * Math.min(p.sasir > .2 ? 4 : 2, L.length))]; if (!this.s) { this.mod = 'gez'; this.h = GEZ[rnd() * GEZ.length | 0]; this.dal = .5; return i; }
     }
     if (dist(this.s, k) < 45) i.act = true; else git(this.s); return i;

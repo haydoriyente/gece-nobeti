@@ -23,11 +23,13 @@ const tus = (sinif, ad, tik, oz) => h('button.' + sinif.replace(/ /g, '.'), { ty
 const ic = ad => { const s = h('span.ic', { 'aria-hidden': 'true' }); s.innerHTML = Simge.svg(ad); return s; };
 
 // --- karakterler: hazır görseller, çerçevesiz ---
-function kar(av, hal = 'mutlu') { // görsel inmezse yerine sade siluet geçer
-  const g = h('img.kar', { alt: '', width: 320, height: 320, draggable: false, decoding: 'async' }); g.onerror = () => { g.onerror = null; g.src = Simge.yedek(av, hal); }; g.src = Simge.kar(av, hal); return g;
+function kar(av, hal = 'mutlu', buyuk) { // görsel inmezse önce küçüğü, o da yoksa sade siluet
+  const g = h('img.kar', { alt: '', width: 320, height: 320, draggable: false, decoding: 'async' }), sira = [Simge.kar(av, hal), Simge.yedek(av, hal)]; if (buyuk) sira.unshift(sira[0].replace('.webp', '@2x.webp'));
+  g.onerror = () => { const s = sira.shift(); if (s) g.src = s; else g.onerror = null; }; g.src = sira.shift(); return g;
 }
-const figur = (av, { hal, sinif = '' } = {}) => h('span.figur' + sinif, null, kar(av, hal)); // ayakta duran karakter; .isikta: zemini aydınlık, .los: karanlıkta
-const yuz = (av, hal) => h('span.yuz', null, kar(av, hal)); // yuvarlak küçük portre
+const dr = av => av === 5 ? '.dr' : ''; // doktor çocuklardan bir baş uzun, kadrajı ayrı
+const figur = (av, { hal, sinif = '', buyuk } = {}) => h('span.figur' + dr(av) + sinif, null, kar(av, hal, buyuk)); // ayakta duran karakter; .isikta: zemini aydınlık, .los: karanlıkta
+const yuz = (av, hal) => h('span.yuz' + dr(av), null, kar(av, hal)); // yuvarlak küçük portre
 const artiDisk = () => h('span.arti-disk', { 'aria-hidden': 'true' }, ic('arti'));
 
 // Listeyi yerinde tazele: değişmeyen öğeye dokunma, parmağın altındaki tuş kaybolmasın
@@ -179,9 +181,9 @@ async function adKaydet(id, not, av) {
 let hosAv = Math.random() * 5 | 0;
 function hosAc(b = Net.last) {
   const hd = window.NOBET?.hedef, cikmis = !hd && !!Net.last?.id && !Net.me; if (b) { hosAv = b.av; $('hos-ad').value = b.name; }
-  const ciz = () => dolu($('hos-yatak'), figur(hosAv)); avatarSira($('hos-av'), hosAv, i => { hosAv = i; ciz(); }); ciz();
+  const ciz = () => dolu($('hos-yatak'), figur(hosAv, { buyuk: true })); avatarSira($('hos-av'), hosAv, i => { hosAv = i; ciz(); }); ciz();
   $('hos-cagri').hidden = !hd && !cikmis; $('hos-cagri').textContent = cikmis ? 'Bu telefonda oturumun kapanmış. Hesabına dönmek için aşağıdan Hesabım var de.' : hd?.tur === 'o' ? 'Seni nöbete bekliyorlar.' : 'Arkadaşın seni listesine ekliyor.';
-  $('hos-basla').textContent = hd?.tur === 'o' ? 'Odaya gir' : 'Başla'; $('hos-kod').hidden = Net.state === 'yok'; notYaz('hos-not', '2-12 karakter. Gerçek adın olması gerekmiyor.'); hepsiniKapat(); ekran('hos');
+  $('hos-basla').textContent = hd?.tur === 'o' ? 'Odaya gir' : 'Başla'; $('hos-kod').hidden = Net.state === 'yok'; notYaz('hos-not', '2-12 karakter. Gerçek adın gerekmez.'); hepsiniKapat(); ekran('hos');
 }
 $('hos-form').addEventListener('submit', e => { e.preventDefault(); calis($('hos-basla'), async () => { await Promise.race([Net.ready, new Promise(r => setTimeout(r, 6000))]); if (!await adKaydet('hos-ad', 'hos-not', hosAv)) return; document.activeElement?.blur(); if (!await hedefeGit()) ekran('ana'); }); });
 function girisAc(not = 'Eski telefonunda Ayarlar bölümünde yazıyor.') { const k = Net.oldRecovery; $('gi-kod').value = k || ''; $('gi-kod').removeAttribute('aria-invalid'); notYaz('gi-not', k ? 'Bu telefonda duran önceki hesabının kodu. Başka kodun varsa onu yaz.' : not); ac('s-giris', 'gi-kod'); }
@@ -209,7 +211,7 @@ const secilen = new Set(), DURUM = ['Uyuyor', 'Uyanık', 'Maçta'], DURUM_UZUN =
 const adSira = (a, b) => a.name.localeCompare(b.name, 'tr'), sirali = l => [...l].sort((a, b) => (b.on === 1) - (a.on === 1) || (b.on === 2) - (a.on === 2) || adSira(a, b));
 function anaCiz() {
   const b = ben(), f = Net.friends; if (!b) return; const s = b.av + '|' + b.name;
-  if ($('ana-ben')._s !== s) { $('ana-ben')._s = s; dolu($('ana-ben'), yuz(b.av), h('span', null, b.name)); dolu($('ana-yatak'), figur(b.av)); $('ana-yatak').setAttribute('aria-label', 'Karakterin, dokununca konuşur'); }
+  if ($('ana-ben')._s !== s) { $('ana-ben')._s = s; dolu($('ana-ben'), yuz(b.av), h('span', null, b.name)); dolu($('ana-yatak'), figur(b.av, { buyuk: true })); $('ana-yatak').setAttribute('aria-label', 'Karakterin, dokununca konuşur'); }
   for (const id of secilen) if (!f.list.some(a => a.id === id && a.on === 1)) secilen.delete(id);
   if (Net.elsewhere) secilen.clear(); const on = Net.elsewhere ? 0 : f.list.filter(a => a.on === 1).length, n = secilen.size, r = f.istek.length; dolu($('ark-b'), 'Arkadaşların', on > 0 && h('small', null, n ? '' : on > 1 ? on + ' kişi uyanık, dokun ve seç' : '1 kişi uyanık, dokun ve seç'));
   tazele($('ana-serit'), Net.elsewhere ? [{ id: 'bos' }] : [{ id: '+' }, ...sirali(f.list), ...(f.list.length ? [] : [{ id: 'bos' }])], a => a.id, a => a.id === 'bos' ? [Net.state, !!Net.me, Net.elsewhere] : [a.name, a.av, a.on, secilen.has(a.id)], a => a.id === '+' ? ekleYatak() : a.id === 'bos' ? bosSerit() : arkYatak(a));
@@ -230,7 +232,7 @@ function arkYatak(a) {
   return h('div', { role: 'listitem' }, b);
 }
 let balonZ = 0;
-$('ana-yatak').addEventListener('click', () => { const k = $('ana-balon'); k.textContent = sec(ben()?.av === 5 ? NOBETCI : UYKUSUZ); k.classList.add('var'); clearTimeout(balonZ); balonZ = setTimeout(() => k.classList.remove('var'), 2200); });
+$('ana-yatak').addEventListener('click', () => { const k = $('ana-balon'); k.textContent = sec(ben()?.av === 5 ? NOBETCI : UYKUSUZ); k.classList.add('var'); clearTimeout(balonZ); const f = $('ana-yatak').firstChild; f.classList.remove('zipla'); f.offsetWidth; f.classList.add('zipla'); balonZ = setTimeout(() => k.classList.remove('var'), 2200); });
 async function odaKur(t, { cagrilan = [], gonder = false } = {}) {
   await calis(t, async () => {
     if (!await cevrimici()) return; let kod; try { kod = await Net.createRoom(Math.min(2, +depo.al('nb-gece') || 0)); } catch (e) { return tost(hataYazi(e)); }
@@ -347,7 +349,7 @@ const iliski = id => id === Net.me?.id ? 'ben' : arkMi(id) ? 'ark' : Net.friends
 function lobiCiz(m) {
   const sahibim = m.host === Net.me?.id, doktorum = m.you === 0, ch = m.slots[m.you]?.ch; $('lobi-kod').textContent = m.code;
   tazele($('lobi-servis'), m.slots.map((s, i) => ({ s, i })), o => o.i, ({ s, i }) => [s.ch, s.p, i === m.you, s.p?.id === m.host, s.p && iliski(s.p.id), ifadeler.get(i)?.n], o => koltuk(o.s, o.i, m));
-  const ks = doktorum ? 'doc' : ch; if ($('lobi-kar')._s !== ks) { $('lobi-kar')._s = ks; dolu($('lobi-kar'), yuz(doktorum ? 5 : ch), h('span.met', null, h('b', null, doktorum ? 'Doktorsun' : NAMES[ch]), doktorum ? 'Herkesi yatağına yolla, kaos dolmasın.' : PERKS[ch]), h('u', null, doktorum ? 'Nasıl?' : 'Değiştir')); }
+  const ks = doktorum ? 'doc' : ch; if ($('lobi-kar')._s !== ks) { $('lobi-kar')._s = ks; dolu($('lobi-kar'), yuz(doktorum ? 5 : ch), h('span.met', null, h('b', null, doktorum ? 'Doktorsun' : NAMES[ch]), h('span.tanim', null, doktorum ? 'Herkesi yatağına yolla, kaos dolmasın.' : PERKS[ch])), h('u', null, doktorum ? 'Nasıl?' : 'Değiştir')); }
   const g = $('lobi-gece'), gs = sahibim + '|' + m.night; if (g._s !== gs) {
     g._s = gs; g.classList.toggle('izle', !sahibim); sahibim ? g.setAttribute('role', 'radiogroup') : g.removeAttribute('role');
     dolu(g, sahibim ? NIGHTS.map((n, i) => h('button', { type: 'button', role: 'radio', tabIndex: i === m.night ? 0 : -1, 'aria-checked': String(i === m.night), 'aria-label': `${i + 1}. gece: ${n.title}`, tik: () => { Net.send({ t: 'gece', n: i }); depo.koy('nb-gece', i); } }, i + 1 + '. gece')) : `${m.night + 1}. gece: ${NIGHTS[m.night]?.title || ''}`);
@@ -427,7 +429,7 @@ function sonucGeldi(r) {
   const kazandi = kazandimMi(), kid = kidMi(), [b, soz] = SOZ[(kid ? 'kid' : 'doc') + sonuc.win]; $('son-b').textContent = b; $('son-b').parentElement.classList.toggle('kotu', !kazandi); $('son-alt').textContent = tek && !kazandi && !kid && sonuc.tip ? 'İpucu: ' + sonuc.tip : sec(soz);
   $('son-yildiz').innerHTML = tek && !kid && kazandi ? [1, 2, 3].map(i => YILDIZ(i <= sonuc.stars)).join('') : '';
   if (tek && kazandi) { const e = enIyi(), k = (kid ? 'kid' : 'doc') + sonuc.night; e[k] = Math.max(e[k] || 0, kid ? 1 : sonuc.stars); depo.koy('nobet1', JSON.stringify(e)); }
-  const y = sonuc.players.find(p => p.kim === sonuc.yildiz?.kim); $('son-kisi').hidden = !y; if (y) dolu($('son-kisi'), figur(y.kim === 'doc' ? 5 : y.ch), h('div.met', null, h('small', null, 'Gecenin yıldızı'), h('strong', null, tek && y.kim === sonuc.me ? ben()?.name || y.name : y.name), h('span.un', null, `${sonuc.yildiz.unvan}: ${sonuc.yildiz.neden}`)));
+  const y = sonuc.players.find(p => p.kim === sonuc.yildiz?.kim); $('son-kisi').hidden = !y; if (y) dolu($('son-kisi'), figur(y.kim === 'doc' ? 5 : y.ch, { buyuk: true }), h('div.met', null, h('small', null, 'Gecenin yıldızı'), h('strong', null, tek && y.kim === sonuc.me ? ben()?.name || y.name : y.name), h('span.un', null, `${sonuc.yildiz.unvan}: ${sonuc.yildiz.neden}`)));
   dolu($('son-liste')); sonListe(); sonTuslar(); $('son-kod').hidden = !(Net.me && Net.recovery && !depo.al('nb-kodgor')); ekran('son'); if (!tek && Net.room?.st === 'lobi') rovansHazir();
 }
 function sonListe() {

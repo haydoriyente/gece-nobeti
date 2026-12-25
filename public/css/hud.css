@@ -14,7 +14,7 @@
 #hud svg{display:block}
 
 /* Ekran kenarı: doktorun öfkesi ve taşmak üzere olan kaos */
-#kizar{opacity:0;transition:opacity .25s;background:radial-gradient(ellipse 75% 80% at 50% 50%,#ff2a3c00 55%,#ff2a3c99)}
+#kizar{opacity:0;transition:opacity .25s;background:radial-gradient(ellipse 78% 86% at 50% 50%,#ff2a3c00 62%,#ff2a3c80)}
 #kizar.ofke{opacity:1}#kizar.kaos{opacity:.55;animation:h-nefes 1.1s ease-in-out infinite alternate}
 @keyframes h-nefes{to{opacity:.25}}
 
@@ -62,7 +62,7 @@
 .t em{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-style:normal;font-weight:700;font-size:13px;line-height:1;direction:ltr}
 .t em svg{width:26px;height:26px}
 .t .cd{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-.t .cd circle{fill:none;stroke:var(--yazi2);stroke-width:2.6;stroke-dasharray:100;stroke-dashoffset:100}
+.t .cd circle{fill:none;stroke:var(--yazi2);stroke-width:2.6;stroke-dasharray:100;stroke-dashoffset:100;opacity:0}
 .t.off em{opacity:.42}
 .t.sicak{color:var(--vy)!important}.t.sicak::before{background:var(--v)}
 .t.dn{transform:scale(.92)}.t.dn::before{background:#363d66}.t.sicak.dn::before{background:#ffe0ab}
@@ -80,7 +80,7 @@
 #hud[data-rol=doc] #act{right:calc(var(--pr,14px) + 106px)}
 #hud.sol #act{right:auto;left:calc(var(--pl,14px) + 182px)}#hud.sol[data-rol=doc] #act{left:calc(var(--pl,14px) + 106px)}
 #act::after{content:"";position:absolute;inset:-8px;border-radius:36px}
-#act svg{width:26px;height:26px;flex:none}
+#act svg{width:26px;height:26px;flex:none}#act small{display:block;font-size:13px;font-weight:600}
 #hud #act.dn,#hud #act.surer{transform:scale(.96);background:#ffe0ab}
 @keyframes h-gel{from{transform:scale(.8);opacity:0}}
 
@@ -114,7 +114,7 @@
 #hud #ifade button.dn{background:#4a5285}
 
 /* Mola */
-.h-perde{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0e1126d9;pointer-events:auto;text-align:center;padding:12px 24px}
+.h-perde{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0e1126e6;pointer-events:auto;text-align:center;padding:12px 24px}
 .h-perde h2{margin:0;font:400 34px/1 var(--baslik)}.h-perde p{margin:0;font-size:16px;color:var(--yazi2);font-weight:500;max-width:420px}
 .h-perde div{display:flex;gap:10px}.h-perde div:empty{display:none}
 #hud .h-perde button{min-width:148px;height:52px;border-radius:26px;background:var(--v);color:var(--vy);font-size:17px;font-weight:800;padding:0 22px;transition:transform .07s}

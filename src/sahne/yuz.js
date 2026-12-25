@@ -34,8 +34,8 @@ export function yuzDoku(k = 1) {
   huc(GOZ.uyku, () => iki(() => { ciz(10, K, -22, 4, 0, 21, 22, 4); ciz(6, K, 20, 6, 27, 11); }));
   huc(GOZ.aglak, () => iki(e => { ciz(10, K, -23, -2, 0, 16, 23, -2); kas(e, -20, -40, 18, -26, 9); el(-e * 2, 20, 8, 9, '#bfeaff'); }));
   huc(GOZ.wink, () => iki(e => { if (e < 0) goz(); else ciz(10, K, -22, 10, 0, -22, 22, 10); }));
-  huc(GOZ.dAcik, () => iki(e => { goz(20, 27); kapak(e, -9, -6); cizgiKapak(e, -9, -6, 8); torba(e, 32); kas(e, -20, -36, 18, -32, 8, '#4a2a22'); }));
-  huc(GOZ.dKirp, () => iki(e => { ciz(9, K, -21, 2, 0, 13, 21, 2); torba(e, 26); kas(e, -20, -32, 18, -28, 8, '#4a2a22'); }));
+  huc(GOZ.dAcik, () => iki(e => { goz(22, 30); kapak(e, -23, -13); cizgiKapak(e, -23, -13, 7); torba(e, 35); kas(e, -17, -51, 19, -43, 8, '#4a2a22'); }));
+  huc(GOZ.dKirp, () => iki(e => { ciz(9, K, -21, 2, 0, 13, 21, 2); torba(e, 28); kas(e, -17, -45, 19, -38, 8, '#4a2a22'); }));
   huc(GOZ.dKizgin, () => iki(e => { el(0, 0, 27, 27, '#fff'); g.lineWidth = 6; g.strokeStyle = K; g.stroke(); el(-e * 3, 3, 9, 10, '#a3101c'); kapak(-e, 1, -20); ciz(15, '#3a1512', -e * 30, 3, e * 28, -30); }));
   huc(GOZ.dSaskin, () => iki(e => { ak(27, 33, 11); torba(e, 40); kas(e, -14, -52, 18, -48, 8, '#4a2a22'); }));
   huc(GOZ.dMutlu, () => iki(e => { ciz(10, K, -21, 9, 0, -21, 21, 9); torba(e, 25); kas(e, -18, -36, 18, -34, 8, '#4a2a22'); }));

@@ -17,11 +17,9 @@ const Oyun = (() => {
   const saat = q('.h-saat'), kG = q('.h-gos.k'), sG = q('.h-gos.s'), kI = q('.h-gos.k i'), sI = q('.h-gos.s i'), kare = b => q(`[data-b=${b}]`);
   const az = matchMedia('(prefers-reduced-motion:reduce)'), parmakli = matchMedia('(any-pointer:coarse)');
   const depo = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } };
-  // Simge takımı: yeni Simge, yoksa eski Ciz
-  const Sg = () => typeof Simge !== 'undefined' ? Simge : typeof Ciz !== 'undefined' ? Ciz : { svg: () => '', COL: {} }, svg = ad => Sg().svg(ad) || '';
-  const ustVar = typeof Ust !== 'undefined'; if (ustVar) Ust.kur(q('#ust'));
+  const svg = ad => Simge.svg(ad); Ust.kur(q('#ust'));
 
-  let S = null, C = null, mode = 'bos', role = 'doc', opt = null, view = {}, rot = false, W = 844, H = 390, u = 1, parts = [], bubbles = [], toastT = 0, toastP = 0, acc = 0, last = 0, clock = 0, gecen = 0, sars = 0, donT = 0, yavasT = 0, yukT = 0, sayT = 2, raf = 0, overAt = 0, seen = {}, sonuc = null, ringT = 0, bekle = false;
+  let S = null, C = null, mode = 'bos', role = 'doc', opt = null, view = {}, rot = false, W = 844, H = 390, u = 1, toastT = 0, toastP = 0, acc = 0, last = 0, clock = 0, gecen = 0, sars = 0, donT = 0, yavasT = 0, yukT = 0, sayT = 2, raf = 0, overAt = 0, seen = {}, sonuc = null, ringT = 0, bekle = false;
   const api = { solo, online, attract, stop, el, onEnd: null, onExit: null, onEmote: null, emote, serverEnd, get S() { return S; }, get client() { return C; }, get mode() { return mode; }, get kol() { return vektor(); }, get parmak() { return P.length; } };
 
   const LINES = {
@@ -33,10 +31,8 @@ const Oyun = (() => {
   const TEDAVI = { melatonin: 'Melatonin', nefes: 'Nefes egzersizi', aile: 'Ailesini ara', oyun: 'Oyun terapisi', sohbet: 'Sohbet et', cizelge: 'Yıldız çizelgesi', resim: 'Resim yaptır' };
   const TUZAK = { araba: 'Araba', sabun: 'Sabun', ordek: 'Ördek' };
   const pick = a => a[Math.random() * a.length | 0];
-  // onem 0: boş laf (ekran sakinse), 1: olay, 2: oyuncunun kendi sözü
-  const say = (o, text, life = 1.7, onem = 1) => { if (yeni()) return Ust.soyle(o, text, life, onem); bubbles = bubbles.filter(b => b.o !== o); if (bubbles.length > 2) bubbles.shift(); bubbles.push({ o, text, life }); };
+  const say = (o, text, life = 1.7, onem = 1) => Ust.soyle(o, text, life, onem), patla = (text, x, y, h, tur) => Ust.yazi(text, x, y, h, tur);
   const toast = (t, s = 2.4, pr = 1) => { if (toastT > 0 && toastP > pr) return; toastEl.textContent = t; toastT = s; toastP = pr; toastEl.classList.add('on'); };
-  const patla = (text, x, y, h, tur) => { if (yeni()) Ust.yazi(text, x, y, h, tur); else parts.push({ x, y: y - (h || 60), vx: 0, vy: -30, life: .8, s: 32, c: '#ffc56b', text }); };
   const ses = (n, o) => { if (mode === 'oyna') Ses.play(n, o); };
   const titre = d => { if (mode === 'oyna' && Ses.buzz) Ses.buzz(d); };
   // Uzaktaki olay kısık, ekrandaki yerine göre sağdan ya da soldan gelir; titreşim yalnız seni ilgilendirirse
@@ -44,14 +40,14 @@ const Oyun = (() => {
   // Vuruş hissi: kısa donma ve sarsıntı. Çevrimiçinde yalnız görüntü donar, maç sürer.
   const vur = (ms, s) => { if (mode !== 'oyna' || az.matches) return; donT = Math.max(donT, Math.min(ms, C ? 55 : 90) / 1000); sars = Math.min(1, Math.max(sars, s)); };
 
-  // --- çizim: 3B sahne; dosyası hiç yoksa eski düz çizim ---
-  let cv = null, ctx = null, sahneHal = ''; // '' yükleniyor | 'yeni' | 'eski' | 'yok' (tarayıcı çizemiyor)
-  const yeni = () => sahneHal === 'yeni' && ustVar;
+  // --- çizim: 3B sahne. Dosyası menüden sonra iner; inince menü boştayken ısıtılır, ilk maç takılmaz ---
+  let sahneHal = ''; // '' yükleniyor | 'var' | 'yok' (tarayıcı çizemiyor)
   function tuvalKur() {
-    if (sahneHal === 'yeni' || sahneHal === 'yok') return; const S3 = window.Sahne;
-    if (S3) { cv = document.createElement('canvas'); ctx = null; tuval.replaceChildren(cv); let ok = false; try { ok = S3.baslat(cv); } catch (e) { console.error(e); } sahneHal = ok ? 'yeni' : 'yok'; }
-    else if (!cv && typeof Ciz !== 'undefined') { cv = document.createElement('canvas'); tuval.replaceChildren(cv); ctx = cv.getContext('2d', { alpha: false }); sahneHal = 'eski'; }
+    if (sahneHal || !window.Sahne) return; const cv = document.createElement('canvas'); tuval.replaceChildren(cv); let ok = false; try { ok = Sahne.baslat(cv); } catch (e) { console.error(e); }
+    sahneHal = ok ? 'var' : 'yok'; if (ok) { fit(); Sahne.isitma(); }
   }
+  const isin = () => { if (sahneHal) return; if (window.Sahne && !document.hidden) (window.requestIdleCallback || setTimeout)(tuvalKur, { timeout: 1500 }); else setTimeout(isin, 400); };
+  addEventListener('load', () => setTimeout(isin, 900));
 
   // --- ekran: ölçüler css piksel. Dik tutulan telefonda sahne 90° döner, oyuncu telefonu yan çevirir ---
   function fit() {
@@ -62,8 +58,7 @@ const Oyun = (() => {
     // çentik payı: dönmüş sahnede sol kenar telefonun üstüdür
     const cs = getComputedStyle(document.documentElement), sa = n => parseFloat(cs.getPropertyValue('--sa' + n)) || 0, L = r ? sa('t') : sa('l'), R = r ? sa('b') : sa('r'), B = r ? sa('l') : sa('b'), T = r ? sa('r') : sa('t');
     view.pl = Math.max(14, L + 6); view.pr = Math.max(14, R + 6); view.pb = Math.max(14, B + 4); view.pt = Math.max(8, T + 4); for (const k of ['pl', 'pr', 'pb', 'pt']) hud.style.setProperty('--' + k, view[k] / u + 'px');
-    const dpr = Math.min(2, devicePixelRatio || 1), sc = play ? Math.min(W / 1280, H / 720) : Math.max(W / 1280, H / 720); view.w = W / sc; view.h = H / sc; view.ox = (view.w - 1280) / 2; view.oy = (view.h - 720) / 2;
-    if (sahneHal === 'yeni') Sahne.boyut(W, H, dpr); else if (cv && ctx) { view.k = sc * dpr; const cw = Math.round(W * dpr), ch = Math.round(H * dpr); if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; } }
+    if (sahneHal === 'var') Sahne.boyut(W, H, Math.min(2, devicePixelRatio || 1));
   }
   addEventListener('resize', fit); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
 
@@ -144,7 +139,7 @@ const Oyun = (() => {
   tusYap(act, 'yon', () => { inp.act = inp.tapAct = true; titre(8); }, () => { inp.act = false; }); tusYap(cirp, 'ani', cirpin);
   const KEY = { doc: { ShiftLeft: 'dash', ShiftRight: 'dash', KeyF: 'dash' }, kid: { KeyF: 'throw', ShiftLeft: 'dash', ShiftRight: 'dash', KeyR: 'trap', KeyC: 'cry', KeyQ: 'cry' } };
   addEventListener('keydown', e => {
-    if (mode !== 'oyna') { if (mode === 'mola' && e.code === 'Escape' && sahneHal !== 'yok') resume(); return; } if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (mode !== 'oyna') { if (mode === 'mola' && e.code === 'Escape') resume(); return; } if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'Escape') { if (!e.repeat) perde.hidden ? pause() : perde.hidden = true; return; } keys[e.code] = 1; if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); if (e.repeat) return;
     const n = +e.key; if (role === 'doc' && n >= 1 && n <= 3) inp.pick = n - 1; const a = KEY[role][e.code]; if (a) basildi(a); if (e.code === 'Space' && !cirp.hidden) cirpin();
   });
@@ -172,7 +167,7 @@ const Oyun = (() => {
     ifadeEl.innerHTML = ''; ifadeEl.hidden = true; EMOTES.forEach((t, i) => { const b = document.createElement('button'); b.textContent = t; tusYap(b, 'dokun', () => { ifadeEl.hidden = true; if (api.onEmote) api.onEmote(i); else if (window.Net) Net.send({ t: 'ifade', e: i }); }); ifadeEl.append(b); }); el();
   }
   // Bekleme halkası boşalır; bitince tuş kısa bir an büyür. sicak: şimdi basmaya değer
-  const cool = (t, v, max, off, sicak) => { const n = off ? 100 : Math.round(Math.max(0, Math.min(1, v / max)) * 50) * 2, z = n + (off ? 1e3 : 0) + (sicak && !n ? 2e3 : 0); if (z === t.v) return; const once = t.v; t.v = z; t.cd.style.strokeDashoffset = off ? 100 : 100 - n; t.el.classList.toggle('off', n > 0); t.el.classList.toggle('sicak', !!sicak && !n); if (!n && once > 0 && once < 1e3) canlandir(t.el, 'hazir'); };
+  const cool = (t, v, max, off, sicak) => { const n = off ? 100 : Math.round(Math.max(0, Math.min(1, v / max)) * 50) * 2, z = n + (off ? 1e3 : 0) + (sicak && !n ? 2e3 : 0); if (z === t.v) return; const once = t.v; t.v = z; t.cd.style.strokeDashoffset = 100 - n; t.cd.style.opacity = off || !n ? 0 : 1; t.el.classList.toggle('off', n > 0); t.el.classList.toggle('sicak', !!sicak && !n); if (!n && once > 0 && once < 1e3) canlandir(t.el, 'hazir'); };
   tusYap(kare('dur'), 'dokun', () => pause()); tusYap(kare('ifade'), 'dokun', () => { ifadeEl.hidden = !ifadeEl.hidden; });
 
   // --- mola ---
@@ -187,7 +182,7 @@ const Oyun = (() => {
     if (C) return panel('Maç sürüyor', 'Çıkarsan yerine bot geçer, oda açık kalır.', [['Oyna', () => { perde.hidden = true; }], ['Maçtan çık', exit, true]]);
     mode = 'mola'; Ses.music(null); panel('Mola', 'Çocuklar da soluklanıyor.', [['Devam et', resume], ['Menüye dön', exit, true]]);
   }
-  function resume() { perde.hidden = true; mode = 'oyna'; last = 0; acc = 0; Ses.music('oyun'); }
+  function resume() { if (sahneHal === 'yok') return; perde.hidden = true; mode = 'oyna'; last = 0; acc = 0; Ses.music('oyun'); }
   function exit() { perde.hidden = true; const f = api.onExit; stop(); if (f) f(); }
 
   // --- olaylar: ses, yazı, vuruş hissi ---
@@ -195,7 +190,7 @@ const Oyun = (() => {
     const doc = role === 'doc', live = mode === 'oyna', To = (...a) => live && toast(...a), me = role && (doc ? S.doc : S.kids[S.mi]), mine = k => !doc && k === me;
     const once = (key, t, s) => { if (live && !seen[key]) { seen[key] = 1; toast(t, s || 3.4, 4); } };
     for (const e of list) {
-      const k = e.k; if (sahneHal === 'yeni') Sahne.olay(e);
+      const k = e.k; if (sahneHal === 'var') Sahne.olay(e);
       switch (e.type) {
         case 'pts': if (doc && live) patla('+' + e.v, e.x, e.y, 100, 'puan'); break;
         case 'talk': ses('talk'); say(S.doc, LINES.talk[e.tool], 1.1); break;
@@ -253,11 +248,11 @@ const Oyun = (() => {
   function card() {
     const p = role === 'doc' && !overAt ? S.doc.pick : null, key = p ? p.k.id + p.opts + '|' + p.bad : ''; if (C && p) care.querySelector('.sure i').style.transform = `scaleX(${Math.max(0, 1 - Math.max(p.t / 8, p.k.wrig || 0))})`;
     if (key === cardKey) return; const fresh = !cardKey; cardKey = key; care.hidden = !p; hud.classList.toggle('kartta', !!p && !C); kolCiz(); if (!p) return; if (fresh) careT = performance.now();
-    const c = CASES[p.k.need], first = !C && opt.night === 0 && S.stats.calm < 2, hint = p.bad.length > 1 || first, yz = care.querySelector('.yuz'), G = Sg();
+    const c = CASES[p.k.need], first = !C && opt.night === 0 && S.stats.calm < 2, hint = p.bad.length > 1 || first, yz = care.querySelector('.yuz');
     care.querySelector('.sure').hidden = !C; care.querySelector('.bas').textContent = p.k.name + ' · ' + c.title; care.querySelector('.ipucu').textContent = (p.bad.length ? 'Bu işe yaramadı. ' : '') + '“' + c.clue + '”';
-    yz.innerHTML = ''; yz.hidden = !G.kar; if (G.kar) { const hal = p.bad.length ? 'kizgin' : 'saskin', r = new Image(); r.alt = ''; r.onerror = () => { r.onerror = null; if (G.yedek) r.src = G.yedek(p.k.i, hal); else yz.hidden = true; }; r.src = G.kar(p.k.i, hal); yz.append(r); }
+    { const hal = p.bad.length ? 'kizgin' : 'saskin', r = new Image(); r.alt = ''; r.onerror = () => { r.onerror = null; r.src = Simge.yedek(p.k.i, hal); }; r.src = Simge.kar(p.k.i, hal); yz.replaceChildren(r); }
     // Kart, basmakta olan parmağın altında açılabilir: ilk 0,25 sn seçim sayılmaz
-    p.opts.forEach((t, i) => { const b = sec[i], ad = TOOLS[t], kotu = p.bad.includes(t); b.style.setProperty('--c', G.COL[ad] || '#ffc56b'); b.className = hint && t === p.k.need ? 'hint' : ''; b.innerHTML = svg(ad) + `<span>${TEDAVI[ad]}</span>`; if (kotu) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); tusYap(b, C ? 'ani' : 'dokun', () => { if (performance.now() - careT > 250) { inp.pick = i; titre(12); } }); });
+    p.opts.forEach((t, i) => { const b = sec[i], ad = TOOLS[t], kotu = p.bad.includes(t); b.style.setProperty('--c', Simge.COL[ad] || '#ffc56b'); b.className = hint && t === p.k.need ? 'hint' : ''; b.innerHTML = svg(ad) + `<span>${TEDAVI[ad]}</span>`; if (kotu) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); tusYap(b, C ? 'ani' : 'dokun', () => { if (performance.now() - careT > 250) { inp.pick = i; titre(12); } }); });
     const huy = care.querySelector('.huy'), ilk = !C && (!huyGor[p.k.i] || huyGor[p.k.i] === S); if (ilk) huyGor[p.k.i] = S; huy.hidden = !ilk; huy.textContent = TRAITS[p.k.i]; // her çocuğun huyu ilk maçta anlatılır
   }
 
@@ -271,7 +266,7 @@ const Oyun = (() => {
     set('kz', d.rage > 0 ? 'ofke' : c > 85 ? 'kaos' : '', v => { kizar.className = v; });
     toastT -= dt; if (toastT <= 0 && toastP) { toastP = 0; toastEl.classList.remove('on'); }
     const k = S.kids[S.mi], cx = overAt ? null : C ? C.context() : role === 'doc' ? (d.pick || d.ch ? null : S.docContext()) : k.calm > 0 || k.held ? null : S.kidContext(k);
-    yakin = cx && cx.key; set('lab', cx ? cx.label : '', v => { act.hidden = !v; if (v) act.innerHTML = svg(cx.s ? cx.s.id : cx.q ? cx.q.kind : IKON[cx.type]) + `<span>${v}</span>`; else inp.act = false; }); set('surer', !!cx && (role === 'doc' ? d.actT > 0 : k.actT > 0), v => act.classList.toggle('surer', v));
+    yakin = cx && cx.key; set('lab', cx ? cx.label : '', v => { act.hidden = !v; if (v) { const [ad, ek] = v.split(' ('); act.innerHTML = svg(cx.s ? cx.s.id : cx.q ? cx.q.kind : IKON[cx.type]) + `<span>${ad}${ek ? `<small>${ek.replace(')', ' gerek')}</small>` : ''}</span>`; } else inp.act = false; }); set('surer', !!cx && (role === 'doc' ? d.actT > 0 : k.actT > 0), v => act.classList.toggle('surer', v));
     if (role === 'doc') { set('tus', !!(d.pick || d.ch || overAt), v => { tus.hidden = v; }); cool(T.dash, d.lungeCd, d.rage > 0 ? .8 : 2.6, false, S.kids.some(z => !(z.calm > 0) && !z.held && !(z.hid > 0) && dist(z, d) < 165)); }
     else {
       const held = !!k.held && !S.doc.ch && !overAt; set('cirp', held, v => { cirp.hidden = !v; tus.hidden = v; inp.tap = 0; kolCiz(); }); const off = k.calm > 0 || overAt;
@@ -291,11 +286,12 @@ const Oyun = (() => {
   // --- döngü ---
   const local = out => { if (out === 'dash') ses('dash'); else if (out === 'lunge') ses('lunge'); else if (out === 'dodge') ses('dodge'); };
   const olaylar = () => { if (S.events.length) { const l = S.events.slice(); S.clearEvents(); events(l); } };
+  let molaT = 0;
   function frame(ms) {
     raf = requestAnimationFrame(frame); if (!S) return; const now = ms / 1000; let dt = last ? Math.max(0, Math.min(.1, now - last)) : 1 / 60, dur = false; last = now;
     if (mode === 'vitrin' && document.hidden || !tuvalHazir(dt)) return;
     if (mode === 'oyna') for (const p of P) if (p.tus && p.tus.tur === 'yon' && !p.oldu && performance.now() - p.t > BASILI && Math.hypot(p.x - p.xi, p.y - p.yi) < 10) isle(p);
-    if (mode === 'mola') return ciz(0);
+    if (mode === 'mola') { if (now - molaT > .4) { molaT = now; ciz(0); } return; } // molada ekran seyrek çizilir, pil gitmez
     if (donT > 0) { donT -= dt; dur = true; }
     if (C) {
       if (!overAt) { acc = Math.min(acc + dt, .25); while (acc >= TICK) { acc -= TICK; const r = read(TICK); if (r.throw && role === 'kid') ses('throw'); local(C.input(r)); clearInp(); } }
@@ -306,7 +302,6 @@ const Oyun = (() => {
       if (!bekle && dt > 0) { const n = Math.ceil(dt * 50), h = dt / n; for (let i = 0; i < n && !overAt && S && !(donT > 0); i++) { S.step(h, mode === 'oyna' ? read(h) : {}); clearInp(); olaylar(); } }
     }
     if (!S) return; if (dur) dt = 0; clock += dt; gecen += dt;
-    if (!yeni()) { for (const p of parts) { p.life -= dt; p.y += p.vy * dt; } parts = parts.filter(p => p.life > 0); for (const b of bubbles) b.life -= dt; bubbles = bubbles.filter(b => b.life > 0); }
     if (S.flash > 0) S.flash = Math.max(0, S.flash - dt * 2.5);
     for (const k of S.kids) if (k.hid > 0 && (k.gig = (k.gig ?? 1.5) - dt) <= 0) { k.gig = 2.4; if (!(role === 'kid' && k === S.kids[S.mi])) say(k, 'Kıkır kıkır…', 1); ses('giggle'); }
     sayT -= dt; if (sayT <= 0 && !overAt && !bekle) { sayT = 2.8 + Math.random() * 2.2; const a = S.kids.filter(k => !(k.calm > 0) && !k.held && !(k.hid > 0) && !(C && k.human)); if (a.length) { const z = a.filter(k => k.cry > 0), k = pick(z.length ? z : a); say(k, pick(z.length || Math.random() < .5 ? LINES.whine : LINES.idle), 1.7, 0); } }
@@ -315,22 +310,20 @@ const Oyun = (() => {
   }
   // Sahne dosyası maçtan sonra da inebilir: gelene kadar bekler, hiç gelmezse söyler
   function tuvalHazir(dt) {
-    if (sahneHal !== 'yeni') { const once = sahneHal; tuvalKur(); if (sahneHal !== once) { fit(); yukT = 0; if (sahneHal === 'yok') olmadi(false); } }
-    if (sahneHal === 'yeni' || sahneHal === 'eski') return true;
-    if (!sahneHal && mode === 'oyna') { const e = yukT; yukT += dt; if (yukT > .3) { toastEl.textContent = 'Işıklar kısılıyor…'; toastEl.classList.add('on'); } if (e <= 15 && yukT > 15) olmadi(true); } return false;
+    if (!sahneHal) { tuvalKur(); if (sahneHal) agEl.hidden = true; if (sahneHal === 'yok') olmadi(false); }
+    if (sahneHal === 'var') return true;
+    if (!sahneHal && mode === 'oyna') { const e = yukT; yukT += dt; if (yukT > .3) { agEl.textContent = 'Işıklar kısılıyor…'; agEl.hidden = false; } if (e <= 15 && yukT > 15) olmadi(true); } return false;
   }
   function olmadi(ag) { if (mode === 'vitrin') { mode = 'bos'; return; } mode = 'mola'; panel('Sahne açılamadı', ag ? 'Oyunun bir parçası inmedi. Bağlantını kontrol edip sayfayı yenile.' : 'Tarayıcın 3B çizimi desteklemiyor ya da kapalı. Tarayıcını güncelleyip yeniden dene.', [['Menüye dön', exit]], false); }
   function ciz(dt) {
-    const o = role === 'doc' ? S.doc : role === 'kid' ? S.kids[S.mi] : null, s = az.matches ? 0 : sars * sars, vit = mode === 'vitrin';
-    if (sahneHal === 'yeni') {
-      const h = o && o.v > .3 && !(o.calm > 0) ? 46 : 0; Sahne.kare(S, { dt, clock, role, me: S.mi, izle: o ? { x: o.x + o.fx * h, y: o.y + o.fy * h } : null, sars: s, mod: vit ? 'vitrin' : 'oyna', sade: az.matches });
-      if (ustVar) Ust.kare(S, { dt, rol: vit ? null : role, ekran: Sahne.ekran, W, H, kenar: { l: view.pl + 14, r: view.pr + 14, t: 62, b: view.pb + 14 }, kume: kume(), yakin, gecen });
-    } else { const z = s * 26, v = z ? { ...view, ox: view.ox + (Math.random() - .5) * z, oy: view.oy + (Math.random() - .5) * z } : view; Ciz.frame(ctx, S, v, clock, parts, bubbles); }
+    const o = role === 'doc' ? S.doc : role === 'kid' ? S.kids[S.mi] : null, vit = mode === 'vitrin',
+      h = o && o.v > .3 && !(o.calm > 0) ? 46 : 0; Sahne.kare(S, { dt, clock, role, me: S.mi, izle: o ? { x: o.x + o.fx * h, y: o.y + o.fy * h } : null, sars: az.matches ? 0 : sars, mod: vit ? 'vitrin' : 'oyna', sade: az.matches });
+    Ust.kare(S, { dt, rol: vit ? null : role, ekran: Sahne.ekran, W, H, kenar: { l: view.pl + 14, r: view.pr + 14, t: view.pt + 32, b: view.pb + 14 }, orta: { w: 210 * u, t: view.pt + (toastP ? 108 : 66) * u }, kume: kume(), yakin, gecen });
   }
   const kume = () => { const w = (role === 'doc' ? 104 : 172) * u, h = (role === 'doc' ? 104 : 164) * u; return { x: yerSol ? 0 : W - w - view.pr, y: H - h - view.pb, w: w + (yerSol ? view.pl : view.pr), h: h + view.pb }; };
 
   // --- dış arayüz ---
-  function reset(m) { mode = m; parts = []; bubbles = []; if (ustVar) Ust.sil(); toastT = toastP = 0; toastEl.classList.remove('on'); acc = last = gecen = sars = donT = yavasT = yukT = overAt = rehT = yurudu = 0; sonuc = null; cardKey = ''; hz = {}; yakin = null; bekle = false; kizar.className = ''; hud.classList.remove('kartta'); care.hidden = cirp.hidden = act.hidden = perde.hidden = ifadeEl.hidden = agEl.hidden = rehber.hidden = true; tus.hidden = false; release(); clearInp(); inp.tap = 0; Ses.rage = false; if (!raf) raf = requestAnimationFrame(frame); }
+  function reset(m) { mode = m; Ust.sil(); toastT = toastP = 0; toastEl.classList.remove('on'); acc = last = gecen = sars = donT = yavasT = yukT = overAt = rehT = yurudu = 0; sonuc = null; cardKey = ''; hz = {}; yakin = null; bekle = false; kizar.className = ''; hud.classList.remove('kartta'); care.hidden = cirp.hidden = act.hidden = perde.hidden = ifadeEl.hidden = agEl.hidden = rehber.hidden = true; tus.hidden = false; release(); clearInp(); inp.tap = 0; Ses.rage = false; if (!raf) raf = requestAnimationFrame(frame); }
   function begin() { reset('oyna'); hud.hidden = false; kok.classList.add('oyunda'); fit(); buttons(); Ses.init(); Ses.music('oyun'); kilit(true); if (document.activeElement) document.activeElement.blur(); if (sahneHal === 'yok') olmadi(false); }
   function solo(o) { opt = { night: 0, ch: 0, ...o }; role = opt.role; C = null; S = new Sim(opt.night, role, Date.now() & 0xffffff, { ch: opt.ch }); S.flash = 0; begin(); bekle = depo('nb-kol') !== '1'; toast(role === 'doc' ? 'Çocukları yakala, dertlerine bak' : 'İşaretli bir yere git, çıkan tuşa bas', 4.5, 2); }
   function online(m) {
@@ -341,9 +334,9 @@ const Oyun = (() => {
   // Maça sonradan gelen ya da çıkan olunca adlar da değişsin
   function adlar(m) { if (!C || !m.slots) return; for (const s of [C.S, C.A]) m.slots.forEach((k, i) => { const o = i ? s.kids[i - 1] : s.doc; if (o) o.name = k.p ? k.p.name : i ? NobetSim.NAMES[o.i] : 'Doktor'; }); }
   function emote(kim, e) { if (S && mode === 'oyna' && EMOTES[e]) { const o = S.who(kim); if (o) { say(o, EMOTES[e], 2.4, 2); ses('ifade'); } } }
-  function demo() { S = new Sim(1, null, Date.now() & 0xffff); S.cfg = { ...S.cfg, heat: .3 }; S.flash = 0; parts = []; bubbles = []; }
+  function demo() { S = new Sim(1, null, Date.now() & 0xffff); S.cfg = { ...S.cfg, heat: .3 }; S.flash = 0; Ust.sil(); }
   function attract(on) { if (on) { C = null; role = null; hud.hidden = true; kok.classList.remove('oyunda'); demo(); reset('vitrin'); fit(); } else if (mode === 'vitrin') { mode = 'bos'; S = null; cancelAnimationFrame(raf); raf = 0; } }
-  function stop() { mode = 'bos'; C = null; hud.hidden = true; kizar.className = ''; if (ustVar) Ust.sil(); kok.classList.remove('oyunda'); release(true); Ses.rage = false; Ses.music(null); kilit(false); cancelAnimationFrame(raf); raf = 0; S = null; }
+  function stop() { mode = 'bos'; C = null; hud.hidden = true; kizar.className = ''; Ust.sil(); kok.classList.remove('oyunda'); release(true); Ses.rage = false; Ses.music(null); kilit(false); cancelAnimationFrame(raf); raf = 0; S = null; }
   // Maç boyunca ekran kararmasın
   let wake = null; async function kilit(on) { try { if (on && navigator.wakeLock && !document.hidden) wake = await navigator.wakeLock.request('screen'); else if (!on && wake) { wake.release(); wake = null; } } catch {} }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && mode === 'oyna') kilit(true); });
