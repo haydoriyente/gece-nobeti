@@ -67,17 +67,20 @@ varying vec3 vR; varying vec2 vM; uniform float uIsima; uniform vec3 uVurgu;
 void main(){
   vec3 N = normalize(vN), V = normalize(cameraPosition - vW), c = vR;
   float g = getShadowMask();
-  float nl = saturate(dot(N, uAyYon)), dip = texture2D(tDip, (vW.xz - uHar.xy) * uHar.zw).r, ys = saturate(vW.y / 34.);
-  float ao = mix(dip, 1., ys);
+  float nl = saturate(dot(N, uAyYon)), dip, ys = saturate(vW.y / 34.);
+  vec2 dg = texture2D(tDip, (vW.xz + vec2(-.5, 1.) * vW.y * .8 - uHar.xy) * uHar.zw).rg; dip = texture2D(tDip, (vW.xz - uHar.xy) * uHar.zw).r; float ao = mix(dip, 1., ys);
   vec4 L = isikAl(vW.xz + N.xz * 13.);                                         // yan yüzler önündeki ışığı alır
   float yuk = mix(1., .62, saturate((vW.y - 8.) / 90.)) * (.62 + .38 * saturate(N.y + .35 + length(N.xz) * .5));
   vec3 isik = mix(uYer, uGok, N.y * .5 + .5) * ao + uAy * nl * g * mix(.75, 1., ao);
+  isik += uAy * vec3(.72, .90, 1.22) * dg.y * saturate(N.y * 1.4 - .2) * .62;       // pencereden düşen ay
   isik += L.rgb * yuk + uFener * L.a * yuk;
   vec3 r = c * isik;
   vec3 H = normalize(uAyYon + V); float s = pow(saturate(dot(N, H)), mix(12., 90., vM.x)) * vM.x;
+  s *= mix(1., .22, step(.98, N.y) * step(vW.y, 3.));                           // zemin parlayıp ton bozmasın
   r += s * (uAy * .55 * g + L.rgb * .3 + uFener * L.a * .3);
+  if (N.y > .98 && vW.y < 2.5 && vM.x > .1) { vec4 Y = isikAl(vW.xz + vec2(0., -26.)); r += vM.x * (Y.rgb * .16 + uFener * Y.a * .10) * smoothstep(.0, .5, max(Y.a, max(Y.r, Y.b))); } // cilalı zeminde ışığın yansısı
   float f = pow(1. - saturate(dot(N, V)), 4.); r += f * uGok * .22 * (.3 + vM.x) * ao;
-  r += c * vM.y * uIsima + uVurgu * (.25 + f);
+  r += c * vM.y * max(uIsima, step(vW.z, 114.) * step(40., vW.y) * .55) + uVurgu * (.25 + f); // elektrik gidince pencereler yanık kalır
   if (uKimlik > .5) { gl_FragColor = vec4(0., 0., 0., 1.); return; }
   gl_FragColor = vec4(bitir(r), 1.);
   #include <colorspace_fragment>
@@ -91,7 +94,7 @@ void main(){ vB = bolge * .25; vY = yuz * 2.; vYuk = position.y;
 ` + TEPE2 + TEPE3 + '}';
 const KF = BAS + /* glsl */`
 varying vec4 vB; varying vec2 vY; varying float vYuk;
-uniform vec3 uA, uB, uC, uD, uE, uKimlikR; uniform sampler2D tYuz; uniform vec4 uGoz, uAgiz, uBakis; uniform float uAl, uKizar, uIc, uTuy;
+uniform vec3 uA, uB, uC, uD, uE, uKimlikR; uniform sampler2D tYuz; uniform vec4 uGoz, uAgiz, uBakis; uniform float uAl, uKizar, uTuy, uParla, uTaban;
 float bol(float d){ float w = fwidth(d) * .75 + 1e-5; return smoothstep(-w, w, d); }
 vec4 parca(vec2 p, vec2 mer, vec2 boy, vec4 h){ vec2 q = (p - mer) / boy + .5; vec2 k = step(vec2(0.), q) * step(q, vec2(1.)); vec4 t = texture2D(tYuz, h.xy + clamp(q, .004, .996) * h.zw); return t * k.x * k.y; }
 void main(){
@@ -110,19 +113,19 @@ void main(){
   vec3 ort = mix(uYer, uGok, N.y * .5 + .5);
   vec3 isik = ort * 1.25 * kapan + uAy * sar * 1.0 + (uGok * .75 + .10) * on;
   float ob = max(max(L.r, L.g), L.b); isik += mix(vec3(ob), L.rgb, .45) * .30 + uFener * L.a * (.35 + .65 * on) * .85;
-  isik = max(isik, vec3(.24, .25, .32));                                       // karanlıkta bile seçilir
+  isik = max(isik * uParla, vec3(.24, .25, .32) * uTaban);                                       // karanlıkta bile seçilir
   float dolu = saturate(1. - max(isik.r, max(isik.g, isik.b)) * .7);
   vec3 r = c * isik; r = mix(r, r * (c * 1.25 + .25), dolu * .55);             // gölge griye değil kendi doygununa düşer
   float fr = 1. - saturate(dot(N, V)), ay = saturate(dot(N, normalize(vec3(-.35, .55, -.75))) * .8 + .35);
   r += pow(fr, 2.6) * ay * (vec3(.50, .62, 1.) * (.42 + uKar * .55)) + pow(fr, 1.6) * c * uTuy * .22 * (ort + uAy * .3);
   vec3 H = normalize(uAyYon + V); r += pow(saturate(dot(N, H)), 36.) * mix(.10, .20, ten) * uAy * g + pow(saturate(dot(N, normalize(vec3(-.2, .7, .7) + V))), 60.) * (parlak * .5 + .06);
   r += L.rgb * pow(fr, 2.) * .35;
-  r = mix(r, r * vec3(1.1, .62, .6) + vec3(.10, 0., 0.), uKizar * (1. - ten) * .35);
+  r = mix(r, r * vec3(1.06, .74, .72) + vec3(.08, 0., 0.), uKizar * (1. - ten) * .30);
   if (uKimlik > .5) { gl_FragColor = vec4(uKimlikR, 1.); return; }
   gl_FragColor = vec4(bitir(r), 1.);
   #include <colorspace_fragment>
 }`;
 export const karMalz = (renk, tYuz) => { const R = k => ({ value: new T.Color(k) }); return yap({
   uA: R(renk.A), uB: R(renk.B), uC: R(renk.C), uD: R(renk.D), uE: R(renk.E), uKimlikR: { value: new T.Vector3() }, tYuz: { value: tYuz },
-  uGoz: { value: new T.Vector4() }, uAgiz: { value: new T.Vector4() }, uBakis: { value: new T.Vector4() }, uAl: { value: 1 }, uKizar: { value: 0 }, uIc: { value: 0 }, uTuy: { value: renk.tuy ?? 1 },
+  uGoz: { value: new T.Vector4() }, uAgiz: { value: new T.Vector4() }, uBakis: { value: new T.Vector4() }, uAl: { value: 1 }, uKizar: { value: 0 }, uTuy: { value: renk.tuy ?? 1 }, uParla: { value: renk.parla ?? 1 }, uTaban: { value: renk.taban ?? 1 },
 }, KV, KF); };

@@ -24,7 +24,7 @@ export class Canli {
   don(hedef, dt, k = 14) { const f = aciFark(this.yon, hedef); this.yon += f * (1 - Math.exp(-k * dt)); this.dH = f; }
 
   // --- çocuk ---
-  cocuk(k, S, t, dt) {
+  cocuk(k, S, t, dt, derin) { // derin: doktor bakıyorsa sepetten yalnız kulaklar görünür
     const h = this.h = bos(), d = S.doc || { x: -999, y: -999, fx: 0, fy: 1 }, no = this.no, ev = HOMES[k.i], mesD = hypot(d.x - k.x, d.y - k.y), tutan = d.pick && d.pick.k === k ? 1 : d.ch && d.ch.k === k ? 2 : 0;
     const yakinEv = k.calm > 0 && !(k.zip > 0) && hypot(k.x - ev.x, k.y - ev.y) < 14; this.hareket(k, dt); let goz = 'acik', agiz = 'gulum', kos = 1, hizli = 18; const siz = this.hiz;
     // atış: bekleme süresi yukarı sıçradıysa az önce fırlatmıştır
@@ -49,10 +49,10 @@ export class Canli {
     if (k.stun > 0 && !(k.slipT > 0) && !tutan && !(k.calm > 0)) { const w = t * 6; h.ez = sin(w) * .16; h.ex = cos(w) * .10; h.bx = cos(w + .6) * .2; h.bz = sin(w + .6) * .25; h.kLz = .5; h.kRz = -.5; h.kul = -.6; goz = 'sersem'; agiz = 'dalga'; kos = 0; }
     if (k.slipT > 0) { h.rX = -1.15; h.y = .22 + .04 * sin(t * 30); h.kLz = 1.6 + sin(t * 26) * .5; h.kRz = -1.6 + sin(t * 26) * .5; h.lL = -1.0 + sin(t * 24) * .4; h.lR = -1.0 - sin(t * 24) * .4; h.bx = .55; goz = 'saskin'; agiz = 'feryat'; hizli = 26; kos = 0; h.kul = -.7; }
     if (tutan) { // havada: ense kökünden tutulmuş yavru gibi, bize dönük debelenir
-      const s = tutan === 1 ? 1 : .15, w = t * (13 + 10 * (k.wrig || 0)), g = 1 + (k.wrig || 0) * .8, fx = d.fx || 0, fz = d.fy ?? 1, m = hypot(fx, fz) || 1; h.y = .62 + .05 * sin(w * .5) * s; h.dx = d.x + fx / m * 31 - k.x; h.dz = d.y + fz / m * 31 - k.y; don = kis(Math.atan2(-fx, -fz) * .35, -.75, .75); dk = 9;
+      const s = tutan === 1 ? 1 : .15, w = t * (13 + 10 * (k.wrig || 0)), g = 1 + (k.wrig || 0) * .8, fx = d.fx || 0, fz = d.fy ?? 1, m = hypot(fx, fz) || 1; h.y = .50 + .05 * sin(w * .5) * s; { let q = fx / m, w2 = fz / m; if (abs(q) < .75) { q = (q < 0 ? -1 : 1) * .75; w2 = (w2 < 0 ? -1 : 1) * .66; } h.dx = d.x + q * 41 - k.x; h.dz = d.y + w2 * 26 + 4 - k.y; } don = kis(Math.atan2(-fx, -fz) * .35, -.75, .75); dk = 9;
       h.lL = sin(w) * .9 * s * g; h.lR = -sin(w) * .9 * s * g; h.lLz = .15; h.lRz = -.15; h.kLz = .9 + sin(w + 1) * .7 * s; h.kRz = -.9 - sin(w + 2) * .7 * s; h.kLx = -.6 * s; h.kRx = -.6 * s; h.ez = sin(w * .5) * .20 * s * g; h.bz = -sin(w * .5) * .15 * s; h.kul = -.2; goz = tutan === 1 ? 'sikik' : 'acik'; agiz = tutan === 1 ? (k.wrig > .5 ? 'dis' : 'feryat') : 'o'; if (tutan === 2 && d.ch.t > d.ch.dur * .4) { goz = 'mutlu'; agiz = 'gulum'; } kos = 0; h.by = 0;
     }
-    if (k.hid > 0) { h.y = -.98 + .03 * sin(t * 1.7) + (sin(t * .9 + no) > .93 ? .16 : 0); h.olc = .86; h.kul = .10 + .12 * max(0, sin(t * 7)) * (sin(t * 1.1) > .6 ? 1 : 0); h.by = .55 * sin(t * 1.1); h.bakX = .10 * sin(t * 1.1); goz = 'acik'; agiz = 'duz'; don = 0; kos = 0; h.kLz = h.kRz = 0; hizli = 14; h.egim = 1.5; }
+    if (k.hid > 0) { h.y = (derin ? -.96 : -.72) + .03 * sin(t * 1.7) + (sin(t * .9 + no) > .93 ? .18 : 0); h.olc = .86; h.kul = .10 + .12 * max(0, sin(t * 7)) * (sin(t * 1.1) > .6 ? 1 : 0); h.by = .55 * sin(t * 1.1); h.bakX = .10 * sin(t * 1.1); goz = 'acik'; agiz = 'duz'; don = 0; kos = 0; h.kLz = h.kRz = 0; hizli = 14; h.egim = 1.5; }
     if (k.calm > 0) { // yatağa: önce koşarak, sonra zıplayıp yorgan altına
       const b = FURN[k.i], bx = b.x + b.w / 2, bz = b.y + 86, y = this.yatak, u = yum(0, 1, y); goz = y > .5 || k.zip > 0 ? 'uyku' : 'yorgun'; agiz = y > .6 ? 'uyku' : 'esne'; h.kul = -.2;
       if (y > 0) { kos = 0; hizli = 30; h.dx = (bx - k.x) * u; h.dz = (bz - k.y) * u; h.rX = -1.40 * u; h.y = .60 * u + sin(PI * u) * .9; don = 0; h.bx = .10; h.bz = .16 * (no % 2 ? 1 : -1); h.kLz = .1; h.kRz = -.1; h.sq = 1; h.egim = 0; h.by = 0; h.al = .9; if (u > .8 && k.calm < .9) { goz = 'yorgun'; h.bz += sin(t * 30) * .04; } }
@@ -66,14 +66,15 @@ export class Canli {
     const h = this.h = bos(); this.hareket(d, dt); const siz = this.hiz, a = min(1, siz / 190); this.faz += siz * dt * .068; let goz = 'dAcik', agiz = 'gulum', kos = 1, hizli = 18; const w0 = t * 2.1;
     this.kirp -= dt; if (this.kirp < -.14) this.kirp = 2 + (t * 31 % 2.5);
     h.al = .7; h.sq = 1 + .012 * sin(w0); h.kRx = -.62; h.kRz = .22; h.oRx = -.72; h.kLz = .06; h.oLx = -.25; if (siz < 20) { h.bz = .05 * sin(t * .9); h.ex = .05; h.bx = .02 + .04 * sin(t * .8); }
-    const don = Math.atan2(d.fx || 0, d.fy ?? 1); let en = null, em = 330; for (const k of S.kids || []) if (!(k.calm > 0) && !(k.hid > 0)) { const m = hypot(k.x - d.x, k.y - d.y); if (m < em) { em = m; en = k; } }
+    let don = Math.atan2(d.fx || 0, d.fy ?? 1), en = null, em = 330; const tut = d.pick ? d.pick.k : d.ch ? d.ch.k : null; if (tut) { const q = d.fx || 0; don = (q < 0 ? -1 : 1) * 1.15; } for (const k of S.kids || []) if (!(k.calm > 0) && !(k.hid > 0)) { const m = hypot(k.x - d.x, k.y - d.y); if (m < em) { em = m; en = k; } }
     if (en && !d.pick && !d.ch) { const f = aciFark(this.yon, Math.atan2(en.x - d.x, en.y - d.y)); h.by = kis(f, -.75, .75) * .8; h.bakX = kis(f, -1, 1) * .08; if (em < 150 && siz > 60) agiz = 'dis'; }
     if (d.tea > 0) { goz = 'dMutlu'; agiz = 'gulum'; h.sq += .02 * sin(t * 12); }
     if (d.slow > 0 && !(d.rage > 0)) { h.bx = .30; h.ex = .16; goz = 'dKirp'; agiz = 'dalga'; h.al = 1.4; h.kLx = -.2; }
-    if (d.nerve > 65 && !(d.rage > 0)) { goz = 'dSikik'; agiz = 'dis'; h.kiz = kis((d.nerve - 65) / 35) * .35; h.ez = sin(t * 26) * .02; }
+    if (d.nerve > 60 && !(d.rage > 0)) { // sinir göstergesi yüzünde: 60 gerilir, 85 patlamak üzere
+      const g = kis((d.nerve - 60) / 40); h.kiz = g * .55; agiz = 'dis'; h.ez = sin(t * 26) * .025 * g; h.kul = .25 * sin(t * 24) * g; h.sq += .03 * g; if (d.nerve > 85) { goz = 'dSikik'; h.bz = sin(t * 31) * .04; h.kLx = -.45; h.kLz = .35; h.oLx = -1.0; } }
     if (d.actT > 0) { const w = t * 13; h.kLx = -1.25 + .3 * sin(w); h.oLx = -.6; h.kRx = -1.25 - .3 * sin(w); h.ex = .24; h.bx = .12; kos = 0; if (S.phone && S.phone.ring > 0 && hypot(d.x - PHONE.x, d.y - PHONE.y) < 70) { h.kLx = -2.2; h.kLz = -.5; h.oLx = -1.2; h.bz = -.22; h.ex = .02; agiz = 'konus'; } }
     if (d.tray) { h.kLx = -1.20; h.kLz = .10; h.oLx = -.42; h.oLz = 0; }
-    if (d.pick || d.ch) { const w = t * 9; h.kRx = -1.55; h.oRx = -.35; h.kRz = .22; h.kLx = -1.55; h.oLx = -.35; h.kLz = -.22; h.bx = .02; h.ex = -.10 + .02 * sin(w); goz = d.ch ? 'dMutlu' : 'dAcik'; agiz = d.ch && sin(t * 16) > 0 ? 'konus' : 'gulum'; kos = 0; h.bakY = .03; }
+    if (d.pick || d.ch) { const w = t * 9; h.kRx = -1.0; h.oRx = -.25; h.kRz = .30; h.kLx = -1.0; h.oLx = -.25; h.kLz = -.30; h.bx = .02; h.ex = -.10 + .02 * sin(w); goz = d.ch ? 'dMutlu' : 'dAcik'; agiz = d.ch && sin(t * 16) > 0 ? 'konus' : 'gulum'; kos = 0; h.bakY = .03; }
     if (d.rage > 0) { h.olc = 1.10; h.kiz = 1; goz = 'dKizgin'; agiz = siz > 60 || sin(t * 3) > -.3 ? 'bagir' : 'dis'; h.kLx = -2.55 + .3 * sin(t * 20); h.kLz = .55; h.kRx = -1.35; h.ez = sin(t * 34) * .025; h.ex = .10; h.kul = .3 * sin(t * 30); h.al = 0; }
     if (d.lungeT > 0) { h.rX = 1.12; h.y = .42; h.kLx = -2.9; h.kRx = -2.9; h.oLx = h.oRx = 0; h.kLz = .15; h.kRz = -.15; h.bx = -1.0; h.lL = .25; h.lR = -.1; agiz = 'bagir'; if (!(d.rage > 0)) goz = 'dSaskin'; hizli = 34; kos = 0; }
     if (d.stun > 0 && !(d.slipT > 0)) { const w = t * 6; h.ez = sin(w) * .12; h.ex = .08 + cos(w) * .08; h.bz = sin(w + .6) * .22; h.bx = cos(w + .6) * .16; h.kLz = .5; h.kRz = -.4; h.kRx = -.4; goz = 'dSersem'; agiz = 'dalga'; kos = 0; }

@@ -66,6 +66,14 @@ function levhaVeri(w, d, r = 0, n = 5) {
   return { P, N, I };
 }
 
+// Kırışık yorgan: üstü dalgalı, kenarları dökülen örtü. w genişlik, d boy, h yükseklik
+function yorganVeri(w, h, d, tohum = 0, nx = 14, nz = 16) {
+  const P = [], N = [], I = [], sar = (a, k) => Math.sign(a) * (1 - Math.pow(1 - Math.min(1, Math.abs(a)), k)), Y = (u, v) => { // u,v: -1..1
+    const e = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 5)), .55), f = v < 0 ? 1 : Math.pow(Math.max(0, 1 - Math.pow(v, 6)), .6), b = Math.sin(u * 3.1 + v * 4.2 + tohum) * .10 + Math.sin(u * 6.3 - v * 7.1 + tohum * 2.3) * .055 + Math.sin(v * 11 + u * 2 + tohum) * .035 + Math.max(0, .5 - Math.abs(u + .1 * Math.sin(tohum)) * 1.1) * .22; return h * (.12 + .88 * e * f * (.74 + b)); };
+  const X = u => w / 2 * u, Z = v => d / 2 * v; for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const u = sar(i / nx * 2 - 1, 1.5), v = sar(j / nz * 2 - 1, 1.4), q = .015, a = (Y(Math.min(1, u + q), v) - Y(Math.max(-1, u - q), v)) / (w * q), b = (Y(u, Math.min(1, v + q)) - Y(u, Math.max(-1, v - q))) / (d * q), l = Math.hypot(a, 1, b); P.push(X(u), Y(u, v), Z(v)); N.push(-a / l, 1 / l, -b / l); }
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, e = c + 1; I.push(a, c, b, b, c, e); }
+  return { P, N, I };
+}
 export class Yigin {
   constructor() { this.p = []; this.n = []; this.c = []; this.m = []; this.i = []; this.M = new T.Matrix4(); this.son = []; this.renkler = { color: '#ffffff', g: 0, e: 0 }; }
   it(x = 0, y = 0, z = 0, ry = 0, s = 1, rx = 0, rz = 0) { this.son.push(this.M.clone()); this.M.multiply(_m.compose(_v.set(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), new T.Vector3().setScalar(s).multiply(s.isVector3 ? s : new T.Vector3(1, 1, 1)))); return this; }
@@ -90,6 +98,8 @@ export class Yigin {
   kure(x, y, z, r, o = {}) { return this.veri(sisVeri(2 * r, 2 * r, 2 * r, 1, 1, o.u || 14, o.v || 10), x, y, z, o); }
   donel(x, y, z, prof, o = {}) { return this.veri(donelVeri(prof, o.seg || 14), x, y, z, o); }
   boru(nok, r, o = {}) { return this.veri(boruVeri(nok, r, o.seg || 16, o.yan || 7, o.kapali), 0, 0, 0, o); }
+  dort(x, y, z, w, d, o = {}) { const a = w / 2, b = d / 2; return this.veri({ P: [-a, 0, -b, a, 0, -b, a, 0, b, -a, 0, b], N: [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], I: [0, 2, 1, 0, 3, 2] }, x, y, z, o); }
+  yorgan(x, y, z, w, h, d, o = {}) { return this.veri(yorganVeri(w, h, d, o.t || 0), x, y, z, o); }
   levha(x, y, z, w, d, o = {}) { return this.veri(levhaVeri(w, d, o.r || 0), x, y, z, o); }
   bitir() {
     const g = new T.BufferGeometry(), nv = this.p.length / 3;

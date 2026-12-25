@@ -4,7 +4,7 @@ export const { WALLS, FURN, SPOTS, HOMES, PHONE, CAB, TEA, PUDDLE } = N;
 export const HAR = { x: 0, z: 40, w: 1280, h: 720 };        // ışık alanının kapladığı dikdörtgen
 export const IC = { x0: 32, x1: 1248, z0: 108, z1: 692 };   // servisin içi
 export const OLCEK = 41;                                     // karakter birimi -> sim birimi
-export const DUVAR = 40, KUZEY = 96;                         // iç duvar ve kuzey duvarı yüksekliği
+export const DUVAR = 35, KUZEY = 96;                         // iç duvar ve kuzey duvarı yüksekliği
 export const kis = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 export const kar = (a, b, t) => a + (b - a) * t;
 export const yum = (a, b, v) => { const t = kis((v - a) / (b - a)); return t * t * (3 - 2 * t); };

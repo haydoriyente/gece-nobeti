@@ -44,7 +44,7 @@ svg{display:block}
 .logo .isik{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .sahnelik{position:relative;display:flex;flex-direction:column;align-items:center;flex:1 1 0;min-width:0;min-height:0}
 .kahraman{position:relative;z-index:1;display:grid;place-items:end center;flex:1 1 0;width:100%;min-height:130px;container-type:size;border-radius:24px}
-.kahraman .figur{--w:min(100cqw,100cqh,var(--boy,400px))}
+.kahraman .figur{--w:min(100cqw,90cqh,var(--boy,400px))}
 
 /* --- karakter: çerçevesiz, zeminde ayakta --- */
 .figur{position:relative;display:block;width:var(--w,96px);height:var(--w,96px);flex:none}
@@ -54,11 +54,11 @@ svg{display:block}
 .figur.isikta::after{content:"";position:absolute;z-index:-1;left:2%;right:2%;bottom:-5%;height:24%;border-radius:50%;background:var(--havuz)}
 .figur{z-index:0}
 .figur.los .kar{filter:grayscale(1) brightness(.42) sepia(1) hue-rotate(195deg) saturate(1.25)}
-.figur.bosta{display:grid;place-items:center}
+.figur.bosta{display:grid;place-items:center} .figur.bosta .arti-disk{margin-top:-18px}
 .figur.bosta::before{left:18%;right:18%;height:15%;background:var(--zemin)}
 .yuz{position:relative;display:block;width:var(--y,44px);height:var(--y,44px);flex:none;border-radius:50%;overflow:hidden;background:var(--esya)}
 .yuz .kar{position:absolute;max-width:none;width:180%;height:180%;left:-38%;top:-46%} .yuz.dr .kar{width:196%;height:196%;left:-52%;top:-17%}
-.arti-disk{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:44px;height:44px;margin:-18px 0 0 -22px;border-radius:50%;background:var(--esya);color:var(--ay);font-size:19px}
+.arti-disk{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:44px;height:44px;margin:-2px 0 0 -22px;border-radius:50%;background:var(--esya);color:var(--ay);font-size:19px}
 .balon{position:absolute;z-index:3;padding:8px 14px;border-radius:14px;background:var(--ay);color:var(--gece);font-size:16px;font-weight:700;line-height:1.2;white-space:nowrap;opacity:0;transform:translateY(5px);transition:opacity .14s,transform .14s;pointer-events:none}
 .balon::after{content:"";position:absolute;left:20px;bottom:-7px;width:16px;height:9px;background:inherit;clip-path:polygon(0 0,100% 0,20% 100%)}
 .balon.var{opacity:1;transform:none}
@@ -107,11 +107,11 @@ svg{display:block}
 .alan input[aria-invalid=true]{outline:3px solid var(--uyari);outline-offset:0}
 .not{font-size:15px;line-height:1.35;color:var(--ay2)} .not:empty{display:none}
 .not.kotu{color:var(--uyari);font-weight:700}
-.avatar-sira{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin:6px -6px 10px}
+.avatar-sira{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin:12px -6px 10px}
 .avatar{display:grid;place-items:center;min-width:44px;min-height:56px;border-radius:14px;container-type:inline-size}
 .avatar .figur{--w:min(88cqw,84px)}
 .avatar:not([aria-checked=true]) .kar{filter:brightness(.5) saturate(.6)}
-.avatar .figur .kar{transform:scale(1.5)} .avatar .figur.dr .kar{transform:scale(1.32)}
+.avatar .figur .kar{transform:scale(1.34)} .avatar .figur.dr .kar{transform:scale(1.2)}
 .avatar[aria-checked=true] .figur{transform:scale(1.14)}
 .avatar .figur{transition:transform .12s}
 #hos-kod{align-self:center;margin:-4px 0 -8px}
@@ -146,7 +146,7 @@ svg{display:block}
 /* --- tek başına --- */
 .tek-ic{display:flex;flex-direction:column;gap:18px;width:100%;max-width:480px;margin:auto;padding-top:6px}
 .roller{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.rol{display:grid;justify-items:center;padding:4px 6px 8px;border-radius:18px;text-align:center;line-height:1.3;--w:min(42vw,27vh,210px);color:var(--ay2)}
+.rol{display:grid;justify-items:center;padding:4px 6px 8px;border-radius:18px;text-align:center;line-height:1.3;--w:min(38vw,26vh,210px);color:var(--ay2)}
 .rol b{font:400 22px/1.2 var(--f-baslik);margin-top:14px} .rol span:last-child{font-size:15px}
 .rol[aria-checked=true] b{color:var(--ay)}
 .tek-kar .avatar-sira{grid-template-columns:repeat(5,1fr);max-width:330px;margin:0 auto 6px}
@@ -201,7 +201,7 @@ svg{display:block}
 .son-ust p{margin-top:8px;font-size:17px;color:var(--ay2);text-wrap:balance}
 .yildizlar{display:flex;justify-content:center;gap:4px;margin-top:8px;color:var(--lamba)} .yildizlar:empty{display:none}
 .yildizlar svg{width:46px;height:46px} .yildizlar svg.sonuk{color:#6d6f9c}
-.son-yildizi{position:relative;display:grid;justify-items:center;text-align:center;--w:min(50vw,22vh,220px)}
+.son-yildizi{position:relative;display:grid;justify-items:center;text-align:center;--w:min(50vw,20vh,220px)}
 .son-yildizi::before{content:"";position:absolute;left:50%;top:-40vh;bottom:-3%;width:calc(100% + 2*var(--kenar));transform:translateX(-50%);background:linear-gradient(#5a4a7000 8%,#51476f 62%,#51476f00);clip-path:polygon(45% 0,55% 0,86% 100%,14% 100%);pointer-events:none}
 .son-yildizi .figur::after{display:none} .son-ust:has(.yildizlar:not(:empty))+.son-yildizi{--w:min(38vw,15.500vh,200px)}
 .son-yildizi .met{position:relative;margin-top:14px;min-width:0;max-width:100%}
@@ -318,16 +318,17 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 
 /* --- dik telefon --- */
 @media (orientation:portrait){
+  .sahnelik{margin-inline:calc(var(--kenar)*-1);overflow-x:clip} .logo{width:calc(100% - 2*var(--kenar))} #e-yukle .logo{width:100%}
   .cevir{display:flex}
   .koltuk.doktor{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:18px;max-width:none} .koltuk.doktor .yer{grid-row:1/3} .koltuk.doktor .isim{margin:0;align-self:end;justify-self:start} .koltuk.doktor .altta{justify-items:start;align-self:start} .koltuk.doktor .cip{padding-left:0} .koltuk.doktor .balon{left:50%}
 }
 @media (orientation:portrait) and (max-height:760px){
-  :root{--logo:300px} #e-hos{gap:6px;padding-top:calc(var(--ust) + 14px)} #e-ana{gap:4px} .ana-alt{gap:10px} .tus.dev,.tus.buyuk{min-height:58px} .avatar-sira{margin:2px -6px 6px}
+  :root{--logo:300px} #e-hos{gap:6px;padding-top:calc(var(--ust) + 14px)} #e-ana{gap:4px} .ana-alt{gap:10px} .tus.dev,.tus.buyuk{min-height:58px} .avatar-sira{margin:10px -6px 6px}
   .koltuk.doktor{--w:min(32vw,17vh)}
   .koltuk{--w:min(28vw,14vh)} .koltuk .isim{margin-top:5px} .servis{gap:0 8px} .lobi-alt{gap:8px} .tek-ic{gap:12px} .rol b{margin-top:8px}
 }
 @media (orientation:portrait) and (max-height:600px){
-  :root{--logo:240px} .kahraman{min-height:96px} .ozellik .tanim{display:none} .koltuk{--w:min(24vw,11.500vh)} .koltuk.doktor{--w:min(28vw,12.500vh)} .koltuk .cip{margin-top:-9px} .koltuk .altta{min-height:28px} .ozellik{min-height:44px} .lobi-alt{gap:6px} #e-lobi{gap:4px} .koltuk .arti-disk{margin-top:-22px} .rol span:last-child{display:none} .tek-ic{padding-top:0;gap:8px} .ayatak{--w:52px} .ayatak b{margin-top:3px} .ana-alt{gap:6px} .ana-tuslar{gap:8px} .rol{--w:112px} .gece{min-height:54px;padding-block:6px} .son-yildizi{--w:110px}
+  :root{--logo:240px} .kahraman{min-height:96px} .ozellik .tanim{display:none} .koltuk{--w:min(24vw,11.500vh)} .koltuk.doktor{--w:min(28vw,12.500vh)} .koltuk .cip{margin-top:-9px} .koltuk .altta{min-height:28px} .ozellik{min-height:44px} .lobi-alt{gap:6px} #e-lobi{gap:4px} .rol span:last-child{display:none} .tek-ic{padding-top:0;gap:8px} .ayatak{--w:52px} .ayatak b{margin-top:3px} .ana-alt{gap:6px} .ana-tuslar{gap:8px} .rol{--w:112px} .gece{min-height:54px;padding-block:6px} .son-yildizi{--w:110px}
 }
 @media (max-width:359px){:root{--kenar:14px} .ana-tuslar .ikinci{font-size:16px;gap:6px} .oda-kod small{display:none} .avatar-sira{margin-inline:-4px} .avatar{min-width:44px} .son-tuslar .tus.ana{font-size:18px;flex:1.500} .son-tuslar .tus{padding-inline:8px} .ozellik{font-size:15px}}
 
@@ -351,10 +352,10 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 @media (orientation:landscape) and (max-height:480px){
   :root{--logo:min(40vw,340px)} .ust{min-height:46px} .tus.dev,.tus.buyuk{min-height:58px;font-size:21px;border-radius:16px}
   .ana-alt{gap:12px} .ana-tuslar{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) minmax(0,.94fr);gap:8px} .ana-tuslar .ikinci{font-size:16px;min-height:50px;gap:7px} .ana-tuslar .yazi-tus{grid-column:3;margin:0;min-height:50px;padding:4px 6px;justify-self:stretch;font-size:16px;color:var(--ay);background:var(--esya);border-radius:14px}
-  .hos-form{gap:6px} .hos-form .alan input{height:48px} .avatar .figur{--w:min(88cqw,58px)} .avatar-sira{margin:2px 0 6px}
-  .rol{--w:min(20vw,34vh);padding-block:0 4px} .rol b{margin-top:8px;font-size:20px} .tek-kar p{min-height:0;font-size:16px;line-height:1.3} .tek-kar .avatar-sira{margin-bottom:2px} .gece{min-height:62px} .tek-ic{padding:0}
+  .hos-form{gap:6px} .hos-form .alan input{height:48px} .avatar .figur{--w:min(88cqw,58px)} .avatar-sira{margin:10px 0 6px}
+  .rol{--w:min(19vw,30vh);padding-block:0 4px} .rol b{margin-top:8px;font-size:20px} .tek-kar p{min-height:0;font-size:16px;line-height:1.3} .tek-kar .avatar-sira{margin-bottom:2px} .gece{min-height:62px} .tek-ic{padding:0}
   #e-lobi{gap:4px} .koltuk .altta{min-height:34px} .lobi-basla .kare{height:58px}
-  .son-liste li{min-height:47px;padding:2px 0;--y:38px} .son-kod{min-height:50px;padding:4px 0} .son-ust{padding-top:0} .son-ust p{margin-top:4px;font-size:16px} .yildizlar{margin-top:2px} .yildizlar svg{width:32px;height:32px} .son-yildizi,.son-ust:has(.yildizlar:not(:empty))+.son-yildizi{--w:min(31vh,150px)} .son-yildizi .met{margin-top:6px} .son-yildizi strong{font-size:19px} .son-tuslar{margin-top:4px;padding-block:6px calc(var(--alt) + 12px)} .son-tuslar .tus{min-height:50px}
+  .son-liste li{min-height:47px;padding:2px 0;--y:38px} .son-kod{min-height:50px;padding:4px 0} .son-ust{padding-top:0} .son-ust p{margin-top:4px;font-size:16px} .yildizlar{margin-top:2px} .yildizlar svg{width:32px;height:32px} .son-yildizi,.son-ust:has(.yildizlar:not(:empty))+.son-yildizi{--w:min(29vh,150px);padding-top:8px} .son-yildizi .met{margin-top:6px} .son-yildizi strong{font-size:19px} .son-tuslar{margin-top:4px;padding-block:6px calc(var(--alt) + 12px)} .son-tuslar .tus{min-height:50px}
   #s-kisi .sayfa{max-width:560px} #s-kisi .sayfa-ic{display:grid;grid-template-columns:170px 1fr;gap:24px;align-items:center;padding-right:58px}
   #tost{top:calc(var(--ust) + 12px)} #cagri{top:calc(var(--ust) + 36px)} .na-resim .figur{--w:min(56cqh,60cqw)} .na-resim .figur.kucuk{--w:min(44cqh,48cqw)}
   #say{gap:12px} #say-rol{font-size:20px} .say-kapi{width:30vh;height:46vh} .say-kapi::after{--a:15vh}
@@ -369,7 +370,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 @media (min-width:900px) and (min-height:600px){
   :root{--kenar:32px;--logo:520px;--boy:460px} body{font-size:18px} .ekran{padding-top:calc(var(--ust) + 22px)} .kare{font-size:24px} .ust h1{font-size:28px} .oda-kod{font-size:32px!important}
   .ayatak{width:108px;--w:88px} .ana-alt{gap:24px} .ana-tuslar{gap:12px} .tus.dev,.tus.buyuk{min-height:78px;font-size:27px} .ana-tuslar .ikinci{min-height:60px;font-size:18px}
-  .hos-form{gap:12px;max-width:480px} .koltuk .isim{font-size:19px} .koltuk .rol-yazi,.koltuk .cip,.ozellik,.rol span:last-child{font-size:16px} .son-liste li{min-height:68px} .rol{--w:230px}
+  .hos-form{gap:12px;max-width:480px} .koltuk .isim{font-size:19px} .koltuk .rol-yazi,.koltuk .cip,.ozellik,.rol span:last-child{font-size:16px} .son-liste li{min-height:68px} .rol{--w:min(36vw,270px)} .koltuk{--w:min(17vw,42vh,270px)} .koltuk.doktor{--w:min(19vw,46vh,300px)} .son-yildizi,.son-ust:has(.yildizlar:not(:empty))+.son-yildizi{--w:min(32vh,290px)} .son-ic{grid-template-rows:auto auto auto;row-gap:20px} .son-yildizi strong{font-size:28px} #ana-balon{bottom:min(54%,370px)}
 }
 @media (hover:hover){.tus:not([disabled]):hover{background:#ffd188} .tus.ikinci:hover,.lobi-basla .kare:hover,.ifadeler button:hover{background:var(--esya2)} .tus.kizil:hover{background:#ffb0a2} .kare:hover,.kisi .diger:hover,.satir:hover,.gece:not(.sira):hover{background:var(--zemin)} .gece:not(.sira):hover{background:var(--esya)} .yazi-tus:hover,.kapat:hover{color:var(--ay)} .avatar:not([aria-checked=true]):hover .kar{filter:brightness(.8) saturate(.8)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important} .tus.calisiyor::after,#serit .don,.kay,.kahraman .kar{animation:none!important}}

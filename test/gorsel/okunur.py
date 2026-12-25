@@ -7,7 +7,7 @@ from playwright.async_api import async_playwright
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 arg = sys.argv[1:]; cik = arg[0] if arg else '/tmp/okunur'; os.makedirs(cik, exist_ok=True)
 SAHNE = arg[1:] or ['sakin', 'yogun', 'kizgin', 'tuzak', 'ilac', 'karanlik']
-AD = {30: 'Roket', 60: 'Pamuk', 90: 'Zıpır', 120: 'Fırtına', 150: 'Bıcır', 180: 'Doktor'}
+AD = {37: 'Roket', 71: 'Pamuk', 103: 'Zıpır', 139: 'Fırtına', 173: 'Bıcır', 211: 'Doktor'}
 W, H = 844, 390
 # yaramazlık ışığı olmayan oda içi zemin parçaları (sim birimi): oda başına eşyasız dikdörtgen
 ODA = {'yatak1': (60, 260, 320, 330), 'istasyon': (430, 255, 800, 330), 'oyun': (880, 280, 1080, 330), 'koridor': (180, 372, 1100, 456), 'yatak2': (60, 500, 180, 560), 'tv': (440, 500, 690, 600), 'yemek': (880, 500, 940, 660)}
@@ -37,11 +37,11 @@ async def main():
             gri = np.asarray(Image.fromarray(im).convert('L').filter(ImageFilter.BoxBlur(4))); Image.fromarray(gri).save(f'{cik}/{ad}-gri9.png'); Image.fromarray(kor(im)).save(f'{cik}/{ad}-renkkoru.png')
             k = {}; Lb = lab_L(np.repeat(gri[..., None], 3, 2))
             for v, isim in AD.items():
-                m = np.abs(r - v) <= 6; m &= kim[..., 1] < 12
+                m = (r == v) & (kim[..., 1] == 0) & (kim[..., 2] == 0)
                 if m.sum() < 120: continue
                 ys, xs = np.nonzero(m); kenar = xs.min() <= 1 or xs.max() >= W - 2 or ys.min() <= 1 or ys.max() >= H - 2
-                cev = sis(m, 24) & ~hepsiG; fark = L[m].mean() - L[cev].mean(); dok = v == 180
-                yak = any(np.hypot(0, 0) == 0 and True for _ in ()) ; hsv = np.asarray(Image.fromarray(im).convert('HSV'))[..., 1] / 255.
+                cev = sis(m, 24) & ~hepsiG; fark = L[m].mean() - L[cev].mean(); dok = v == 211
+                hsv = np.asarray(Image.fromarray(im).convert('HSV'))[..., 1] / 255.
                 k[isim] = dict(L=round(float(L[m].mean()), 1), cevre=round(float(L[cev].mean()), 1), fark=round(float(fark), 1), bulanik=round(float(Lb[m].mean() - Lb[cev].mean()), 1), boy=round((ys.max() - ys.min() + 1) / H * 100, 1), S=round(float(hsv[m].mean()), 2), kesik=bool(kenar))
             sat = np.asarray(Image.fromarray(im).convert('HSV'))[..., 1] / 255.; S = float(sat[~hepsiG].mean())
             zem = {}

@@ -20,7 +20,7 @@ export function olay(D, e) {
     case 'lunge': if (dok) toz(dok.x, dok.y, 8, 9, 90, 18, .45); break;
     case 'miss': if (dok) { toz(dok.x, dok.y, 12, 9, 110, 26, .5); ef.yay(dok.x, dok.y, 14, 70, .35, B, .6); } break;
     case 'escape': case 'cut': if (k) { ef.yay(x, z, 10, 80, .4, ALTIN, .9); yil(x, 40, z, 8, [ALTIN, B], 130, 80, 6); } break;
-    case 'rage': D.sars = max(D.sars, .5); if (dok) { ef.yay(dok.x, dok.y, 20, 230, .8, '#ff4a35', 1); ef.yay(dok.x, dok.y, 10, 150, .6, '#ffb09c', .8); ef.patla(dok.x, 60, dok.y, 14, { c: '#f4f0ff', s: 11, hiz: 150, yuk: 70, buyu: 1, g: -20, om: .6 }); } break;
+    case 'rage': D.sars = max(D.sars, .5); if (dok) { ef.yay(dok.x, dok.y, 24, 190, .45, '#ff6a50', .9, .90); ef.patla(dok.x, 8, dok.y, 12, { c: TOZ, s: 8, hiz: 170, yuk: 20, buyu: 1, g: -10, om: .45 }); } break;
     case 'scare': ef.yay(x, z, 10, 66, .4, '#ff8a70', .8); break;
     case 'decoy': if (k) { const b = FURN[k.i]; ef.patla(b.x + 31, 36, b.y + 46, 9, { c: B, s: 7, hiz: 70, yuk: 60, buyu: 1, g: 10, om: .7 }); toz(k.x, k.y, 7, 9, 60, 30); } break;
     case 'hide': toz(x, z, 7, 7, 60, 30); break;

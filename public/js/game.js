@@ -10,16 +10,16 @@ const Oyun = (() => {
     <div class="h-toast" role="status"></div><div class="h-ag" hidden></div>
     <div class="h-rehber" hidden><div class="iz"><i></i></div><p></p></div>
     <div class="h-tus"></div><button id="act" hidden></button><button id="cirp" hidden></button>
-    <div id="care" role="dialog" aria-label="Çözüm seç" hidden><div class="ust"><span class="yuz"></span><div><div class="bas"></div><div class="ipucu"></div></div></div><div class="sec"><button></button><button></button><button></button></div><div class="huy"></div><div class="sure" hidden><i></i></div></div>
+    <div id="care" role="dialog" aria-label="Çözüm seç" hidden><div class="c-ust"><span class="c-yuz"></span><div><div class="bas"></div><div class="ipucu"></div></div></div><div class="sec"><button></button><button></button><button></button></div><div class="huy"></div><div class="sure" hidden><i></i></div></div>
     <div id="ifade" hidden></div>
-    <div class="h-perde" hidden><h2></h2><p></p><div class="ayarlar"></div><div class="tuslar"></div></div></div></div>`;
+    <div class="h-perde" hidden><h2></h2><p></p><div class="h-ayar"></div><div class="tuslar"></div></div></div></div>`;
   const q = s => kok.querySelector(s), sahne = q('#sahne'), tuval = q('#tuval'), hud = q('#hud'), pad = q('#pad'), nub = q('#nub'), act = q('#act'), cirp = q('#cirp'), care = q('#care'), tus = q('.h-tus'), toastEl = q('.h-toast'), ifadeEl = q('#ifade'), perde = q('.h-perde'), agEl = q('.h-ag'), rehber = q('.h-rehber'), kizar = q('#kizar');
   const saat = q('.h-saat'), kG = q('.h-gos.k'), sG = q('.h-gos.s'), kI = q('.h-gos.k i'), sI = q('.h-gos.s i'), kare = b => q(`[data-b=${b}]`);
   const az = matchMedia('(prefers-reduced-motion:reduce)'), parmakli = matchMedia('(any-pointer:coarse)');
   const depo = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } };
   const svg = ad => Simge.svg(ad); Ust.kur(q('#ust'));
 
-  let S = null, C = null, mode = 'bos', role = 'doc', opt = null, view = {}, rot = false, W = 844, H = 390, u = 1, toastT = 0, toastP = 0, acc = 0, last = 0, clock = 0, gecen = 0, sars = 0, donT = 0, yavasT = 0, yukT = 0, sayT = 2, raf = 0, overAt = 0, seen = {}, sonuc = null, ringT = 0, bekle = false;
+  let S = null, C = null, mode = 'bos', role = 'doc', opt = null, view = {}, rot = false, W = 844, H = 390, u = 1, toastT = 0, toastP = 0, acc = 0, last = 0, clock = 0, gecen = 0, sars = 0, donT = 0, yavasT = 0, yukT = 0, sayT = 2, raf = 0, overAt = 0, seen = {}, sonuc = null, ringT = 0, bekle = false, engel = [], engelT = 0;
   const api = { solo, online, attract, stop, el, onEnd: null, onExit: null, onEmote: null, emote, serverEnd, get S() { return S; }, get client() { return C; }, get mode() { return mode; }, get kol() { return vektor(); }, get parmak() { return P.length; } };
 
   const LINES = {
@@ -32,7 +32,7 @@ const Oyun = (() => {
   const TUZAK = { araba: 'Araba', sabun: 'Sabun', ordek: 'Ördek' };
   const pick = a => a[Math.random() * a.length | 0];
   const say = (o, text, life = 1.7, onem = 1) => Ust.soyle(o, text, life, onem), patla = (text, x, y, h, tur) => Ust.yazi(text, x, y, h, tur);
-  const toast = (t, s = 2.4, pr = 1) => { if (toastT > 0 && toastP > pr) return; toastEl.textContent = t; toastT = s; toastP = pr; toastEl.classList.add('on'); };
+  const toast = (t, s = 2.4, pr = 1) => { if (toastT > 0 && toastP > pr) return; toastEl.textContent = t; toastT = Math.min(s, pr > 3 ? 3.2 : 2.6); toastP = pr; toastEl.classList.add('on'); engelT = 0; };
   const ses = (n, o) => { if (mode === 'oyna') Ses.play(n, o); };
   const titre = d => { if (mode === 'oyna' && Ses.buzz) Ses.buzz(d); };
   // Uzaktaki olay kısık, ekrandaki yerine göre sağdan ya da soldan gelir; titreşim yalnız seni ilgilendirirse
@@ -57,8 +57,8 @@ const Oyun = (() => {
     sahne.style.width = W + 'px'; sahne.style.height = H + 'px'; sahne.style.transform = r ? `translate(${w}px,0) rotate(90deg)` : ''; hud.style.width = W / u + 'px'; hud.style.height = H / u + 'px'; hud.style.transform = u > 1 ? `scale(${u})` : '';
     // çentik payı: dönmüş sahnede sol kenar telefonun üstüdür
     const cs = getComputedStyle(document.documentElement), sa = n => parseFloat(cs.getPropertyValue('--sa' + n)) || 0, L = r ? sa('t') : sa('l'), R = r ? sa('b') : sa('r'), B = r ? sa('l') : sa('b'), T = r ? sa('r') : sa('t');
-    view.pl = Math.max(14, L + 6); view.pr = Math.max(14, R + 6); view.pb = Math.max(14, B + 4); view.pt = Math.max(8, T + 4); for (const k of ['pl', 'pr', 'pb', 'pt']) hud.style.setProperty('--' + k, view[k] / u + 'px');
-    if (sahneHal === 'var') Sahne.boyut(W, H, Math.min(2, devicePixelRatio || 1));
+    view.pl = Math.max(14, L + 6); view.pr = Math.max(14, R + 6); view.pb = Math.max(14, B + 4); view.pt = Math.max(4, T + 2); engelT = 0; for (const k of ['pl', 'pr', 'pb', 'pt']) hud.style.setProperty('--' + k, view[k] / u + 'px');
+    if (sahneHal === 'var') Sahne.boyut(W, H, Math.min(2, devicePixelRatio || 1), { ust: play ? view.pt + 34 * u : 0, alt: 0, sol: 0, sag: 0 });
   }
   addEventListener('resize', fit); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
 
@@ -133,8 +133,8 @@ const Oyun = (() => {
   const hazir = (k, o) => k === 'dash' ? (role === 'doc' ? o.lungeCd : o.dashCd) <= 0 : k === 'throw' ? o.throwCd <= 0 && !(C && C.thr) : k === 'cry' ? o.cryCd <= 0 && !(o.cry > 0) : S.canTrap(o);
   const bosta = o => !(o.stun > 0) && !(o.slipT > 0) && !(o.calm > 0) && !o.held && !o.pick && !o.ch;
   const clearInp = () => { inp.pick = null; inp.tapAct = false; };
-  const canlandir = (el, ad) => { el.classList.remove('hazir', 'dolu', 'vur'); void el.offsetWidth; el.classList.add(ad); };
-  const cirpin = () => { if (inp.tap < 3) inp.tap++; Ses.play('cirp'); canlandir(cirp, 'vur'); };
+  const canlandir = (el, ad) => { el.classList.remove('hazir', 'dolu', 'h-vur'); void el.offsetWidth; el.classList.add(ad); };
+  const cirpin = () => { if (inp.tap < 3) inp.tap++; Ses.play('cirp'); canlandir(cirp, 'h-vur'); };
   function basildi(k) { if (!S || mode !== 'oyna') return; inp[k] = TAMPON; titre(8); }
   tusYap(act, 'yon', () => { inp.act = inp.tapAct = true; titre(8); }, () => { inp.act = false; }); tusYap(cirp, 'ani', cirpin);
   const KEY = { doc: { ShiftLeft: 'dash', ShiftRight: 'dash', KeyF: 'dash' }, kid: { KeyF: 'throw', ShiftLeft: 'dash', ShiftRight: 'dash', KeyR: 'trap', KeyC: 'cry', KeyQ: 'cry' } };
@@ -172,7 +172,7 @@ const Oyun = (() => {
 
   // --- mola ---
   function panel(t, p, L, ayar = true) {
-    perde.querySelector('h2').textContent = t; perde.querySelector('p').textContent = p; const d = perde.querySelector('.tuslar'), a = perde.querySelector('.ayarlar'); d.innerHTML = a.innerHTML = '';
+    perde.querySelector('h2').textContent = t; perde.querySelector('p').textContent = p; const d = perde.querySelector('.tuslar'), a = perde.querySelector('.h-ayar'); d.innerHTML = a.innerHTML = '';
     for (const [ad, fn, sade] of L) { const b = document.createElement('button'); b.textContent = ad; b.className = sade ? 'sade' : ''; tusYap(b, 'dokun', () => { Ses.play('tap'); fn(); }); d.append(b); }
     const satir = (ad, oku, yaz) => { const b = document.createElement('button'), y = () => { b.innerHTML = `<span>${ad}</span><b>${oku()}</b>`; }; y(); tusYap(b, 'dokun', () => { yaz(); y(); Ses.play('tap'); }); a.append(b); };
     if (ayar) { satir('Ses', () => Ses.on ? 'Açık' : 'Kapalı', () => { Ses.init(); Ses.toggle(); }); if (parmakli.matches) satir('Tuşlar', () => yerSol ? 'Solda' : 'Sağda', () => el(yerSol ? 'sag' : 'sol')); } perde.hidden = false; kolCiz();
@@ -198,7 +198,7 @@ const Oyun = (() => {
         case 'wrong': ses('wrong'); if (doc) vur(40, .12); if (!doc || C) say(k, pick(['Onu istemiyorum!', 'Yaa hayır!', 'Hiç anlamıyosun!'])); break;
         case 'catch': ses(doc || mine(k) ? 'yakala' : 'fix'); if (doc || mine(k)) vur(80, .28); if (mine(k)) To('Yakalandın. Çırpın, hızlı hızlı bas', 2.4, 4); else if (!doc) To(k.name + ' yakalandı. Doktoru vur, kurtar', 2, 2); break;
         case 'escape': ses('kurtul'); if (doc || mine(k)) vur(60, .3); say(k, pick(['Kaçtııım!', 'Kaygan çocuk!', 'Tutamazsın!'])); To(doc ? k.name + ' elinden kurtuldu' : mine(k) ? 'Kurtuldun, kaç!' : k.name + ' kurtuldu', 1.8, mine(k) ? 4 : 3); break;
-        case 'rage': ses('rage'); vur(90, .7); say(S.doc, 'YATAAAĞAAA!', 2.4, 2); To(doc ? 'Tepen attı. Dokunduğun çocuk yatağa kaçar' : 'Doktorun tepesi attı, kaç!', 2.8, 5); for (const z of S.kids) if (!(z.calm > 0) && Math.random() < .4) say(z, pick(['Kaçııın!', 'Eyvaaah!', 'Ben bi şey yapmadım!']), 1.8); break;
+        case 'rage': ses('rage'); vur(90, .7); say(S.doc, 'YATAAAĞAAA!', 2.4, 2); To(doc ? 'Tepen attı. Dokunduğun çocuk yatağa kaçar' : 'Doktorun tepesi attı, kaç!', 2.8, 5); { const L = ['Kaçııın!', 'Ben bi şey yapmadım!']; for (const z of S.kids) if (L.length && !(z.calm > 0) && !(C && z.human)) say(z, L.shift(), 1.8); } break;
         case 'shame': ses('shame'); say(S.doc, pick(['Ay… sesim çok mu çıktı?', 'Pardon çocuklar…', 'Bana bir çay lazım']), 2.4); break;
         case 'scare': ses('hit', uzak(k.x, mine(k))); if (doc || mine(k)) vur(50, .3); say(k, pick(['Tamam tamam yattım!', 'Bağırmaaa!', 'Uyuyorum bile!'])); break;
         case 'lunge': if (!(C && doc)) ses('lunge'); break;
@@ -247,8 +247,8 @@ const Oyun = (() => {
   let cardKey = '', careT = 0; const huyGor = {}, sec = [...q('.sec').children];
   function card() {
     const p = role === 'doc' && !overAt ? S.doc.pick : null, key = p ? p.k.id + p.opts + '|' + p.bad : ''; if (C && p) care.querySelector('.sure i').style.transform = `scaleX(${Math.max(0, 1 - Math.max(p.t / 8, p.k.wrig || 0))})`;
-    if (key === cardKey) return; const fresh = !cardKey; cardKey = key; care.hidden = !p; hud.classList.toggle('kartta', !!p && !C); kolCiz(); if (!p) return; if (fresh) careT = performance.now();
-    const c = CASES[p.k.need], first = !C && opt.night === 0 && S.stats.calm < 2, hint = p.bad.length > 1 || first, yz = care.querySelector('.yuz');
+    if (key === cardKey) return; const fresh = !cardKey; cardKey = key; engelT = 0; care.hidden = !p; hud.classList.toggle('kartta', !!p && !C); kolCiz(); if (!p) return; if (fresh) careT = performance.now();
+    const c = CASES[p.k.need], first = !C && opt.night === 0 && S.stats.calm < 2, hint = p.bad.length > 1 || first, yz = care.querySelector('.c-yuz');
     care.querySelector('.sure').hidden = !C; care.querySelector('.bas').textContent = p.k.name + ' · ' + c.title; care.querySelector('.ipucu').textContent = (p.bad.length ? 'Bu işe yaramadı. ' : '') + '“' + c.clue + '”';
     { const hal = p.bad.length ? 'kizgin' : 'saskin', r = new Image(); r.alt = ''; r.onerror = () => { r.onerror = null; r.src = Simge.yedek(p.k.i, hal); }; r.src = Simge.kar(p.k.i, hal); yz.replaceChildren(r); }
     // Kart, basmakta olan parmağın altında açılabilir: ilk 0,25 sn seçim sayılmaz
@@ -264,12 +264,12 @@ const Oyun = (() => {
     const c = S.chaos, d = S.doc; set('kv', Math.round(c * 2) / 200, v => { kI.style.transform = `scaleX(${v})`; }); set('kr', c < 45 ? '' : c < 75 ? 'orta' : 'son', v => { kG.dataset.h = v; });
     const n = d.rage > 0 ? d.rage / (d.rageMax || 7) * 100 : d.nerve; set('sv', Math.round(Math.min(100, n) * 2) / 200, v => { sI.style.transform = `scaleX(${v})`; }); set('sr', d.rage > 0 ? 'son' : n > 60 ? 'orta' : '', v => { sG.dataset.h = v; }); set('sm', d.rage > 0, v => { Ses.rage = v; });
     set('kz', d.rage > 0 ? 'ofke' : c > 85 ? 'kaos' : '', v => { kizar.className = v; });
-    toastT -= dt; if (toastT <= 0 && toastP) { toastP = 0; toastEl.classList.remove('on'); }
+    toastT -= dt; if (toastT <= 0 && toastP) { toastP = 0; toastEl.classList.remove('on'); engelT = 0; }
     const k = S.kids[S.mi], cx = overAt ? null : C ? C.context() : role === 'doc' ? (d.pick || d.ch ? null : S.docContext()) : k.calm > 0 || k.held ? null : S.kidContext(k);
-    yakin = cx && cx.key; set('lab', cx ? cx.label : '', v => { act.hidden = !v; if (v) { const [ad, ek] = v.split(' ('); act.innerHTML = svg(cx.s ? cx.s.id : cx.q ? cx.q.kind : IKON[cx.type]) + `<span>${ad}${ek ? `<small>${ek.replace(')', ' gerek')}</small>` : ''}</span>`; } else inp.act = false; }); set('surer', !!cx && (role === 'doc' ? d.actT > 0 : k.actT > 0), v => act.classList.toggle('surer', v));
+    yakin = cx && cx.key; set('lab', cx ? cx.label : '', v => { act.hidden = !v; if (v) { const [ad, ek] = v.split(' ('); act.innerHTML = svg(cx.s ? cx.s.id : cx.q ? cx.q.kind : IKON[cx.type]) + `<span>${ad}${ek ? `<small>${ek.replace(')', ' gerek')}</small>` : ''}</span>`; } else inp.act = false; engelT = 0; }); set('surer', !!cx && (role === 'doc' ? d.actT > 0 : k.actT > 0), v => act.classList.toggle('surer', v));
     if (role === 'doc') { set('tus', !!(d.pick || d.ch || overAt), v => { tus.hidden = v; }); cool(T.dash, d.lungeCd, d.rage > 0 ? .8 : 2.6, false, S.kids.some(z => !(z.calm > 0) && !z.held && !(z.hid > 0) && dist(z, d) < 165)); }
     else {
-      const held = !!k.held && !S.doc.ch && !overAt; set('cirp', held, v => { cirp.hidden = !v; tus.hidden = v; inp.tap = 0; kolCiz(); }); const off = k.calm > 0 || overAt;
+      const held = !!k.held && !S.doc.ch && !overAt; set('cirp', held, v => { cirp.hidden = !v; tus.hidden = v; inp.tap = 0; engelT = 0; kolCiz(); }); const off = k.calm > 0 || overAt;
       cool(T.throw, k.throwCd, k.i === 3 ? 1.3 : 2.1, off, dist(k, d) < 330 && !(d.hurt > 0)); cool(T.dash, k.dashCd, 3.2, off, dist(k, d) < 130); cool(T.trap, S.canTrap(k) ? 0 : S.traps.some(z => z.by === k.id) ? 1 : Math.max(.3, k.trapCd / 7), 1, off); cool(T.cry, k.cryCd, 12, off);
     }
     if (C) { const r = window.Net ? Net.rtt : 0, bad = !overAt && (!C.snaps.length || performance.now() / 1000 - C.lastRecv > 1.2); set('ag', bad ? 'Bağlantı bekleniyor…' : r > 260 ? 'Bağlantı zayıf' : '', v => { agEl.hidden = !v; agEl.textContent = v; }); }
@@ -318,7 +318,12 @@ const Oyun = (() => {
   function ciz(dt) {
     const o = role === 'doc' ? S.doc : role === 'kid' ? S.kids[S.mi] : null, vit = mode === 'vitrin',
       h = o && o.v > .3 && !(o.calm > 0) ? 46 : 0; Sahne.kare(S, { dt, clock, role, me: S.mi, izle: o ? { x: o.x + o.fx * h, y: o.y + o.fy * h } : null, sars: az.matches ? 0 : sars, mod: vit ? 'vitrin' : 'oyna', sade: az.matches });
-    Ust.kare(S, { dt, rol: vit ? null : role, ekran: Sahne.ekran, W, H, kenar: { l: view.pl + 14, r: view.pr + 14, t: view.pt + 32, b: view.pb + 14 }, orta: { w: 210 * u, t: view.pt + (toastP ? 108 : 66) * u }, kume: kume(), yakin, gecen });
+    Ust.kare(S, { dt, rol: vit ? null : role, ekran: Sahne.ekran, W, H, kenar: { l: view.pl + 14, r: view.pr + 14, t: view.pt + 28, b: view.pb + 14 }, orta: { w: 175 * u, t: view.pt + (toastP ? 64 : 34) * u }, kume: kume(), engel: engeller(dt), yakin, gecen });
+  }
+  // Göstergelerin kapladığı yerler: balon ve oklar buralara girmez. Değişince ve saniyede birkaç kez ölçülür.
+  function engeller(dt) {
+    if ((engelT -= dt) > 0 || mode !== 'oyna') return engel; const r = kok.getBoundingClientRect(); engelT = r.width ? .25 : 0;
+    return engel = [q('.h-ust'), q('.h-kose'), toastP ? toastEl : null, care, act, cirp, rehber, ifadeEl, ...(tus.hidden ? [] : tus.children)].filter(e => e && !e.hidden).map(e => { const b = e.getBoundingClientRect(), p = 3; return rot ? [b.top - r.top - p, r.right - b.right - p, b.bottom - r.top + p, r.right - b.left + p] : [b.left - r.left - p, b.top - r.top - p, b.right - r.left + p, b.bottom - r.top + p]; });
   }
   const kume = () => { const w = (role === 'doc' ? 104 : 172) * u, h = (role === 'doc' ? 104 : 164) * u; return { x: yerSol ? 0 : W - w - view.pr, y: H - h - view.pb, w: w + (yerSol ? view.pl : view.pr), h: h + view.pb }; };
 

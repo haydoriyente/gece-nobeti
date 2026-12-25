@@ -45,12 +45,14 @@ export class IsikAlani {
   ciz(R) { for (const l of this.isik) this.renk[l.no].set(l.renk.r, l.renk.g, l.renk.b, 0).multiplyScalar(Math.max(0, l.guc) / KATMAN); const e = R.getRenderTarget(); R.setRenderTarget(this.hedef); R.setClearColor(0, 0); R.clear(true, false, false); R.render(this.sahne, this.kam); R.setRenderTarget(e); }
 }
 // Dip karartması: duvar ve eşya çevresinde yumuşak temas gölgesi (bir kez hesaplanır)
-export function dipDoku(dikler) {
-  const w = 320, h = 180, D = new Uint8Array(w * h * 4);
+// G kanalı: pencereden zemine düşen ay ışığı (kayık dikdörtgen, ortada çıta gölgesi)
+export function dipDoku(dikler, pencere = []) {
+  const w = 480, h = 270, D = new Uint8Array(w * h * 4);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const x = HAR.x + (i + .5) * HAR.w / w, y = HAR.z + (j + .5) * HAR.h / h; let a = 1;
     for (const s of dikler) { const dx = Math.max(s.x - x, 0, x - s.x - s.w), dy = Math.max(s.y - y, 0, y - s.y - s.h), d = Math.sqrt(dx * dx + dy * dy); if (d < (s.g || 40)) { const t = 1 - d / (s.g || 40); a *= 1 - (s.k || .5) * t * t; } }
-    const o = (j * w + i) * 4; D[o] = D[o + 1] = D[o + 2] = Math.round(Math.max(.25, a) * 255); D[o + 3] = 255;
+    let m = 0; for (const [px, pw] of pencere) { const v = (y - 138) / 128, u = (x - px - (y - 108) * .50) / pw; if (v < -.12 || v > 1.12 || Math.abs(u) > .62) continue; const k = (q, e) => { const t = Math.min(1, Math.max(0, q / e)); return t * t * (3 - 2 * t); }; m = Math.max(m, k(.5 - Math.abs(u) + .05, .10) * k(.5 - Math.abs(v - .5) + .03, .06) * (.25 + .75 * k(Math.abs(u) - .012, .05)) * (.25 + .75 * k(Math.abs(v - .48) - .012, .05)) * (1 - v * .35)); }
+    const o = (j * w + i) * 4; D[o] = Math.round(Math.max(.25, a) * 255); D[o + 1] = Math.round(m * 255); D[o + 2] = 0; D[o + 3] = 255;
   }
   const t = new T.DataTexture(D, w, h); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t;
 }
