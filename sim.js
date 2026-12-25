@@ -309,7 +309,8 @@ class Sim {
   }
   startCry(k, t) { k.cry = t; this.stats.cry++; this.ev('cry', { k }); }
   treat() {
-    const d = this.doc, c = d.ch, k = c.k; d.ch = null; k.held = 0; k.calm = k.bot ? this.cfg.calm - 3 + this.rnd() * 6 : 7; k.ai.mode = 'idle'; k.ai.t = .5; k.ai.np = null; k.cry = 0; k.pat = 16 + this.rnd() * 14;
+    const d = this.doc, c = d.ch, k = c.k; d.ch = null; for (const q of this.kids) if (q !== k) q.grace = Math.max(q.grace, 1); // kartlar üst üste açılmasın
+    k.held = 0; k.calm = k.bot ? this.cfg.calm - 3 + this.rnd() * 6 : 7; k.ai.mode = 'idle'; k.ai.t = .5; k.ai.np = null; k.cry = 0; k.pat = 16 + this.rnd() * 14;
     this.stats.calm++; if (!c.miss) this.stats.first++; this.addChaos(-8); this.addNerve(-7); this.points(100 >> c.miss, k); this.ev('calm', { k, tool: c.tool }); k.need = this.newNeed();
   }
   finish(c) {
