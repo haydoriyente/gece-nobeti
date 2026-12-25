@@ -1,14 +1,14 @@
 """Gerçek sunucuyla üç telefonluk senaryo. Önce: npx wrangler dev --local --port 8799 ; sonra: python3 test/arayuz/gercek.py http://localhost:8799/ [GORUNTU_KLASORU]"""
 import asyncio, sys, pathlib, time
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from ortak import olana
+from ortak import olana, VEKIL
 from playwright.async_api import async_playwright
 URL = sys.argv[1]; CIK = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else None; hatalar, basla = [], time.time()
 def tamam(ad): print(f'{time.time() - basla:6.1f}  tamam  {ad}', flush=True)
 async def telefon(b, ad, w, h):
     c = await b.new_context(viewport=dict(width=w, height=h), device_scale_factor=2, is_mobile=True, has_touch=True, locale='tr-TR'); p = await c.new_page(); p.set_default_timeout(8000); p.ad = ad
     p.on('pageerror', lambda e: hatalar.append(f'{ad}: {e}')); p.on('console', lambda m: hatalar.append(f'{ad}: {m.text}') if m.type == 'error' and 'Failed to load' not in m.text and 'ERR_' not in m.text else None)
-    await c.route('**/fonts.g*/**', lambda r: r.abort()); return p
+    await c.route('**/js/sahne.js*', lambda r: r.fulfill(body=VEKIL, content_type='text/javascript')); return p  # üç gerçek 3B sahne bu makinede yürümez
 async def goruntu(p, ad):
     if CIK: await p.wait_for_timeout(350); await p.screenshot(path=str(CIK / f'g-{ad}.png'))
 async def kaydol(p, yol, ad, av):

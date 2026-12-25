@@ -55,6 +55,8 @@ const Ust = (() => {
     yaz(e, 'aci', round(Math.atan2(g.y - y, g.x - x) * 20) / 20, v => { e.q('.ok').style.transform = `rotate(${v}rad) translateX(23px)`; }); tut(x - 19, y - 19, x + 19, y + 19); koy(e, x, y); return true;
   }
 
+  // Karanlıkta görünmeyen çocuğun hiçbir işareti doktora gösterilmez
+  const sakli = k => O.rol === 'doc' && k.gizli;
   // Karakterin şu anki yeri: yatıyorsa yatağının ortası
   const yer = k => k.calm > 0 && !(k.zip > 0) && k.i != null ? YATAK[k.i] : k, basi = k => k.calm > 0 && k.i != null ? 46 : k.hid > 0 ? 52 : k.id === 'doc' ? 108 : 99;
 
@@ -63,19 +65,20 @@ const Ust = (() => {
     const ekle = (p, ikon, tur, onem, ek) => { const o = { ikon, tur, ...ek }; if (!isaret(p, o)) dis.push([onem - uz(p) / 400, p, o]); };
     if (doc) {
       const mesgul = d.pick || d.ch;
-      if (S.med.on && !mesgul) for (const k of S.kids) if ((k.med === 2 || k.med === 1 && d.tray) && !k.held && !(k.hid > 0)) ekle(yer(k), 'ilac', k.med === 2 ? 'tehlike' : 'is', k.med === 2 ? 7 : 4, { h: basi(k) + 26, prog: k.med === 2 ? k.cheek / 6 : 0, sahip: k });
+      if (S.med.on && !mesgul) for (const k of S.kids) if ((k.med === 2 || k.med === 1 && d.tray) && !k.held && !(k.hid > 0) && !k.gizli) ekle(yer(k), 'ilac', k.med === 2 ? 'tehlike' : 'is', k.med === 2 ? 7 : 4, { h: basi(k) + 26, prog: k.med === 2 ? k.cheek / 6 : 0, sahip: k });
       if (S.med.on && !d.tray && !mesgul) ekle(CAB, 'ilac', 'is', 5, { a: Y === 'cab' ? 0 : 1 });
       if (S.phone.ring > 0 && !mesgul) ekle(PHONE, 'telefon', 'is', 3, { a: Y === 'ph' ? 0 : 1 });
-      for (const s of S.spots) if (s.on && !mesgul) ekle(s, s.id, 'is', s.two ? 4 : 2, { a: Y === 'fix' + s.id ? 0 : 1 });
+      for (const s of S.spots) if (s.on && !mesgul) { const z = zincirde(S, s); ekle(s, s.id, z ? 'tehlike' : 'is', z ? 8 : s.two ? 4 : 2, { a: Y === 'fix' + s.id ? 0 : 1, prog: z, not: z ? 'x' + S.zincir.n : '' }); } // zincirin son halkası önce
       if (S.tea.ready && !mesgul) ekle(TEA, 'cay', d.nerve > 55 ? 'is' : 'sade', d.nerve > 55 ? 3 : 0, { a: Y === 'tea' ? 0 : 1 });
       if (d.actT > 0) isaret(d, { h: BOY + 34, dx: 34, prog: d.actT / (d.actDur || 1), tur: 'dolum', ikon: 'tamam' });
       if (!mesgul) { // en yakın uyanık çocuk
-        let k = null, bd = 1e9; for (const q of S.kids) { const e = uz(q); if (!(q.calm > 0) && !(q.hid > 0) && !q.held && q.med !== 1 && q.med !== 2 && e < bd) { bd = e; k = q; } }
+        let k = null, bd = 1e9; for (const q of S.kids) { const e = uz(q); if (!(q.calm > 0) && !(q.hid > 0) && !q.held && !q.gizli && q.med !== 1 && q.med !== 2 && e < bd) { bd = e; k = q; } }
         if (k) { const s = O.ekran(k.x, k.y, basi(k) + 8); if (gorunur({ x: s.x, y: s.y + 8 })) hedef = k; else if (s.x < O.kenar.l || s.x > O.W - O.kenar.r || s.y < 0 || s.y > O.H) dis.push([6, k, yuz(k.i, 'mutlu')]); }
       }
     } else if (ben) {
       const bos = !(ben.calm > 0) && !ben.held; let en = null, bd = 1e9;
       if (bos) for (const s of S.spots) { if (s.on || s.cd > 0 && !(s.prog > 0)) continue; const e = uz(s), pr = s.prog > 0, o = { ikon: s.id, tur: 'firsat', prog: s.prog, dx: pr ? 40 : 0, not: s.two && pr && s.who < 2 ? '1 kişi daha' : s.two && e < 150 ? '2 kişi' : '', buyuk: e < 130 && !pr, a: pr ? 1 : Y === s.id ? 0 : e < 420 ? 1 : .6 }, g = isaret(s, o); if (!s.two && e < bd) { bd = e; en = g ? null : [1, s, { ikon: s.id, tur: 'firsat' }]; } }
+      for (const s of S.spots) { const z = s.on && zincirde(S, s); if (z) isaret(s, { ikon: s.id, tur: 'dolum', prog: z, not: 'x' + S.zincir.n }); }
       if (en) dis.push(en); // yalnız en yakın iş dışarıdaysa
       const uzakta = p => { const s = O.ekran(p.x, p.y, 40); return s.x < 0 || s.x > O.W || s.y < 0 || s.y > O.H; };
       if (bos && uz(d) < 520 && !d.pick && !d.ch && uzakta(d)) dis.push([9, d, { ...yuz(5, d.rage > 0 ? 'kizgin' : 'mutlu'), tur: 'tehlike' }]);
@@ -85,6 +88,7 @@ const Ust = (() => {
     if (d.ch) isaret(d, { h: BOY + 48, prog: d.ch.t / (d.ch.dur || 1), ikon: TOOLS[d.ch.tool], tur: 'dolum' });
     return dis;
   }
+  const zincirde = (S, s) => S.zincir && S.zincir.n > 1 && S.zincir.son === s ? S.zincir.t / (NobetSim.ZINCIR || 7) : 0;
   let hedef = null;
   // Küçük üçgen: doktorda en yakın çocuğun, çocukta kendi başının üstünde
   function ucgen(k, buyuk) { if (balon.some(b => b.o === k && b.gor)) return; const p = yer(k), s = O.ekran(p.x, p.y, basi(k) + 8); if (cak(dolu, s.x - 9, s.y - 16, s.x + 9, s.y)) return; const e = al('sen'); sinif(e, 'hedef', buyuk); koy(e, s.x, s.y); }
@@ -96,18 +100,18 @@ const Ust = (() => {
       const q = olc(e, e.q('span')) && s.x > -10 && s.x < O.W + 10 && s.y > 40 ? yerlestir(e, [[s.x, s.y + 4], [s.x, s.y + 24]], e.w, e.h) : null; if (!q) return gizle(e); tut(q[0] - e.w / 2, q[1], q[0] + e.w / 2, q[1] + e.h); koy(e, q[0], q[1] + e.h / 2);
     };
     if (ben && O.gecen < 7) etiket(ben, 'Sen', '#fff', true);
-    for (const k of S.kids) if (k !== ben && k.human && k.name && !(k.hid > 0 && doc)) etiket(k, k.name, RENK[k.i], false);
+    for (const k of S.kids) if (k !== ben && k.human && k.name && !(k.hid > 0 && doc) && !sakli(k)) etiket(k, k.name, RENK[k.i], false);
     if (!doc && S.doc.human && S.doc.name) etiket(S.doc, S.doc.name, '#fff', false);
   }
 
   function balonlar(dt) {
     for (const b of [...balon].sort((x, y) => y.onem - x.onem)) {
-      b.life -= dt; b.gor = false; if (b.life <= 0 || !b.o) continue; const e = al('balon', b.yer), p = b.o.id ? yer(b.o) : b.o, s = O.ekran(p.x, p.y, b.o.id ? basi(b.o) + 6 : 105);
-      yaz(e, 'no', b.no, () => { e.q('span').textContent = b.text; e.d.classList.toggle('bagir', b.text.length > 3 && b.text === b.text.toLocaleUpperCase('tr')); e.w = 0; e.d.classList.remove('gel'); void e.d.offsetWidth; e.d.classList.add('gel'); });
+      b.life -= dt; b.yas += dt; b.gor = false; if (b.life <= 0 || !b.o || sakli(b.o)) continue; const e = al('balon', b.yer), p = b.o.id ? yer(b.o) : b.o, s = O.ekran(p.x, p.y, b.o.id ? basi(b.o) + 6 : 105);
+      yaz(e, 'no', b.no, () => { e.q('span').textContent = b.text; e.d.classList.toggle('bagir', b.text.length > 3 && b.text === b.text.toLocaleUpperCase('tr')); e.w = 0; });
       const var_ = olc(e, e.d), w = e.w, h = e.h + 6; if (!var_ || (s.x < -10 || s.x > O.W + 10 || s.y < 0 || s.y > O.H + 40) && b.onem < 2) { gizle(e); continue; }
       const x = kis(s.x, w / 2 + 6, O.W - w / 2 - 6), y = kis(s.y - h, 6, O.H - h - 14), sag = w / 2 + 26, A = [[x, y], [x, y - h - 2], [x + sag, y + 12], [x - sag, y + 12], [x, y - 38], [x + sag, y - 26], [x - sag, y - 26], [x, y + BOY * O.W / 985 + 44]];
       const q = yerlestir(b, A, w, h, baslar.filter(r => r.o !== b.o)); if (!q) { gizle(e); continue; }
-      b.gor = true; tut(q[0] - w / 2, q[1], q[0] + w / 2, q[1] + h); const alt = q[1] > s.y; sinif(e, 'alt', alt); yaz(e, 'uc', round(kis(s.x - q[0], -w / 2 + 14, w / 2 - 14)), v => { e.q('i').style.transform = `translateX(${v}px)`; }); koy(e, q[0] - w / 2, q[1], min(1, b.life * 6));
+      b.gor = true; tut(q[0] - w / 2, q[1], q[0] + w / 2, q[1] + h); const alt = q[1] > s.y; sinif(e, 'alt', alt); yaz(e, 'uc', round(kis(s.x - q[0], -w / 2 + 14, w / 2 - 14)), v => { e.q('i').style.transform = `translateX(${v}px)`; }); koy(e, q[0] - w / 2, q[1], min(1, b.life * 6, b.yas * 9));
     }
     balon = balon.filter(b => b.life > 0);
   }
@@ -123,13 +127,13 @@ const Ust = (() => {
   return {
     kur(el) { kok = el; },
     // onem 0: boş laf (ekran sakinse), 1: olay, 2: oyuncunun sözü
-    soyle(o, text, life = 1.7, onem = 1) { const v = balon.filter(b => b.o !== o); if (onem === 0 && (v.length > 1 || v.length !== balon.length)) return; balon = v; if (balon.length > 2) balon.splice(max(0, balon.findIndex(b => b.onem < 2)), 1); balon.push({ o, text, life, onem, no: ++no, yer: bosYer(balon, 3) }); },
+    soyle(o, text, life = 1.7, onem = 1) { const v = balon.filter(b => b.o !== o); if (onem === 0 && (v.length > 1 || v.length !== balon.length)) return; balon = v; if (balon.length > 2) balon.splice(max(0, balon.findIndex(b => b.onem < 2)), 1); balon.push({ o, text, life, onem, yas: 0, no: ++no, yer: bosYer(balon, 3) }); },
     yazi(text, x, y, h = BOY, tur = 'pat') { if (yazi.length > 5) yazi.shift(); yazi.push({ text, x, y, h, tur, life: tur === 'puan' ? 1 : .8, no: ++no, yer: bosYer(yazi, 6) }); },
     // o: {dt, rol, ekran, W, H, kenar:{l,r,t,b}, orta:{w,t}, kume:{x,y,w,h}, engel:[[sol,üst,sağ,alt]], yakin, gecen}
     kare(S, o) {
       if (!kok) return; O = o; kareNo++; for (const t in havuz) havuz[t].n = 0;
       if (o.rol) {
-        dolu = o.engel.slice(); hedef = null; const r = 24 * o.W / 985 + 4; baslar = [S.doc, ...S.kids].filter(k => !(k.hid > 0)).map(k => { const p = yer(k), s = o.ekran(p.x, p.y, k.calm > 0 ? 40 : 58); return Object.assign([s.x - r, s.y - r, s.x + r, s.y + r], { o: k }); });
+        dolu = o.engel.slice(); hedef = null; const r = 24 * o.W / 985 + 4; baslar = [S.doc, ...S.kids].filter(k => !(k.hid > 0) && !sakli(k)).map(k => { const p = yer(k), s = o.ekran(p.x, p.y, k.calm > 0 ? 40 : 58); return Object.assign([s.x - r, s.y - r, s.x + r, s.y + r], { o: k }); });
         const dis = isaretler(S); yazilar(o.dt); balonlar(o.dt); if (hedef) ucgen(hedef, true); const ben = S.kids[S.mi]; if (o.rol === 'kid' && ben && !ben.held) ucgen(ben, false); adlar(S);
         dis.sort((a, b) => b[0] - a[0]); let n = 0; for (const [, p, q] of dis) { if (n > 2) break; if (q.a !== 0 && kenarda(p, q)) n++; } // kenarda en çok üç ok: önemli ve yakın olan
       }

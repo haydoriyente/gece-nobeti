@@ -110,7 +110,7 @@ async function paylas(req, env, url) {
     else { const u = await uye(env, kod).tanit(); if (u) { baslik = `${u.name} seni arkadaş eklemek istiyor`; aciklama = 'MANIGHT: bir doktor, dört uykusuz çocuk. Telefondan oynanan ücretsiz parti oyunu.'; } }
   } catch (e) { hataYaz('paylas', e); } // başlık süs: sayfa yine açılsın
   const s = await env.ASSETS.fetch(new Request(url.origin + '/')); if (!s.ok) return s;
-  const yaz = deger => ({ element(e) { e.setAttribute('content', deger); } }), tam = { element(e) { try { e.setAttribute('content', new URL(e.getAttribute('content'), url.origin + '/').href); } catch { /* olduğu gibi kalsın */ } } };
+  const yaz = deger => ({ element(e) { e.setAttribute('content', deger); } }), tam = { element(e) { try { const u = new URL(e.getAttribute('content'), url.origin + '/'); e.setAttribute('content', url.origin + u.pathname + u.search); } catch { /* olduğu gibi kalsın */ } } };
   const y = new HTMLRewriter().on('head', { element(e) { e.prepend(`<base href="/"><meta property="og:url" content="${url.origin}/${tur}/${kod}"><meta name="robots" content="noindex">`, { html: true }); } })
     .on('title', { element(e) { e.setInnerContent(baslik); } }).on('meta[property="og:title"],meta[name="twitter:title"]', yaz(baslik)).on('meta[property="og:description"],meta[name="description"],meta[name="twitter:description"]', yaz(aciklama))
     .on('meta[property="og:image"],meta[name="twitter:image"]', tam).transform(s);

@@ -1,6 +1,7 @@
 // Ortak sabitler. Dünya birimi = sim birimi: x sağa, z = sim y (ekranda aşağı), y yükseklik.
 const N = window.NobetSim;
 export const { WALLS, FURN, SPOTS, HOMES, PHONE, CAB, TEA, PUDDLE } = N;
+export const FENER = N.FENER || { r: 340, aci: .6, yakin: 120 };  // doktorun gördüğü alan: çizilen ışık kuralla aynı
 export const HAR = { x: 0, z: 40, w: 1280, h: 720 };        // ışık alanının kapladığı dikdörtgen
 export const IC = { x0: 32, x1: 1248, z0: 108, z1: 692 };   // servisin içi
 export const OLCEK = 41;                                     // karakter birimi -> sim birimi

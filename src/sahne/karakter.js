@@ -22,7 +22,7 @@ const YUZ_M = [0, 1.215, .14], YUZ_R = [.475, .415, .43];
 function cocukModel(ch) {
   const P = [], K = KM, ek = (f, kemik, k = .06, o = {}) => { const p = { f, kemik, k, ...o }; P.push(p); return p; };
   const kap = elip(0, 1.27, -.03, .60, .555, .565), oyuk = elip(0, 1.22, .45, .535, .455, .50), kenar = (x, y, z) => { const a = Math.atan2((y - 1.22) / .43, x / .505), ex = Math.cos(a) * .492, ey = 1.22 + Math.sin(a) * .425, ez = .285 + .075 * Math.max(0, Math.sin(a)) - .03 * Math.max(0, -Math.sin(a)); return Math.hypot(x - ex, y - ey, z - ez) - .072; };
-  ek(kap, K.bas); P.push({ f: oyuk, k: .03, oy: true }); const pK = ek(kenar, K.bas, .03);
+  ek(kap, K.bas); P.push({ f: oyuk, k: .03, oy: true }); ek(kenar, K.bas, .075);
   ek(elip(0, .43, 0, .375, .34, .345), K.govde, .10); ek(elip(0, .70, 0, .29, .28, .27), K.govde, .16);
   const el = [], TON = [];
   for (const e of [1, -1]) {
@@ -33,8 +33,8 @@ function cocukModel(ch) {
   }
   let B = null, C = null, w = 0;                                             // ek renk bölgeleri
   if (ch === 0) { // tilki: iri üçgen kulak, kalın kuyruk
-    for (const e of [1, -1]) { const m = [e * .345, 1.60, -.03], r = [.12, e * -.25, e * -.42]; ek(don(kapsul([0, 0, 0], [0, .43, 0], .225, .07), m, r, [1, 1, .62]), { z: e > 0 ? [K.bas, K.kuL, K.kuL2] : [K.bas, K.kuR, K.kuR2], nok: [[e * .33, 1.58, 0], [e * .50, 1.98, 0]] }, .07); const ic = don(kapsul([0, .06, .10], [0, .31, .08], .118, .03), m, r, [1, 1, .62]), q = B; B = (x, y, z) => Math.max(q ? q(x, y, z) : -1, Math.min(-ic(x, y, z), z + .02)); }
-    const n = [[0, .34, -.26], [0, .30, -.52], [.03, .46, -.80], [.05, .76, -.93], [.02, 1.06, -.84]]; ek(zincir(n, [.09, .165, .235, .215, .06]), { z: [K.govde, K.ky1, K.ky2, K.ky3], nok: n }, .07); const q = B; B = (x, y, z) => Math.max(q(x, y, z), Math.min(y - .72, -.52 - z, 1.25 - y));
+    for (const e of [1, -1]) { const m = [e * .345, 1.60, -.03], r = [.12, e * -.25, e * -.42]; ek(don(kapsul([0, 0, 0], [0, .43, 0], .225, .07), m, r, [1, 1, .62]), { z: e > 0 ? [K.bas, K.kuL, K.kuL2] : [K.bas, K.kuR, K.kuR2], nok: [[e * .33, 1.58, 0], [e * .50, 1.98, 0]] }, .07); const ic = don(kapsul([0, .05, .12], [0, .30, .10], .150, .055), m, r, [1, 1, .62]), q = B; B = (x, y, z) => Math.max(q ? q(x, y, z) : -1, Math.min(-ic(x, y, z), z + .02)); }
+    const n = [[0, .34, -.26], [0, .30, -.52], [.03, .46, -.80], [.05, .76, -.93], [.02, 1.06, -.84]]; ek(zincir(n, [.09, .165, .235, .215, .06]), { z: [K.govde, K.ky1, K.ky2, K.ky3], nok: n }, .07); const q = B; B = (x, y, z) => Math.max(q(x, y, z), Math.min(y - .72, -.52 - z, 1.25 - y, kap(x, y, z) - .06));
   }
   if (ch === 1) { // tavşan: iki uzun kulak, biri kırık
     const L = [[.20, 1.62, -.04], [.27, 2.02, -.06], [.30, 2.42, -.10]], R = [[-.20, 1.62, -.04], [-.29, 2.00, -.04], [-.44, 2.20, .02], [-.66, 2.06, .10], [-.74, 1.84, .14]];
@@ -44,27 +44,34 @@ function cocukModel(ch) {
   }
   if (ch === 2) { // kurbağa: tepede iki göz topu
     for (const e of [1, -1]) ek(elip(e * .285, 1.80, .08, .205, .205, .195), e > 0 ? K.kuL : K.kuR, .07);
-    const kapk = (x, y, z, r) => { const c = x > 0 ? .285 : -.285, dx = x - c, dy = y - 1.80, dz = z - .08; if (y < 1.6 || z < .05) return -1; const v = (dx * (c > 0 ? .10 : -.10) + dy * .30 + dz * .95) / Math.hypot(dx, dy, dz); return (Math.acos(Math.min(1, v)) * -.2 + r * .2); };
+    const kapk = (x, y, z, r) => { const c = x > 0 ? .285 : -.285, dx = x - c, dy = y - 1.80, dz = z - .08; if (y < 1.6 || z < .05) return -1; const v = (dx * (c > 0 ? .10 : -.10) + dy * .30 + dz * .95) / Math.hypot(dx, dy, dz); return Math.min(Math.acos(Math.min(1, v)) * -.2 + r * .2, .212 - Math.hypot(dx, dy, dz)); };
     B = (x, y, z) => kapk(x, y, z, .86); C = (x, y, z) => kapk(x, y, z, .46); ek(elip(0, .36, -.36, .10, .08, .08), K.ky1, .08);
   }
   if (ch === 3) { // ejder: alından kuyruğa dikenler
     const kuy = [[0, .34, -.24], [0, .22, -.52], [0, .20, -.80], [0, .34, -1.06]]; ek(zincir(kuy, [.23, .185, .125, .05]), { z: [K.govde, K.ky1, K.ky2, K.ky3], nok: kuy }, .09);
-    const dik = (y, z, r, b, kemik) => ek(don(kapsul([0, -.05, 0], [0, b * .92, 0], b * .56, .06), [0, y, z], [r, 0, 0], [.58, 1, 1]), kemik, .018, { ad: 'C' });
-    dik(1.76, .20, .42, .27, K.bas); dik(1.82, -.12, -.15, .36, K.bas); dik(1.66, -.42, -.80, .33, K.bas); dik(1.32, -.58, -1.42, .26, K.bas); dik(.70, -.28, -1.35, .20, K.govde); dik(.40, -.60, -.42, .20, K.ky1); dik(.33, -.88, -.45, .16, K.ky2);
   }
   if (ch === 4) { // kedi: kısa kulak, kıvrık ince kuyruk, tepede çizgi
-    for (const e of [1, -1]) { const m = [e * .39, 1.60, 0], r = [.08, e * -.15, e * -.50]; ek(don(kapsul([0, 0, 0], [0, .235, 0], .185, .075), m, r, [1, 1, .66]), { z: e > 0 ? [K.bas, K.kuL, K.kuL2] : [K.bas, K.kuR, K.kuR2], nok: [[e * .36, 1.58, 0], [e * .50, 1.86, 0]] }, .06); const ic = don(kapsul([0, .05, .11], [0, .17, .09], .092, .035), m, r, [1, 1, .66]), q = B; B = (x, y, z) => Math.max(q ? q(x, y, z) : -1, Math.min(-ic(x, y, z), z - .01)); }
+    for (const e of [1, -1]) { const m = [e * .39, 1.60, 0], r = [.08, e * -.15, e * -.50]; ek(don(kapsul([0, 0, 0], [0, .235, 0], .185, .075), m, r, [1, 1, .66]), { z: e > 0 ? [K.bas, K.kuL, K.kuL2] : [K.bas, K.kuR, K.kuR2], nok: [[e * .36, 1.58, 0], [e * .50, 1.86, 0]] }, .06); const ic = don(kapsul([0, .05, .13], [0, .17, .11], .118, .055), m, r, [1, 1, .66]), q = B; B = (x, y, z) => Math.max(q ? q(x, y, z) : -1, Math.min(-ic(x, y, z), z - .01)); }
     const n = [[0, .32, -.28], [0, .30, -.55], [0, .52, -.76], [.02, .86, -.72], [.05, 1.10, -.80], [.05, 1.12, -1.00], [.03, .98, -1.06]]; ek(zincir(n, [.09, .092, .092, .092, .095, .095, .09]), { z: [K.govde, K.ky1, K.ky2, K.ky3], nok: n }, .06);
     C = (x, y, z) => { const o = Math.max(-.2, .046 - Math.hypot(x, Math.max(0, Math.abs(z - .02) - .17) * .6)), ya = .042 - Math.hypot(Math.abs(x) - .21, Math.max(0, Math.abs(z + .0) - .11) * .6); return Math.max(Math.min(Math.max(o, ya), y - 1.5), Math.min(.042 - Math.abs(((y * .7 + z * .7 + 10) % .24) - .12), -.60 - z)); }; // tepe ve kuyruk çizgileri
   }
   const gobek = (x, y, z) => z > 0 && y < .95 ? (1 - Math.hypot(x / .245, (y - .47) / .30)) * .2 : -1, ayr = P.filter(p => !p.oy);
-  const bol = (x, y, z) => { let en = 1e9, hi = null; const u = new Map(); for (const p of ayr) { const d = p.f(x, y, z); u.set(p, d); } const oth = q => { let d = 1e9; for (const [p, v] of u) if (p !== q) d = Math.min(d, v); return d; }; let b = Math.max(gobek(x, y, z), oth(pK) - u.get(pK)), c = -1, d = -1; if (B) b = Math.max(b, B(x, y, z)); if (C) c = Math.max(c, C(x, y, z)); for (const p of ayr) { if (p.ad === 'B') b = Math.max(b, oth(p) - u.get(p)); if (p.ad === 'C') c = Math.max(c, oth(p) - u.get(p)); } for (const p of el) d = Math.max(d, oth(p) - u.get(p) + .01); return [b, c, d, -1]; };
+  const bol = (x, y, z) => { let en = 1e9, hi = null; const u = new Map(); for (const p of ayr) { const d = p.f(x, y, z); u.set(p, d); } const oth = q => { let d = 1e9; for (const [p, v] of u) if (p !== q) d = Math.min(d, v); return d; }; let b = Math.max(gobek(x, y, z), .020 - kenar(x, y, z)), c = -1, d = -1; if (B) b = Math.max(b, B(x, y, z)); if (C) c = Math.max(c, C(x, y, z)); for (const p of ayr) { if (p.ad === 'B') b = Math.max(b, oth(p) - u.get(p)); if (p.ad === 'C') c = Math.max(c, oth(p) - u.get(p)); } for (const p of el) d = Math.max(d, oth(p) - u.get(p) + .01); return [b, c, d, -1]; };
   const govde = { kutu: [-.95, -.15, -1.25, .75, ch === 1 ? 2.6 : 2.25, .72], parca: P, bol };
-  if (ch === 1) govde.kutu[2] = -.72; if (ch === 0) govde.kutu[2] = -1.18;
+  if (ch === 1) govde.kutu[2] = -.72; if (ch === 0) govde.kutu[2] = -1.34;
   // yüz: ayrı ağ; küçük burun ve dolgun yanak
   const [mx, my, mz] = YUZ_M, [rx, ry, rz] = YUZ_R, yuzF = elip(mx, my, mz, rx, ry, rz), burun = elip(0, 1.165, .565, .042, .034, .04);
   const yuz = { kutu: [-.55, .75, .02, .55, 1.68, .68], parca: [{ f: yuzF, k: .01, kemik: K.bas }, { f: burun, k: .05, kemik: K.bas }, ...[1, -1].map(e => ({ f: elip(e * .27, 1.07, .36, .155, .13, .155), k: .10, kemik: e > 0 ? K.yanak : K.bas }))], bol: () => [-1, -1, 1, -1], yuz: (x, y) => [(x - mx) / rx / 2, (y - my) / ry / 2], at: (x, y, z) => z < .14 };
-  return [[govde, .073, .15], [yuz, .085, .24], ...(ch === 2 ? [] : [[sacModel(ch), .062, .15]])];
+  return [[govde, .073, .15], [yuz, .085, .24], ...(ch === 2 ? [] : [[sacModel(ch), .062, .15]]), ...(ch === 3 ? [[dikenler(), 1, 1]] : [])];
+}
+// Ejderin sırt dikenleri: hazır yüzey (yontu değil), her boyda düzgün
+function dikenler() {
+  const o = { hazir: 1, P: [], N: [], S: [], W: [], C: [], Y: [], I: [] }, ek = (y, z, rx, boy, en, kemik) => {
+    const n0 = o.P.length / 3, c = Math.cos(rx), s = Math.sin(rx), sut = 6, dl = 10, nok = (t, a) => { const r = en * Math.pow(Math.max(0, 1 - Math.pow(t, 1.5)), .8), px = Math.cos(a) * r * .55, pz = Math.sin(a) * r - t * t * boy * .22, py = t * boy - .05; return [px, y + py * c - pz * s, z + py * s + pz * c]; };
+    for (let j = 0; j <= sut; j++) for (let i = 0; i <= dl; i++) { const t = j / sut, a = i / dl * Math.PI * 2, p = nok(t, a), u = Math.min(t, .96), A = nok(u, a + .05), A2 = nok(u, a - .05), B = nok(u + .03, a), B2 = nok(u - .03 < 0 ? 0 : u - .03, a), d1 = A.map((q, k) => q - A2[k]), d2 = B.map((q, k) => q - B2[k]); let nx = d2[1] * d1[2] - d2[2] * d1[1], ny = d2[2] * d1[0] - d2[0] * d1[2], nz = d2[0] * d1[1] - d2[1] * d1[0]; const l = Math.hypot(nx, ny, nz) || 1; o.P.push(...p); o.N.push(nx / l, ny / l, nz / l); o.S.push(kemik, 0, 0, 0); o.W.push(255, 0, 0, 0); o.C.push(-1, 1, -1, -1); o.Y.push(-9, -9); }
+    for (let j = 0; j < sut; j++) for (let i = 0; i < dl; i++) { const a = n0 + j * (dl + 1) + i, b = a + 1, d = a + dl + 1, e = d + 1; o.I.push(a, d, b, b, d, e); }
+  };
+  ek(1.76, .22, .42, .27, .15, KM.bas); ek(1.80, -.08, -.10, .38, .20, KM.bas); ek(1.66, -.40, -.72, .36, .19, KM.bas); ek(1.33, -.555, -1.35, .29, .16, KM.bas); ek(.72, -.265, -1.25, .24, .125, KM.govde); ek(.375, -.55, -.40, .22, .125, KM.ky1); ek(.30, -.80, -.42, .18, .105, KM.ky2); return o;
 }
 // Kapüşondan taşan perçem: her çocukta başka
 function sacModel(ch) {
@@ -114,7 +121,7 @@ const yer = ch => { const Y = (ch === 5 ? YER.doktor : YER.cocuk).map(a => a.sli
 const DEPO = {};
 export function geometri(ch, ince = 1) {
   const ad = ch + ':' + ince; if (DEPO[ad]) return DEPO[ad];
-  const L = ch === 5 ? doktorModel() : cocukModel(ch), A = []; for (const [m, h] of L) A.push(ore(m, h * ince)); const n1 = A.length; for (const [m, , h] of L) A.push(ore(m, h));
+  const L = ch === 5 ? doktorModel() : cocukModel(ch), A = []; const yap = (m, h) => m.hazir ? m : ore(m, h); for (const [m, h] of L) A.push(yap(m, h * ince)); const n1 = A.length; for (const [m, , h] of L) A.push(yap(m, h));
   let nv = 0, ni = 0, n0 = 0; A.forEach((a, i) => { nv += a.P.length / 3; ni += a.I.length; if (i < n1) n0 = ni; });
   const P = new Float32Array(nv * 3), N = new Int8Array(nv * 4), S = new Uint8Array(nv * 4), W = new Uint8Array(nv * 4), B = new Int8Array(nv * 4), Y = new Int16Array(nv * 2), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let o = 0, q = 0;
   for (const a of A) { const c = a.P.length / 3; P.set(a.P, o * 3); S.set(a.S, o * 4); W.set(a.W, o * 4); for (let i = 0; i < c; i++) { for (let j = 0; j < 3; j++) N[(o + i) * 4 + j] = Math.round(a.N[i * 3 + j] * 127); for (let j = 0; j < 4; j++) B[(o + i) * 4 + j] = Math.max(-127, Math.min(127, Math.round(a.C[i * 4 + j] / .25 * 127))); for (let j = 0; j < 2; j++) Y[(o + i) * 2 + j] = Math.max(-32767, Math.min(32767, Math.round(a.Y[i * 2 + j] * 32767))); } for (const i of a.I) I[q++] = i + o; o += c; }

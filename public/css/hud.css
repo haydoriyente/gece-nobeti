@@ -4,8 +4,10 @@
   --cam:#0e1126b8;--yazi:var(--ay,#e8ebfa);--yazi2:var(--ay2,#a9b1d6);--v:var(--lamba,#ffc56b);--vy:var(--lamba-yazi,#221704);--kotu:#ff5d5d;--metin:var(--f-metin,system-ui,sans-serif);--baslik:var(--f-baslik,var(--metin))}
 #oyun *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 #sahne{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;color:var(--yazi);font:600 14px/1.25 var(--metin)}
-#tuval,#tuval canvas,#kizar,#ust{position:absolute;inset:0;width:100%;height:100%;display:block}
-#ust,#kizar{pointer-events:none;overflow:hidden}
+#tuval,#tuval canvas,#kizar{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ust{position:absolute;left:0;top:0}
+#ust,#kizar{pointer-events:none}
+#ust{transform-origin:0 0}
 #hud{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
 #hud[hidden],#hud [hidden]{display:none!important}
 #hud button{pointer-events:auto;font:inherit;color:inherit;border:0;padding:0;margin:0;background:none;cursor:pointer;touch-action:none}
@@ -97,7 +99,7 @@
 #care{position:absolute;left:50%;top:calc(var(--pt,4px) + 38px);transform:translateX(-50%);width:640px;max-width:calc(100% - 24px);background:#171b38f2;border-radius:24px;padding:14px;pointer-events:auto;animation:h-in .16s}
 @keyframes h-in{from{transform:translate(-50%,-16px);opacity:0}}
 #care .c-ust{display:flex;align-items:center;gap:12px;padding:0 6px 12px}
-#care .c-yuz{width:58px;height:58px;flex:none;margin:-22px 0 -4px}#care .c-yuz img{width:100%;height:100%;object-fit:contain;display:block}
+#care .c-yuz{width:76px;height:76px;flex:none;margin:-26px -4px -8px}#care .c-yuz img{width:100%;height:100%;object-fit:contain;display:block}
 #care .bas{font-size:14px;color:var(--yazi2);font-weight:600}
 #care .ipucu{font-size:19px;font-weight:700;line-height:1.2}
 #care .sec{display:flex;gap:10px}
@@ -144,7 +146,6 @@
 .u-sen.hedef::before{left:-9px;top:-14px;width:18px;height:13px}
 @keyframes h-zipla{to{transform:translateY(-4px)}}
 .u-balon{color:#1b1f3d;font-size:14px;font-weight:700;line-height:1.2;padding:5px 11px;border-radius:13px;background:#eef0fa;white-space:nowrap;margin:0;transform-origin:50% 100%}
-.u-balon.gel span{animation:h-balon .14s}@keyframes h-balon{from{opacity:0}}
 .u-balon span{position:relative;z-index:1}
 .u-balon i{position:absolute;left:50%;bottom:-5px;width:12px;height:7px;margin-left:-6px;background:inherit;clip-path:polygon(0 0,100% 0,50% 100%)}
 .u-balon.alt i{bottom:auto;top:-5px;transform-origin:50% 50%;clip-path:polygon(50% 0,100% 100%,0 100%)}

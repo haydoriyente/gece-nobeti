@@ -83,8 +83,8 @@ export function servisKur() {
   Y.kutu(1243, .2, 415, 7, 1.6, 66, { c: '#ffd9a0', e: 2, b: .4 });
   Y.kutu(1250, 0, 415, 8, 34, 74, { c: '#7f789a', b: 2 }); Y.kutu(1246, 0, 415, 2, 32, 1.5, { c: '#4b5078', b: .3 }); for (const e of [-6, 6]) Y.kutu(1245, 15, 415 + e, 2.5, 3, 8, { c: '#b7bcd4', b: 1 });
   // gölge için sade kutular aynı tamponun sonunda durur
-  const n0 = Y.i.length; for (const w of WALLS) Y.dik(w.x, 0, w.y, w.w, DUVAR, w.h, { b: 1 }); Y.kutu(640, 0, 100, 1246, KUZEY + 3, 17, { b: 2 }); for (const x of [25, 1255]) Y.kutu(x, 0, 400, 14, DUVAR, 602, { b: 2 });
-  const q = (i, h, a = 0, o = {}) => { const f = FURN[i]; Y.kutu(f.x + f.w / 2, a, f.y + f.h / 2 + (o.z || 0), o.w || f.w, h, o.d || f.h, { b: 3 }); }; for (let i = 0; i < 5; i++) { q(i, 28); const f = FURN[i]; Y.kutu(f.x + f.w / 2, 0, f.y + 1, f.w, 41, 6, { b: 2 }); }
+  const n0 = Y.i.length; for (const w of WALLS) Y.dik(w.x + .8, 0, w.y + .8, w.w - 1.6, DUVAR - .8, w.h - 1.6, { b: 1 }); Y.kutu(640, 0, 100, 1246, KUZEY + 3, 17, { b: 2 }); for (const x of [25, 1255]) Y.kutu(x, 0, 400, 14, DUVAR, 602, { b: 2 });
+  const q = (i, h, a = 0, o = {}) => { const f = FURN[i]; Y.kutu(f.x + f.w / 2, a, f.y + f.h / 2 + (o.z || 0), (o.w || f.w) - 3, h - 1.5, (o.d || f.h) - 3, { b: 3 }); }; for (let i = 0; i < 5; i++) { q(i, 28); const f = FURN[i]; Y.kutu(f.x + f.w / 2, 0, f.y + 1, f.w, 41, 6, { b: 2 }); }
   q(6, 65); q(7, 33); q(8, 30); q(10, 22); q(12, 17); q(13, 20); q(13, 37, 0, { z: 16, d: 14 }); q(14, 30); Y.kutu(LAMBA.x, 50, LAMBA.z, 24, 18, 24, { b: 8 }); Y.kutu(LAMBA.x, 30, LAMBA.z, 5, 22, 5, { b: 1 }); Y.kutu(631, 41, 203, 42, 27, 5, { b: 2 }); Y.kutu(775, 30, 129, 24, 30, 22, { b: 8 });
   const g = Y.bitir(); g.userData = { ince: n0, kaba: Y.i.length - n0 }; g.setDrawRange(0, n0); return g;
 }

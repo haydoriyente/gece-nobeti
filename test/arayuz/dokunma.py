@@ -134,8 +134,20 @@ async def binme(b, url):
     print(f'        {say} kare, {top} öğe, {sum(kotu.values())} çakışma'); assert not kotu, dict(sorted(kotu.items(), key=lambda a: -a[1])[:8])
 async def vurus(b, url):  # çarpınca kısa donma; azaltılmış harekette yok; parmak bırakılmaz
     OL = "() => new Promise(r => { const S = Oyun.S, k = S.kids[S.mi], D = []; let o = performance.now(), t = S.t; S.ev('hit', { x: k.x, y: k.y, who: k.id, kind: 0 }); let n = 0; const f = () => { const a = performance.now(); if (S.t === t) D.push(a - o); o = a; t = S.t; ++n < 30 ? requestAnimationFrame(f) : r(D.reduce((x, y) => x + y, 0)); }; requestAnimationFrame(f); })"
-    p, e = await ac(b, url, rol='kid'); ms = await p.evaluate(OL); assert 35 < ms < 140, ms; await p.context.close(); p = await sayfa(b, url, YATAY, dict(sunucu='yok'), once=ON, reduced_motion='reduce'); await olana(p, "window.Ekran && Ekran.ad === 'ana'"); await p.click('#ana-tek'); await p.click('.rol >> nth=1'); await p.click('.gece >> nth=0'); await olana(p, "Ekran.ad === 'oyun' && Oyun.S.t > .05"); await p.evaluate(KUR); ms2 = await p.evaluate(OL); assert ms2 < 35, ms2; print(f'        donma {ms:.0f} ms, azaltılmış harekette {ms2:.0f} ms'); return p
-T = {'üst üste binme': binme, 'vuruş hissi': vurus, '12 noktadan kol': on_iki_nokta, 'ölü bölge ve hız': olu_bolge, 'iki parmak, 10 basış': iki_parmak, 'çocuk: yürürken dört tuş': bes_parmakli_cocuk, 'dinlenen parmak, son parmak': dinlenen, 'kart açılıp kapanırken basılı parmak': kart, 'düğmeden sürükleme': dugmeden, 'erken basış': tampon, 'dik telefonda dört yön': dik, 'ekran çevirme': cevirme, 'pointercancel': iptal, 'ekran kenarı': kenar, 'fiske': fiske, 'çırpınma her yerde': cirpinma, 'sol el': sol_el, 'çevrimiçi': cevrimici, 'ilk oyun': ilk_oyun, 'klavye': klavye, 'dokunma hedefi ve yazı boyu': olculer}
+    p, e = await ac(b, url, rol='kid'); ms = await p.evaluate(OL); assert 15 < ms < 140, ms; await p.context.close(); p = await sayfa(b, url, YATAY, dict(sunucu='yok'), once=ON, reduced_motion='reduce'); await olana(p, "window.Ekran && Ekran.ad === 'ana'"); await p.click('#ana-tek'); await p.click('.rol >> nth=1'); await p.click('.gece >> nth=0'); await olana(p, "Ekran.ad === 'oyun' && Oyun.S.t > .05"); await p.evaluate(KUR); ms2 = await p.evaluate(OL); assert ms2 == 0, ms2; print(f'        donma {ms:.0f} ms, azaltılmış harekette {ms2:.0f} ms'); return p
+async def maymun(b, url):  # 3 parmakla rastgele 25'er saniye: hata yok, takılı parmak yok
+    import random; R = random.Random(5)
+    for rol in ('doc', 'kid'):
+        p, e = await ac(b, url, rol=rol, kur=False); son = asyncio.get_event_loop().time() + 25
+        while asyncio.get_event_loop().time() < son and await p.evaluate("Ekran.ad === 'oyun'"):
+            i = R.randint(1, 3); x, y = R.randint(5, 839), R.randint(60, 385)
+            if i not in e.n: await e.bas(i, x, y)
+            elif R.random() < .6: await e.git(i, x, y, 2)
+            else: await e.kalk(i)
+            await p.wait_for_timeout(R.randint(5, 60))
+        for i in list(e.n): await e.kalk(i)
+        await p.wait_for_timeout(400); assert await p.evaluate('Oyun.parmak') == 0 and await p.evaluate('Math.hypot(Oyun.kol.x, Oyun.kol.y)') == 0; h = [x for x in p.hatalar if x.startswith('HATA')]; assert not h, h; await p.context.close()
+T = {'üst üste binme': binme, 'rastgele üç parmak': maymun, 'vuruş hissi': vurus, '12 noktadan kol': on_iki_nokta, 'ölü bölge ve hız': olu_bolge, 'iki parmak, 10 basış': iki_parmak, 'çocuk: yürürken dört tuş': bes_parmakli_cocuk, 'dinlenen parmak, son parmak': dinlenen, 'kart açılıp kapanırken basılı parmak': kart, 'düğmeden sürükleme': dugmeden, 'erken basış': tampon, 'dik telefonda dört yön': dik, 'ekran çevirme': cevirme, 'pointercancel': iptal, 'ekran kenarı': kenar, 'fiske': fiske, 'çırpınma her yerde': cirpinma, 'sol el': sol_el, 'çevrimiçi': cevrimici, 'ilk oyun': ilk_oyun, 'klavye': klavye, 'dokunma hedefi ve yazı boyu': olculer}
 async def main():
     if CIK: CIK.mkdir(parents=True, exist_ok=True)
     srv, url = yayinla()

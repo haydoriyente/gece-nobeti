@@ -13,11 +13,11 @@ const Oyun = (() => {
     <div id="care" role="dialog" aria-label="Çözüm seç" hidden><div class="c-ust"><span class="c-yuz"></span><div><div class="bas"></div><div class="ipucu"></div></div></div><div class="sec"><button></button><button></button><button></button></div><div class="huy"></div><div class="sure" hidden><i></i></div></div>
     <div id="ifade" hidden></div>
     <div class="h-perde" hidden><h2></h2><p></p><div class="h-ayar"></div><div class="tuslar"></div></div></div></div>`;
-  const q = s => kok.querySelector(s), sahne = q('#sahne'), tuval = q('#tuval'), hud = q('#hud'), pad = q('#pad'), nub = q('#nub'), act = q('#act'), cirp = q('#cirp'), care = q('#care'), tus = q('.h-tus'), toastEl = q('.h-toast'), ifadeEl = q('#ifade'), perde = q('.h-perde'), agEl = q('.h-ag'), rehber = q('.h-rehber'), kizar = q('#kizar');
+  const q = s => kok.querySelector(s), sahne = q('#sahne'), tuval = q('#tuval'), hud = q('#hud'), pad = q('#pad'), nub = q('#nub'), act = q('#act'), cirp = q('#cirp'), care = q('#care'), tus = q('.h-tus'), toastEl = q('.h-toast'), ifadeEl = q('#ifade'), perde = q('.h-perde'), agEl = q('.h-ag'), rehber = q('.h-rehber'), kizar = q('#kizar'), ustEl = q('#ust');
   const saat = q('.h-saat'), kG = q('.h-gos.k'), sG = q('.h-gos.s'), kI = q('.h-gos.k i'), sI = q('.h-gos.s i'), kare = b => q(`[data-b=${b}]`);
   const az = matchMedia('(prefers-reduced-motion:reduce)'), parmakli = matchMedia('(any-pointer:coarse)');
   const depo = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } };
-  const svg = ad => Simge.svg(ad); Ust.kur(q('#ust'));
+  const svg = ad => Simge.svg(ad); Ust.kur(ustEl);
 
   let S = null, C = null, mode = 'bos', role = 'doc', opt = null, view = {}, rot = false, W = 844, H = 390, u = 1, toastT = 0, toastP = 0, acc = 0, last = 0, clock = 0, gecen = 0, sars = 0, donT = 0, yavasT = 0, yukT = 0, sayT = 2, raf = 0, overAt = 0, seen = {}, sonuc = null, ringT = 0, bekle = false, engel = [], engelT = 0;
   const api = { solo, online, attract, stop, el, onEnd: null, onExit: null, onEmote: null, emote, serverEnd, get S() { return S; }, get client() { return C; }, get mode() { return mode; }, get kol() { return vektor(); }, get parmak() { return P.length; } };
@@ -54,7 +54,7 @@ const Oyun = (() => {
     const w = kok.clientWidth || innerWidth, h = kok.clientHeight || innerHeight, play = mode === 'oyna' || mode === 'mola', r = play && h > w;
     if (r !== rot) { rot = r; fiske = null; for (const p of P) { p.x0 = p.x; p.y0 = p.y; } } // telefon döndü: basılı parmak olduğu yeri yeni merkez sayar
     W = r ? h : w; H = r ? w : h; u = play ? Math.max(1, Math.min(1.6, W / 844, H / 390)) : 1;
-    sahne.style.width = W + 'px'; sahne.style.height = H + 'px'; sahne.style.transform = r ? `translate(${w}px,0) rotate(90deg)` : ''; hud.style.width = W / u + 'px'; hud.style.height = H / u + 'px'; hud.style.transform = u > 1 ? `scale(${u})` : '';
+    sahne.style.width = W + 'px'; sahne.style.height = H + 'px'; sahne.style.transform = r ? `translate(${w}px,0) rotate(90deg)` : ''; for (const e of [hud, ustEl]) { e.style.width = W / u + 'px'; e.style.height = H / u + 'px'; e.style.transform = u > 1 ? `scale(${u})` : ''; }
     // çentik payı: dönmüş sahnede sol kenar telefonun üstüdür
     const cs = getComputedStyle(document.documentElement), sa = n => parseFloat(cs.getPropertyValue('--sa' + n)) || 0, L = r ? sa('t') : sa('l'), R = r ? sa('b') : sa('r'), B = r ? sa('l') : sa('b'), T = r ? sa('r') : sa('t');
     view.pl = Math.max(14, L + 6); view.pr = Math.max(14, R + 6); view.pb = Math.max(14, B + 4); view.pt = Math.max(4, T + 2); engelT = 0; for (const k of ['pl', 'pr', 'pb', 'pt']) hud.style.setProperty('--' + k, view[k] / u + 'px');
@@ -158,7 +158,7 @@ const Oyun = (() => {
 
   // --- tuşlar: baş parmağın alıştığı yerleşim, ana eylem en altta ---
   let T = {}, yerSol = depo('nb-el') === 'sol';
-  function el(v) { if (v === 'sag' || v === 'sol') { yerSol = v === 'sol'; depo('nb-el', v); } hud.classList.toggle('sol', yerSol); return yerSol ? 'sol' : 'sag'; }
+  function el(v) { if (v === 'sag' || v === 'sol') { yerSol = v === 'sol'; depo('nb-el', v); } hud.classList.toggle('sol', yerSol); engelT = 0; return yerSol ? 'sol' : 'sag'; }
   function buttons() {
     const k = S.kids[S.mi], tz = k && NobetSim.TRAPS[k.i], L = role === 'doc' ? [['atil', 'Atıl', 'dash', 'a']] : [['firlat', 'Fırlat', 'throw', 'a'], ['kos', k.i === 2 ? 'Sıçra' : 'Koş', 'dash', 'b'], [tz, TUZAK[tz], 'trap', 'c'], ['agla', 'Ağla', 'cry', 'd']];
     T = {}; tus.innerHTML = ''; hud.dataset.rol = role; for (const [ic, ad, key, cl] of L) { const b = document.createElement('button'); b.className = 't ' + cl; b.dataset.k = key; b.innerHTML = `<svg class="cd" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" pathLength="100"/></svg><em>${svg(ic)}<span>${ad}</span></em>`; tusYap(b, 'yon', () => basildi(key)); tus.append(b); T[key] = { el: b, cd: b.querySelector('circle'), v: -1 }; }
@@ -200,11 +200,16 @@ const Oyun = (() => {
         case 'escape': ses('kurtul'); if (doc || mine(k)) vur(60, .3); say(k, pick(['Kaçtııım!', 'Kaygan çocuk!', 'Tutamazsın!'])); To(doc ? k.name + ' elinden kurtuldu' : mine(k) ? 'Kurtuldun, kaç!' : k.name + ' kurtuldu', 1.8, mine(k) ? 4 : 3); break;
         case 'rage': ses('rage'); vur(90, .7); say(S.doc, 'YATAAAĞAAA!', 2.4, 2); To(doc ? 'Tepen attı. Dokunduğun çocuk yatağa kaçar' : 'Doktorun tepesi attı, kaç!', 2.8, 5); { const L = ['Kaçııın!', 'Ben bi şey yapmadım!']; for (const z of S.kids) if (L.length && !(z.calm > 0) && !(C && z.human)) say(z, L.shift(), 1.8); } break;
         case 'shame': ses('shame'); say(S.doc, pick(['Ay… sesim çok mu çıktı?', 'Pardon çocuklar…', 'Bana bir çay lazım']), 2.4); break;
-        case 'scare': ses('hit', uzak(k.x, mine(k))); if (doc || mine(k)) vur(50, .3); say(k, pick(['Tamam tamam yattım!', 'Bağırmaaa!', 'Uyuyorum bile!'])); break;
+        case 'scare': ses('hit', uzak(k.x, mine(k))); if (doc || mine(k)) vur(50, .3); if (doc && e.n > 1) patla('x' + e.n, k.x, k.y, 96, 'iyi'); say(k, pick(['Tamam tamam yattım!', 'Bağırmaaa!', 'Uyuyorum bile!'])); break;
         case 'lunge': if (!(C && doc)) ses('lunge'); break;
-        case 'miss': { ses('miss'); if (doc) vur(0, .15); // kıl payı: en yakındaki kaçmış çocuk
-          let z = null, bd = 125; for (const a of S.kids) { const d = dist(a, S.doc); if (!(a.calm > 0) && !a.held && d < bd) { bd = d; z = a; } } if (!z) break;
-          if (mine(z)) { patla('Kıl payı', z.x, z.y, 96, 'iyi'); ses('dodge'); titre([10, 30, 10]); if (!C && !az.matches) yavasT = .22; } else { if (doc) patla('Az kaldı', S.doc.x, S.doc.y, 104, 'sade'); say(z, pick(['Iskaladın!', 'Kıl payı!', 'Yavaşsın doktor!'])); } break; }
+        case 'miss': ses('miss'); if (doc) vur(0, .15); break;
+        case 'near': ses('kilpayi', uzak(k.x, mine(k))); // doktor dibinden kaçırdı
+          if (mine(k)) { patla(e.n > 1 ? 'Kıl payı x' + e.n : 'Kıl payı', k.x, k.y, 96, 'iyi'); titre([10, 30, 10]); if (!C && !az.matches) yavasT = .22; } else { if (doc) patla('Az kaldı', S.doc.x, S.doc.y, 104, 'sade'); if (!(C && k.human)) say(k, pick(['Iskaladın!', 'Kıl payı!', 'Yavaşsın doktor!'])); } break;
+        case 'perde': if (e.n === 3) { ses('final'); vur(0, .3); To('Sabaha az kaldı. Yaramazlıklar iki kat', 3, 5); } break;
+        case 'dark': ses('karanlik'); vur(0, .25); To((e.z ? 'Sigorta attı. ' : 'Elektrik gitti. ') + (doc ? 'Fenerinle ara' : 'Fenerden uzak dur'), 3, 5); break;
+        case 'light': ses('isik'); To('Işıklar geldi', 1.4, 2); break;
+        case 'chain': ses('zincir', { rate: 1 + (e.n - 2) * .12 }); patla('x' + e.n, e.s.x, e.s.y, 120, 'iyi'); if (doc) once('zincir', 'Zincir kuruldu. İşaretli olanı söndür, kopsun'); else To(`Zincir x${e.n}. Sıradaki başka odada`, 2, 2); break;
+        case 'unchain': ses('kopar'); if (doc) { patla('Zincir koptu', S.doc.x, S.doc.y, 104, 'iyi'); titre(20); } else To('Doktor zinciri kopardı', 1.6, 2); break;
         case 'decoy': ses('decoy'); say({ x: S.doc.x, y: S.doc.y }, 'Bu… yastık mı?!', 2); To(doc ? 'Yatakta yastık varmış. ' + k.name + ' kaçmış' : mine(k) ? 'Yastık numarası tuttu, başka odadasın' : k.name + ' yastık numarasıyla kaçtı', 2.4, 3); break;
         case 'thunder': if (e.n === 0) { ses('thunder'); S.flash = 1; vur(0, .3); } else ses('ring'); To(['Gök gürledi, ', 'Ambulans geçti, ', 'Biri dolabı çarptı, '][e.n] + k.name + ' uyandı', 2.4, 3); break;
         case 'hide': say(k, 'Şşşt, burada yokum!', 1.6); if (mine(k)) To('Saklandın. Kıpırdarsan belli olur', 2.4, 2); break;
@@ -261,7 +266,7 @@ const Oyun = (() => {
   const IKON = { cab: 'ilac', give: 'ilac', check: 'ilac', phone: 'telefon', tea: 'cay', note: 'kalem' };
   function gosterge(dt) {
     const m = S.t / S.cfg.dur * 480; set('saat', String(m / 60 | 0).padStart(2, '0') + ':' + (m % 60 / 10 | 0) + '0', v => { saat.textContent = v; }); set('az', S.cfg.dur - S.t < 12, v => saat.classList.toggle('az', v));
-    const c = S.chaos, d = S.doc; set('kv', Math.round(c * 2) / 200, v => { kI.style.transform = `scaleX(${v})`; }); set('kr', c < 45 ? '' : c < 75 ? 'orta' : 'son', v => { kG.dataset.h = v; });
+    const c = S.chaos, d = S.doc; set('kv', Math.round(c * 2) / 200, v => { kI.style.transform = `scaleX(${v})`; }); set('ka', S.agir > 1, v => { kG.firstElementChild.textContent = v ? 'Kaos x2' : 'Kaos'; }); set('kr', c < 45 ? '' : c < 75 ? 'orta' : 'son', v => { kG.dataset.h = v; });
     const n = d.rage > 0 ? d.rage / (d.rageMax || 7) * 100 : d.nerve; set('sv', Math.round(Math.min(100, n) * 2) / 200, v => { sI.style.transform = `scaleX(${v})`; }); set('sr', d.rage > 0 ? 'son' : n > 60 ? 'orta' : '', v => { sG.dataset.h = v; }); set('sm', d.rage > 0, v => { Ses.rage = v; });
     set('kz', d.rage > 0 ? 'ofke' : c > 85 ? 'kaos' : '', v => { kizar.className = v; });
     toastT -= dt; if (toastT <= 0 && toastP) { toastP = 0; toastEl.classList.remove('on'); engelT = 0; }
@@ -304,7 +309,7 @@ const Oyun = (() => {
     if (!S) return; if (dur) dt = 0; clock += dt; gecen += dt;
     if (S.flash > 0) S.flash = Math.max(0, S.flash - dt * 2.5);
     for (const k of S.kids) if (k.hid > 0 && (k.gig = (k.gig ?? 1.5) - dt) <= 0) { k.gig = 2.4; if (!(role === 'kid' && k === S.kids[S.mi])) say(k, 'Kıkır kıkır…', 1); ses('giggle'); }
-    sayT -= dt; if (sayT <= 0 && !overAt && !bekle) { sayT = 2.8 + Math.random() * 2.2; const a = S.kids.filter(k => !(k.calm > 0) && !k.held && !(k.hid > 0) && !(C && k.human)); if (a.length) { const z = a.filter(k => k.cry > 0), k = pick(z.length ? z : a); say(k, pick(z.length || Math.random() < .5 ? LINES.whine : LINES.idle), 1.7, 0); } }
+    sayT -= dt; if (sayT <= 0 && !overAt && !bekle) { sayT = 2.8 + Math.random() * 2.2; const a = S.kids.filter(k => !(k.calm > 0) && !k.held && !(k.hid > 0) && !(C && k.human) && !(k.gizli && role === 'doc')); if (a.length) { const z = a.filter(k => k.cry > 0), k = pick(z.length ? z : a); say(k, pick(z.length || Math.random() < .5 ? LINES.whine : LINES.idle), 1.7, 0); } }
     if (mode === 'oyna') { Ses.chaos = S.chaos; if (S.phone.ring > 0 && (ringT -= dt) <= 0) { ringT = 2; ses('ring'); } gosterge(dt); if (overAt && clock - overAt > 2.6) { const r = sonuc, f = api.onEnd; stop(); if (f) f(r); return; } }
     sars = Math.max(0, sars - dt * 1.7); ciz(dt);
   }
@@ -318,14 +323,15 @@ const Oyun = (() => {
   function ciz(dt) {
     const o = role === 'doc' ? S.doc : role === 'kid' ? S.kids[S.mi] : null, vit = mode === 'vitrin',
       h = o && o.v > .3 && !(o.calm > 0) ? 46 : 0; Sahne.kare(S, { dt, clock, role, me: S.mi, izle: o ? { x: o.x + o.fx * h, y: o.y + o.fy * h } : null, sars: az.matches ? 0 : sars, mod: vit ? 'vitrin' : 'oyna', sade: az.matches });
-    Ust.kare(S, { dt, rol: vit ? null : role, ekran: Sahne.ekran, W, H, kenar: { l: view.pl + 14, r: view.pr + 14, t: view.pt + 28, b: view.pb + 14 }, orta: { w: 175 * u, t: view.pt + (toastP ? 64 : 34) * u }, kume: kume(), engel: engeller(dt), yakin, gecen });
+    Ust.kare(S, { dt, rol: vit ? null : role, ekran: ekranla, W: W / u, H: H / u, kenar: { l: view.pl / u + 14, r: view.pr / u + 14, t: view.pt / u + 28, b: view.pb / u + 14 }, orta: { w: 175, t: view.pt / u + (toastP ? 64 : 34) }, kume: kume(), engel: engeller(dt), yakin, gecen });
   }
+  const ekranla = (x, y, h) => { const s = Sahne.ekran(x, y, h); return u > 1 ? { x: s.x / u, y: s.y / u } : s; }; // yazı katmanı göstergelerle aynı ölçekte
   // Göstergelerin kapladığı yerler: balon ve oklar buralara girmez. Değişince ve saniyede birkaç kez ölçülür.
   function engeller(dt) {
     if ((engelT -= dt) > 0 || mode !== 'oyna') return engel; const r = kok.getBoundingClientRect(); engelT = r.width ? .25 : 0;
-    return engel = [q('.h-ust'), q('.h-kose'), toastP ? toastEl : null, care, act, cirp, rehber, ifadeEl, ...(tus.hidden ? [] : tus.children)].filter(e => e && !e.hidden).map(e => { const b = e.getBoundingClientRect(), p = 3; return rot ? [b.top - r.top - p, r.right - b.right - p, b.bottom - r.top + p, r.right - b.left + p] : [b.left - r.left - p, b.top - r.top - p, b.right - r.left + p, b.bottom - r.top + p]; });
+    return engel = [q('.h-ust'), q('.h-kose'), toastP ? toastEl : null, care, act, cirp, rehber, ifadeEl, ...(tus.hidden ? [] : tus.children)].filter(e => e && !e.hidden).map(e => { const b = e.getBoundingClientRect(), p = 3; return (rot ? [b.top - r.top - p, r.right - b.right - p, b.bottom - r.top + p, r.right - b.left + p] : [b.left - r.left - p, b.top - r.top - p, b.right - r.left + p, b.bottom - r.top + p]).map(v => v / u); });
   }
-  const kume = () => { const w = (role === 'doc' ? 104 : 172) * u, h = (role === 'doc' ? 104 : 164) * u; return { x: yerSol ? 0 : W - w - view.pr, y: H - h - view.pb, w: w + (yerSol ? view.pl : view.pr), h: h + view.pb }; };
+  const kume = () => { const w = role === 'doc' ? 104 : 172, h = role === 'doc' ? 104 : 164, pl = view.pl / u, pr = view.pr / u, pb = view.pb / u; return { x: yerSol ? 0 : W / u - w - pr, y: H / u - h - pb, w: w + (yerSol ? pl : pr), h: h + pb }; };
 
   // --- dış arayüz ---
   function reset(m) { mode = m; Ust.sil(); toastT = toastP = 0; toastEl.classList.remove('on'); acc = last = gecen = sars = donT = yavasT = yukT = overAt = rehT = yurudu = 0; sonuc = null; cardKey = ''; hz = {}; yakin = null; bekle = false; kizar.className = ''; hud.classList.remove('kartta'); care.hidden = cirp.hidden = act.hidden = perde.hidden = ifadeEl.hidden = agEl.hidden = rehber.hidden = true; tus.hidden = false; release(); clearInp(); inp.tap = 0; Ses.rage = false; if (!raf) raf = requestAnimationFrame(frame); }

@@ -21,12 +21,14 @@ const POZ = {
 };
 const sahne = new T.Scene(), ay = new T.DirectionalLight('#fff', 1); sahne.add(ay);
 function dur(i, h, goz, agiz, yon, kos = 0, faz = 0, x = 0, z = 0) { al(i); const c = can[i]; c.x = x; c.z = z; c.yon = yon; c.dH = 0; c.faz = faz; c.kos = kos; c.ax = c.az = 0; c.uygula(h, 6, 100, kos, 1, i === 5); c.yuz(goz, agiz); sahne.add(kar[i].grup); return c; }
+const camIsigi = (v, k, b) => { const c = new T.Mesh(new T.PlaneGeometry(b, b), new T.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 vU; void main(){ float d = length(vU - .5) * 2., a = max(0., 1. - d); gl_FragColor = vec4(1., .93, .74, min(1., a * a * 1.1 + smoothstep(.30, .22, d))); }' })); c.position.copy(v); c.quaternion.copy(k.quaternion); c.renderOrder = 6; return c; }; // fenerin yanan camı
 window.portre = (i, m, boy) => {
   al(i); for (const q in kar) kar[q].grup.visible = false; const h = bos(), [g, a] = POZ[m](i, h); dur(i, h, g, a, i === 5 ? .42 : -.38); kar[i].grup.visible = true;
   R.setSize(boy, boy, false); ORT.uEkr.value.set(boy, boy); const eg = 15 * Math.PI / 180, B = 126, k = new T.OrthographicCamera(-B / 2, B / 2, B, 0, 1, 2000); // ortak ölçek: 126 sim birimi = tuval; taban y=300/320
   k.top = B * 300 / 320; k.bottom = -B * 20 / 320; k.updateProjectionMatrix(); k.position.set(0, Math.sin(eg) * 600, Math.cos(eg) * 600); k.lookAt(0, 0, 0); k.updateMatrixWorld(); kar[i].grup.updateMatrixWorld(true);
   const v = new T.Vector3().setFromMatrixPosition(kar[i].kemik[2].matrixWorld); kar[i].grup.position.x -= v.x * (i === 5 ? 1 : 1) + 0; // baş ortada
-  R.render(sahne, k); return cv.toDataURL('image/png');
+  let c = null; if (i === 5 && m !== 'uyku') { sahne.updateMatrixWorld(true); c = camIsigi(new T.Vector3(-.30, -.66, .33).applyMatrix4(kar[5].kemik[13].matrixWorld), k, m === 'kizgin' ? 30 : 32); if (m === 'kizgin') c.material.fragmentShader = c.material.fragmentShader.replace('1., .93, .74', '1., .62, .50'); sahne.add(c); }
+  R.render(sahne, k); if (c) sahne.remove(c); return cv.toDataURL('image/png');
 };
 
 // Kahraman: doktor fenerle peşlerinde, çocuklar gülerek dağılıyor
@@ -42,7 +44,7 @@ window.kahraman = (w, hh) => {
   h = bos(); h.ex = .24; h.kLz = .6; h.kRz = -.6; h.by = -.15; h.bz = -.08; h.kul = -.3; dur(4, h, 'wink', 'sirit', .28, 1, 4.0, 46, 90); golge(46, 90, 30);
   R.setSize(w, hh, false); ORT.uEkr.value.set(w, hh); const k = new T.PerspectiveCamera(24, w / hh, 10, 4000), eg = 14 * Math.PI / 180, D = 560; k.position.set(4, 46 + Math.sin(eg) * D, Math.cos(eg) * D); k.lookAt(4, 44, 0); k.updateMatrixWorld(); sahne.updateMatrixWorld(true);
   const v = new T.Vector3(-.30, -.66, .33).applyMatrix4(kar[5].kemik[13].matrixWorld), u = new T.Vector3(.80, -.09, .58).normalize(), n = new T.Vector3().crossVectors(u, k.position.clone().sub(v)).normalize(), L = 300, a = v.clone().addScaledVector(u, 1), g = new T.BufferGeometry(), P = [], U = [], I = []; for (let i = 0; i <= 12; i++) for (const e of [-1, 1]) { const q = i / 12, p = a.clone().addScaledVector(u, q * L).addScaledVector(n, e * (6 + q * 74)); P.push(p.x, p.y, p.z); U.push(q, e * .5 + .5); if (i < 12 && e < 0) { const o = i * 2; I.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } } g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); const m = new T.Mesh(g, isinMalz); m.renderOrder = 5; m.frustumCulled = false; G.add(m);
-  const cam = new T.Mesh(new T.PlaneGeometry(46, 46), new T.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, vertexShader: isinMalz.vertexShader, fragmentShader: 'varying vec2 vU; void main(){ float d = length(vU - .5) * 2., a = max(0., 1. - d); gl_FragColor = vec4(1., .93, .74, min(1., a * a * 1.1 + smoothstep(.30, .22, d))); }' })); cam.position.copy(v).addScaledVector(u, 3); cam.quaternion.copy(k.quaternion); cam.renderOrder = 6; G.add(cam);
+  G.add(camIsigi(v.addScaledVector(u, 3), k, 46));
   R.render(sahne, k); sahne.remove(G); return cv.toDataURL('image/png');
 };
 window.hazir = true; window._p = { al, dur, bos, sahne, R, kar, can, T, ORT, OLCEK, cv, POZ };

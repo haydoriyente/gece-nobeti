@@ -426,17 +426,24 @@ const istatistik = p => SAYI[p.kim === 'doc' ? 'doc' : 'kid'].filter(([k]) => p.
 const kidMi = () => sonuc.me !== 'doc', kazandimMi = () => sonuc.win === (kidMi() ? 'kids' : 'doc');
 function sonucGeldi(r) {
   if (!r) return; if (ekranAd === 'oyun') macBitti(); rovans = false; const you = Net.room?.you, tek = !macOnline; sonuc = { ...r, slots: r.slots || (tek ? null : sonSlot) }; if (tek) sonuc.me = r.me || rol; else sonuc.me = r.me || (you ? 'k' + (you - 1) : 'doc'); if (sonuc.me === 'kid') sonuc.me = 'k0';
-  const kazandi = kazandimMi(), kid = kidMi(), [b, soz] = SOZ[(kid ? 'kid' : 'doc') + sonuc.win]; $('son-b').textContent = b; $('son-b').parentElement.classList.toggle('kotu', !kazandi); $('son-alt').textContent = tek && !kazandi && !kid && sonuc.tip ? 'İpucu: ' + sonuc.tip : sec(soz);
+  const kazandi = kazandimMi(), kid = kidMi(), [b, soz] = SOZ[(kid ? 'kid' : 'doc') + sonuc.win]; $('son-b').textContent = b; $('son-b').parentElement.classList.toggle('kotu', !kazandi); $('son-alt').textContent = sonuc.kilpayi || (tek && !kazandi && !kid && sonuc.tip ? 'İpucu: ' + sonuc.tip : sec(soz)); // önce ne kadar yaklaşıldığı: bir daha oynatan cümle
   $('son-yildiz').innerHTML = tek && !kid && kazandi ? [1, 2, 3].map(i => YILDIZ(i <= sonuc.stars)).join('') : '';
   if (tek && kazandi) { const e = enIyi(), k = (kid ? 'kid' : 'doc') + sonuc.night; e[k] = Math.max(e[k] || 0, kid ? 1 : sonuc.stars); depo.koy('nobet1', JSON.stringify(e)); }
   const y = sonuc.players.find(p => p.kim === sonuc.yildiz?.kim); $('son-kisi').hidden = !y; if (y) dolu($('son-kisi'), figur(y.kim === 'doc' ? 5 : y.ch, { buyuk: true }), h('div.met', null, h('small', null, 'Gecenin yıldızı'), h('strong', null, tek && y.kim === sonuc.me ? ben()?.name || y.name : y.name), h('span.un', null, `${sonuc.yildiz.unvan}: ${sonuc.yildiz.neden}`)));
-  dolu($('son-liste')); sonListe(); sonTuslar(); $('son-kod').hidden = !(Net.me && Net.recovery && !depo.al('nb-kodgor')); ekran('son'); if (!tek && Net.room?.st === 'lobi') rovansHazir();
+  sonAn(); dolu($('son-liste')); sonListe(); sonTuslar(); $('son-kod').hidden = !(Net.me && Net.recovery && !depo.al('nb-kodgor')); ekran('son'); if (!tek && Net.room?.st === 'lobi') rovansHazir();
+}
+// Gecenin çizgisi: kaosun sabaha kadarki yolu, üstünde en iyi an
+function sonAn() {
+  const k = $('son-an'), a = sonuc.an, E = (sonuc.egri || []).map(v => Math.min(100, Math.max(0, +v || 0))), n = E.length - 1; k.hidden = !a?.metin || n < 2; if (k.hidden) return;
+  const X = i => (4 + 104 * i / n).toFixed(1), Y = v => (34 - .3 * v).toFixed(1), u = Math.min(n, Math.max(0, n * (+a.t || 0) / (+sonuc.t || 1))), i = Math.min(n - 1, u | 0), g = h('span', { 'aria-hidden': 'true' });
+  g.innerHTML = `<svg viewBox="0 0 112 38"><path d="M${E.map((v, j) => X(j) + ' ' + Y(v)).join('L')}"/><circle cx="${X(u)}" cy="${Y(E[i] + (E[i + 1] - E[i]) * (u - i))}" r="5"/></svg>`;
+  dolu(k, g, h('span', null, h('small', null, 'Gecenin anı, ' + a.saat), a.metin));
 }
 function sonListe() {
   const kimlik = kim => sonuc.slots?.[kim === 'doc' ? 0 : +kim.slice(1) + 1]?.p;
   tazele($('son-liste'), [...sonuc.players].sort((a, b) => b.puan - a.puan), p => p.kim, p => { const k = kimlik(p.kim); return [p, k && iliski(k.id)]; }, p => {
-    const k = kimlik(p.kim), doktor = p.kim === 'doc', benim = p.kim === sonuc.me, rolu = doktor ? 'doktor' : p.name !== NAMES[p.ch] || benim ? NAMES[p.ch] : '';
-    return h('li' + (benim ? '.benim' : ''), null, yuz(doktor ? 5 : p.ch), h('div', null, h('b', null, benim ? 'Sen' : p.name === 'Doktor' ? 'Doktor' : p.name, h('i', null, [p.name === 'Doktor' && !benim ? '' : rolu, !p.human && 'bot'].filter(Boolean).join(', '))), h('span.st', null, istatistik(p))),
+    const k = kimlik(p.kim), u = sonuc.unvanlar?.find(x => x.kim === p.kim), doktor = p.kim === 'doc', benim = p.kim === sonuc.me, rolu = doktor ? 'doktor' : p.name !== NAMES[p.ch] || benim ? NAMES[p.ch] : '';
+    return h('li' + (benim ? '.benim' : ''), null, yuz(doktor ? 5 : p.ch), h('div', null, h('b', null, benim ? 'Sen' : p.name === 'Doktor' ? 'Doktor' : p.name, h('i', null, [p.name === 'Doktor' && !benim ? '' : rolu, !p.human && 'bot'].filter(Boolean).join(', '))), h('span.st', null, u ? [h('em', null, u.unvan), h('span.neden', null, ', ' + u.neden)] : istatistik(p))),
       h('div.sag', null, k && iliski(k.id) === 'yabanci' && tus('tus ikinci ufak', 'Ekle', () => ekle(k.id), { 'aria-label': p.name + ' arkadaş ekle' }), h('span.puan', null, p.puan)));
   });
 }

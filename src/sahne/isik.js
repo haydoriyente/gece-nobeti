@@ -14,11 +14,12 @@ export class IsikAlani {
     let tip = T.HalfFloatType; if (!R.extensions.has('EXT_color_buffer_half_float') && !R.extensions.has('EXT_color_buffer_float')) tip = T.UnsignedByteType;
     this.hedef = new T.WebGLRenderTarget(320, 180, { type: tip, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false, generateMipmaps: false });
     this.isik = []; this.renk = Array.from({ length: EN }, () => new T.Vector4()); this.P = []; this.M = []; this.I = [];
-    this.malz = new T.ShaderMaterial({ uniforms: { uR: { value: this.renk }, uH: { value: new T.Vector4(HAR.x, HAR.z, 1 / HAR.w, 1 / HAR.h) }, uYon: { value: new T.Vector4(0, 1, .8, .95) } }, depthTest: false, depthWrite: false, transparent: true, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneFactor,
+    this.malz = new T.ShaderMaterial({ uniforms: { uR: { value: this.renk }, uH: { value: new T.Vector4(HAR.x, HAR.z, 1 / HAR.w, 1 / HAR.h) }, uYon: { value: new T.Vector4(0, 1, .8, .95) }, uYak: { value: new T.Vector2(3, .3) } }, depthTest: false, depthWrite: false, transparent: true, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneFactor,
       vertexShader: `attribute vec4 mer; varying vec3 vD; varying vec4 vR; uniform vec4 uR[${EN}]; uniform vec4 uH; void main(){ vR = uR[int(mer.w + .5)]; vD = vec3((position.xy - mer.xy) / mer.z, mer.w); gl_Position = max(max(vR.r, vR.g), max(vR.b, vR.a)) <= 0. ? vec4(3., 3., 3., 1.) : vec4((position.xy - uH.xy) * uH.zw * 2. - 1., 0., 1.); }`,
-      fragmentShader: `varying vec3 vD; varying vec4 vR; uniform vec4 uYon; void main(){ float d = length(vD.xy), f = max(0., 1. - d * d); f *= f; f = f * (.35 + .65 / (1. + d * d * 7.)); if (vD.z < .5) { float c = dot(vD.xy / max(d, .001), uYon.xy); f = max(0., 1. - d); f = pow(f, 1.1) * smoothstep(uYon.z, uYon.w, c) * smoothstep(.0, .10, d) + .22 * pow(max(0., 1. - d * 3.4), 2.); } gl_FragColor = vR * f; }` });
+      fragmentShader: `varying vec3 vD; varying vec4 vR; uniform vec4 uYon; uniform vec2 uYak; void main(){ float d = length(vD.xy), f = max(0., 1. - d * d); f *= f; f = f * (.35 + .65 / (1. + d * d * 7.)); if (vD.z < .5) { float c = dot(vD.xy / max(d, .001), uYon.xy); f = (.26 + .74 * pow(max(0., 1. - d), 1.2)) * (1. - smoothstep(.90, 1., d)) * smoothstep(uYon.z, uYon.w, c) * smoothstep(.0, .10, d) + uYak.y * (1. - smoothstep(.45, 1., d * uYak.x)); } gl_FragColor = vR * f; }` });
+    // fener konisinin kenarı oyun kuralındaki görüş sınırında (FENER) biter
     this.sahne = new T.Scene(); this.kam = new T.Camera(); this.kurulu = false;
-    this.fN = 58 * KATMAN; this.fener = { x: 625, y: 300, r: 380 };
+    this.fN = 96 * KATMAN; this.fener = { x: 625, y: 300, r: 380 };
   }
   // Sabit konumlu ışık; dönen nesnenin guc ve renk alanı her karede değiştirilebilir
   ekle(ad, x, y, r, renk, guc = 0) { const o = { ad, x, y, r, renk: new T.Color(renk), guc, no: this.isik.length + 1 }; this.isik.push(o); return o; }
@@ -36,11 +37,18 @@ export class IsikAlani {
     this.ag = new T.Mesh(g, this.malz); this.malz.side = T.DoubleSide; this.ag.frustumCulled = false; this.sahne.add(this.ag); this.kurulu = true;
   }
   // golge: feneri kesen çocuklar [{x,y,r}]
-  fenerKur(x, y, yon, r, yari, guc, golge) {
-    const P = this.pos.array, M = this.mer.array, s = this.fN / KATMAN + 1, dis = yari * 1.25, dx = Math.cos(yon), dy = Math.sin(yon); let o = 0;
-    for (let q = 0; q < KATMAN; q++) { const j = (q - 1) * 4.5, ox = x - dy * j, oy = y + dx * j; for (let i = 0; i < s; i++, o++) { let px = ox, py = oy; if (i) { const u = (i - 1) / (s - 2); let a; if (u < .8) a = yon + (u / .8 * 2 - 1) * dis; else a = yon + dis + (u - .8) / .2 * (2 * Math.PI - 2 * dis); const c = Math.cos(a), e = Math.sin(a), d = isin(ox, oy, c, e, u < .8 ? r : r * .34, u < .8 ? golge : null); px += c * d; py += e * d; } P[o * 3] = px; P[o * 3 + 1] = py; M[o * 4] = x; M[o * 4 + 1] = y; M[o * 4 + 2] = r; M[o * 4 + 3] = 0; } }
+  fenerKur(x, y, yon, r, yari, yakin, guc, yakGuc, golge) {
+    const P = this.pos.array, M = this.mer.array, s = this.fN / KATMAN + 1, dis = yari * 1.06, dx = Math.cos(yon), dy = Math.sin(yon), A = this.aci || (this.aci = []); let o = 0;
+    for (let q = 0; q < KATMAN; q++) {
+      const j = (q - 1) * 4.5, ox = x - dy * j, oy = y + dx * j, kes = q < 2 ? golge : null; A.length = 0; for (let i = 0; i <= 26; i++) A.push((i / 13 - 1) * dis);
+      const ekle = (px, py, sap) => { let t = Math.atan2(py - oy, px - ox) - yon; t -= Math.round(t / 6.28318530718) * 6.28318530718; for (const e of sap) { const v = t + e; if (Math.abs(v) < dis && A.length < 78) A.push(v); } }; // köşe ve gövde kenarına tam ışın: gölge tırtıksız
+      if (kes) for (const c of kes) { const m = Math.hypot(c.x - ox, c.y - oy); if (m > c.r + 4 && m < r) { const w = Math.asin(c.r / m); ekle(c.x, c.y, [-w - .004, -w + .004, w - .004, w + .004]); } }
+      for (const w of WALLS) for (const cx of [w.x, w.x + w.w]) for (const cy of [w.y, w.y + w.h]) if (Math.hypot(cx - ox, cy - oy) < r) ekle(cx, cy, [-.002, .002]);
+      A.sort((a, b) => a - b); const n = A.length, kal = s - 1 - n; // kalanlar: çepeçevre yakın ışık
+      for (let i = 0; i < s; i++, o++) { let px = ox, py = oy; if (i) { const on = i <= n, a = yon + (on ? A[i - 1] : dis + (i - n) / kal * (2 * Math.PI - 2 * dis)), c = Math.cos(a), e = Math.sin(a), d = isin(ox, oy, c, e, on ? r : yakin * 1.02, on ? kes : null); px += c * d; py += e * d; } P[o * 3] = px; P[o * 3 + 1] = py; M[o * 4] = x; M[o * 4 + 1] = y; M[o * 4 + 2] = r; M[o * 4 + 3] = 0; }
+    }
     this.pos.clearUpdateRanges(); this.mer.clearUpdateRanges(); this.pos.addUpdateRange(0, o * 3); this.mer.addUpdateRange(0, o * 4); this.pos.needsUpdate = this.mer.needsUpdate = true;
-    this.renk[0].set(0, 0, 0, guc / KATMAN); this.malz.uniforms.uYon.value.set(dx, dy, Math.cos(yari * 1.12), Math.cos(yari * .72));
+    this.renk[0].set(0, 0, 0, guc / KATMAN); this.malz.uniforms.uYon.value.set(dx, dy, Math.cos(yari * 1.03), Math.cos(yari * .84)); this.malz.uniforms.uYak.value.set(r / yakin, yakGuc);
   }
   ciz(R) { for (const l of this.isik) this.renk[l.no].set(l.renk.r, l.renk.g, l.renk.b, 0).multiplyScalar(Math.max(0, l.guc) / KATMAN); const e = R.getRenderTarget(); R.setRenderTarget(this.hedef); R.setClearColor(0, 0); R.clear(true, false, false); R.render(this.sahne, this.kam); R.setRenderTarget(e); }
 }
