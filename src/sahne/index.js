@@ -124,8 +124,8 @@ window.Sahne = {
   ekran(x, y, yukseklik = 0) { if (!D) return { x: 0, y: 0, icinde: false }; V.set(x, yukseklik, y).project(D.kam); const a = (V.x * .5 + .5) * W, b = (-V.y * .5 + .5) * H; return { x: a, y: b, icinde: V.z < 1 && a >= 0 && a <= W && b >= 0 && b <= H }; },
   olay(e) { if (D && e) olay(D, e); },
   isitma() { // karakterler sırayla örülür: menü takılmaz
-    if (!R || D.hazir || D.isiniyor) return; D.isiniyor = true; const L = [0, 5, 1, 2, 3, 4]; const ad = () => { if (!R) return; if (L.length) { karakter(L.shift()); setTimeout(ad, 16); return; } const G = []; D.s.traverse(o => { if (o === D.s) return; G.push([o, o.visible, o.count]); o.visible = true; if (o.isInstancedMesh) o.count = 1; }); // her şeyi bir kez tek piksele çiz: gölgelendirici ve tamponlar hazır olur
-      try { D.isik.ciz(R); R.setScissorTest(true); R.setScissor(0, 0, 1, 1); R.render(D.s, D.kam); R.setScissorTest(false); } catch {} for (const [o, v, n] of G) { o.visible = v; if (n != null) o.count = n; } D.hazir = true; }; setTimeout(ad, 0);
+    if (!R || D.hazir || D.isiniyor) return; D.isiniyor = true; const L = [0, 5, 1, 2, 3, 4]; const ad = () => { if (!R) return; if (L.length) { karakter(L.shift()); setTimeout(ad, 16); return; } const G = []; D.s.traverse(o => { if (o === D.s) return; G.push([o, o.visible, o.count, o.frustumCulled]); o.visible = true; o.frustumCulled = false; if (o.isInstancedMesh) o.count = 1; }); // her şeyi bir kez tek piksele çiz: gölgelendirici ve tamponlar hazır olur
+      try { D.isik.ciz(R); R.setScissorTest(true); R.setScissor(0, 0, 1, 1); R.render(D.s, D.kam); R.setScissorTest(false); } catch {} for (const [o, v, n, f] of G) { o.visible = v; o.frustumCulled = f; if (n != null) o.count = n; } D.hazir = true; }; setTimeout(ad, 0);
   },
   bilgi() { return { cagri: R ? R.info.render.calls : 0, ucgen: R ? R.info.render.triangles : 0, ms: sonMs, kalite, hazir: !!(D && D.hazir) }; },
   _ic: { get D() { return D; }, get R() { return R; }, TEST, kaliteAyar, ORT, kimlik(v) { TEST.kimlik = v; ORT.uKimlik.value = v ? 1 : 0; } }, // yalnız test/gorsel

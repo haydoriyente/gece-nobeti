@@ -4,7 +4,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from ortak import *
 from playwright.async_api import async_playwright
 BOY = {'390': (390, 844), '360': (360, 640), 'yatay': (844, 390), 'genis': (1280, 800)}
-NASIL_YOK = "localStorage.setItem('nb-nasil-doc','1');localStorage.setItem('nb-nasil-kid','1');"
+NASIL_YOK = "localStorage.setItem('nb-nasil2-doc','1');localStorage.setItem('nb-nasil2-kid','1');"
 UYE = NASIL_YOK + "localStorage.setItem('nb-ben',JSON.stringify({id:'HAYDAR7',name:'Haydar',av:0}));localStorage.setItem('nb-kod','HAYDA-R7K2M-9PQRT-XYZ34');localStorage.setItem('nobet1',JSON.stringify({doc0:3,doc1:1,kid0:1}));"
 DOLU = dict(list=ARK, istek=[dict(id='ZEYNEP2', name='Zeynep', av=5)])
 async def lobi(p, kisi=True):

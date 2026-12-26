@@ -389,7 +389,10 @@ class Sim {
     const kor = this.dark > .5; for (const k of this.kids) { k.belli = Math.max(0, k.belli - dt); k.gizli = kor && !(k.calm > 0 || k.held > 0 || k.cry > 0 || k.belli > 0 || this.isikta(k)); if (!k.gizli) { k.gx = k.x; k.gy = k.y; k.gt = this.t; } }
     if (this.human === 'doc' && kor) this.events = this.events.filter(e => this.duyulur(e));
   }
-  duyulur(e) { const w = e.k || (e.who && e.who !== 'doc' ? this.who(e.who) : null); return !(w && w.gizli) || ['cut', 'escape', 'thunder', 'swallow', 'cheek', 'spit'].includes(e.type); }
+  duyulur(e) {
+    if (['slip', 'duck', 'sabun'].includes(e.type)) { const w = e.who && e.who !== 'doc' ? this.who(e.who) : null; return !(w && w.gizli); } // doktor bastıysa duyar, kayan gizli çocuksa duymaz; k tuzağın sahibidir
+    const w = e.k || (e.who && e.who !== 'doc' ? this.who(e.who) : null); return !(w && w.gizli) || ['cut', 'escape', 'thunder', 'swallow', 'cheek', 'spit', 'decoy'].includes(e.type);
+  }
   // Yaramazlık açıldı. Zincir: 7 sn içinde eklenen her halka başka çocuktan ve başka odadan olmalı
   patlat(s) {
     const Z = this.zincir, k = s.by[0]; s.on = true; s.prog = 0; this.stats.prank++;
@@ -463,7 +466,7 @@ class Sim {
     const free = k.stun <= dt && k.slipT <= 0, i = k.bot ? (free ? this.botKid(k, dt) : {}) : inp;
     if (k.bot && k.i === 2 && free && k.dashCd <= 0 && k.grace <= 0 && !k.cry && dist(k, d) < 84 && !d.pick && !d.ch) { const q = dist(k, d) || 1, w = this.rnd() < .5 ? 1 : -1; k.dodgeT = .24; k.dx = -(k.y - d.y) / q * w; k.dy = (k.x - d.x) / q * w; k.dashCd = 4.5; this.ev('dodge', { k }); }
     // Pamuk oyuncusu kıpırdamadan durursa sepete saklanır
-    if (k.human && k.i === 1) { const go = Math.hypot(i.mx || 0, i.my || 0) > .15 || i.act || i.throw || i.dash || i.cry || k.cry > 0 || k.stun > 0; if (go) { if (k.hid && k.still > 1.4 && !(k.stun > 0)) k.hizT = 1; k.still = 0; k.hid = 0; } else { k.still += dt; if (!k.hid && k.still > .7 && dist(k, d) > 130) { k.hid = 1; this.ev('hide', { k }); } } }
+    if (k.human && k.i === 1) { const go = Math.hypot(i.mx || 0, i.my || 0) > .15 || i.act || k.auto || i.throw || i.dash || i.cry || k.cry > 0 || k.stun > 0; if (go) { if (k.hid && k.still > 1.4 && !(k.stun > 0)) k.hizT = 1; k.still = 0; k.hid = 0; } else { k.still += dt; if (!k.hid && k.still > .7 && dist(k, d) > 130) { k.hid = 1; this.ev('hide', { k }); } } }
     this.kctx = null; const out = this.body(k, i, dt); if (out) this.ev(out, { k });
     if (k.stun > 0 || k.slipT > 0 || k.dodgeT > 0) { k.actT = 0; return; }
     const c = this.kctx; if (c) { c.s.who++; c.s.by.push(k); k.actKey = c.key; k.actT = 1; } else { k.actT = 0; k.actKey = ''; }
@@ -548,7 +551,7 @@ class Sim {
       }
     }
     const U = new Map(), al = new Set(); for (const a of A.sort((a, b) => b.w - a.w)) if (!U.has(a.kim) && !al.has(a.unvan)) { U.set(a.kim, a); al.add(a.unvan); }
-    const unvanlar = P.map(p => { const a = U.get(p.kim); return a ? { kim: p.kim, unvan: a.unvan, neden: a.neden } : p.kim === 'doc' ? this.over === 'doc' ? { kim: 'doc', unvan: 'Nöbetçi', neden: 'sabahı gördü, bu da bir şey' } : { kim: 'doc', unvan: 'İyi niyetli nöbetçi', neden: 'elinden geleni yaptı, servis daha fazlasını' } : { kim: p.kim, unvan: 'Uslu çocuk', neden: 'hiçbir şeye karışmadı, güya' }; });
+    const YEDEK = ['Sağ kol', 'Suç ortağı', 'Gece kuşu', 'Gölge yaramaz'], unvanlar = P.map(p => { const a = U.get(p.kim); return a ? { kim: p.kim, unvan: a.unvan, neden: a.neden } : p.kim === 'doc' ? this.over === 'doc' ? { kim: 'doc', unvan: 'Nöbetçi', neden: 'sabahı gördü, bu da bir şey' } : { kim: 'doc', unvan: 'İyi niyetli nöbetçi', neden: 'elinden geleni yaptı, servis daha fazlasını' } : p.puan > 0 ? { kim: p.kim, unvan: YEDEK.shift(), neden: p.st.prank ? `${p.st.prank} yaramazlık yaptı` : p.st.hit ? `doktoru ${p.st.hit} kez vurdu` : 'ortalığı karıştırmaya yardım etti' } : { kim: p.kim, unvan: 'Uslu çocuk', neden: 'hiçbir şeye karışmadı, güya' }; });
     // Gecenin yıldızı: kazanan tarafın en iyisi
     const side = P.filter(p => (p.kim === 'doc') === (this.over === 'doc')), y = side.reduce((a, b) => b.puan > a.puan ? b : a), { unvan, neden } = unvanlar.find(u => u.kim === y.kim);
     // En iyi an: kazanan tarafınki biraz öne geçer

@@ -4,7 +4,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import ortak
 from ortak import *
 from playwright.async_api import async_playwright
-NY = "localStorage.setItem('nb-nasil-doc','1');localStorage.setItem('nb-nasil-kid','1');"; UYE = NY + "if(!localStorage.getItem('nb-ben'))localStorage.setItem('nb-ben',JSON.stringify({id:'HAYDAR7',name:'Haydar',av:0}));"
+NY = "localStorage.setItem('nb-nasil2-doc','1');localStorage.setItem('nb-nasil2-kid','1');"; UYE = NY + "if(!localStorage.getItem('nb-ben'))localStorage.setItem('nb-ben',JSON.stringify({id:'HAYDAR7',name:'Haydar',av:0}));"
 ek = lambda ad: f"Ekran.ad === '{ad}'"; TEL = (390, 844); sorun = []
 async def dene(b, url, ad, is_, ayar=None, yol='', once=UYE, boy=TEL, **ek_):
     p = await sayfa(b, url, boy, ayar, yol, once=once, **ek_)

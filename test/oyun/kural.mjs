@@ -13,7 +13,7 @@ for (let m = 0; m < 200; m++) {
     for (const o of [S.doc, ...S.kids]) { assert.ok([o.x, o.y, o.fx, o.fy, o.v].every(Number.isFinite), 'NaN ' + o.id); assert.ok(o.x > 49.9 && o.x < 1230.1 && o.y > 125.9 && o.y < 674.1, 'sınır dışı'); if (!(o.calm > 0)) assert.ok(!WALLS.some(s => o.x > s.x && o.x < s.x + s.w && o.y > s.y && o.y < s.y + s.h), 'duvar içi'); }
     for (const e of S.events) E[e.type] = (E[e.type] || 0) + (e.type !== 'perde' || e.n === 3);
     const p = S.pack('doc'), tam = S.pack(); buyuk = Math.max(buyuk, JSON.stringify(tam).length);
-    S.kids.forEach((k, n) => { if (!k.gizli) { gor[n] = [Math.round(k.x * 10), Math.round(k.y * 10)]; return; } gizliTik++; assert.equal(p.k[n][GIZLI], 1); assert.deepEqual(p.k[n].slice(0, 2), gor[n], 'gizli çocuğun yeri pakette'); if ((p.e || []).some(e => e.k === n && !['cut', 'escape', 'thunder', 'swallow', 'cheek', 'spit'].includes(e.type))) sizinti++; });
+    S.kids.forEach((k, n) => { if (!k.gizli) { gor[n] = [Math.round(k.x * 10), Math.round(k.y * 10)]; return; } gizliTik++; assert.equal(p.k[n][GIZLI], 1); assert.deepEqual(p.k[n].slice(0, 2), gor[n], 'gizli çocuğun yeri pakette'); if ((p.e || []).some(e => ['slip', 'duck', 'sabun'].includes(e.type) ? e.who === k.id : e.k === n && !['cut', 'escape', 'thunder', 'swallow', 'cheek', 'spit', 'decoy'].includes(e.type))) sizinti++; for (const e of S.events) if (['slip', 'duck'].includes(e.type) && e.who === 'doc') assert.ok(p.e.some(q => q.type === e.type && q.who === 'doc'), 'doktor neden kaydığını duymuyor'); });
     if (S.dark <= .5) assert.equal(p, tam); // ışık varken herkese aynı paket: sunucu bir kez yazıya çevirir
     S.clearEvents();
   }

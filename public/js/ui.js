@@ -390,7 +390,7 @@ Net.on('say', m => {
 function maca(basla, online) { sayimKapat(); hepsiniKapat(); cagriKapat(); tostSus(); macOnline = online; sonuc = null; bittiMi = false; ekran('oyun'); Net.social({ t: 'durum', on: 2 }); basla(); }
 function macBitti() { Net.social({ t: 'durum', on: 1 }); muzik('menu'); }
 Net.on('basla', m => { serit(); maca(() => Oyun.online(m), true); });
-Net.on('kopma', () => serit('Bağlantı koptu, geri dönülüyor', ekranAd === 'oyun' ? null : 'Çık', () => { Net.leave(); ekran('ana'); }));
+Net.on('kopma', () => ekranAd === 'oyun' ? null : serit('Bağlantı koptu, geri dönülüyor', 'Çık', () => { Net.leave(); ekran('ana'); }));
 Net.on('baglandi', () => { serit(); if (ekranAd !== 'oyun') tost('Yeniden bağlandın'); });
 Oyun.onEnd = r => sonucGeldi(r);
 Oyun.onExit = () => { macBitti(); if (macOnline) { Net.leave(); ekran('ana'); } else tekAc(); };
@@ -430,7 +430,7 @@ function sonucGeldi(r) {
   $('son-yildiz').innerHTML = tek && !kid && kazandi ? [1, 2, 3].map(i => YILDIZ(i <= sonuc.stars)).join('') : '';
   if (tek && kazandi) { const e = enIyi(), k = (kid ? 'kid' : 'doc') + sonuc.night; e[k] = Math.max(e[k] || 0, kid ? 1 : sonuc.stars); depo.koy('nobet1', JSON.stringify(e)); }
   const y = sonuc.players.find(p => p.kim === sonuc.yildiz?.kim); $('son-kisi').hidden = !y; if (y) dolu($('son-kisi'), figur(y.kim === 'doc' ? 5 : y.ch, { buyuk: true }), h('div.met', null, h('small', null, 'Gecenin yıldızı'), h('strong', null, tek && y.kim === sonuc.me ? ben()?.name || y.name : y.name), h('span.un', null, `${sonuc.yildiz.unvan}: ${sonuc.yildiz.neden}`)));
-  sonAn(); dolu($('son-liste')); sonListe(); sonTuslar(); $('son-kod').hidden = !(Net.me && Net.recovery && !depo.al('nb-kodgor')); ekran('son'); if (!tek && Net.room?.st === 'lobi') rovansHazir();
+  sonAn(); dolu($('son-liste')); sonListe(); sonTuslar(); const kacinci = +depo.al('nb-sonsay') || 0; depo.koy('nb-sonsay', String(kacinci + 1)); $('son-kod').hidden = !(Net.me && Net.recovery && !depo.al('nb-kodgor') && kacinci % 4 === 0); ekran('son'); if (!tek && Net.room?.st === 'lobi') rovansHazir();
 }
 // Gecenin çizgisi: kaosun sabaha kadarki yolu, üstünde en iyi an
 function sonAn() {
@@ -501,9 +501,9 @@ const NASIL = {
     ['Doktordan kaç', 'Köşelerden dönerek kaç. Yakalanırsan çırpın; arkadaşın doktoru terlikle vurursa kurtulursun.', () => [oy(5, 'kizgin', { left: '4%' }), oy(0, 'saskin', { right: '6%' }, '.kucuk')]]],
 };
 let naRol = 'doc', naI = 0, naBitti = null;
-function nasil(r, zorla) { if (!zorla && depo.al('nb-nasil-' + r)) return Promise.resolve(); naSon(); return new Promise(ok => { naRol = r; naI = 0; naBitti = ok; naCiz(); ac('s-nasil'); }); }
+function nasil(r, zorla) { if (!zorla && depo.al('nb-nasil2-' + r)) return Promise.resolve(); naSon(); return new Promise(ok => { naRol = r; naI = 0; naBitti = ok; naCiz(); ac('s-nasil'); }); }
 function naCiz() { const L = NASIL[naRol], [b, y, r] = L[naI], son = naI === L.length - 1; $('na-b').textContent = b; $('na-yazi').textContent = y; dolu($('na-resim'), r()); dolu($('na-nokta'), L.map((_, i) => h(i === naI ? 'i.su' : 'i'))); $('na-ileri').textContent = son ? 'Tamam' : 'Devam'; $('na-gec').style.visibility = son ? 'hidden' : ''; }
-function naSon() { const f = naBitti; if (!f) return; naBitti = null; depo.koy('nb-nasil-' + naRol, '1'); f(); }
+function naSon() { const f = naBitti; if (!f) return; naBitti = null; depo.koy('nb-nasil2-' + naRol, '1'); f(); }
 $('na-gec').addEventListener('click', () => kapat('s-nasil')); $('na-ileri').addEventListener('click', () => { if (naI < NASIL[naRol].length - 1) { naI++; naCiz(); } else kapat('s-nasil'); });
 
 // --- sunucu durumu, sürüm ---

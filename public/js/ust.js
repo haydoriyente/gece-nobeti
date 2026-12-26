@@ -78,14 +78,14 @@ const Ust = (() => {
       }
     } else if (ben) {
       const bos = !(ben.calm > 0) && !ben.held; let en = null, bd = 1e9;
-      if (bos) for (const s of S.spots) { if (s.on || s.cd > 0 && !(s.prog > 0)) continue; const e = uz(s), pr = s.prog > 0, o = { ikon: s.id, tur: 'firsat', prog: s.prog, dx: pr ? 40 : 0, not: s.two && pr && s.who < 2 ? '1 kişi daha' : s.two && e < 150 ? '2 kişi' : '', buyuk: e < 130 && !pr, a: pr ? 1 : Y === s.id ? 0 : e < 420 ? 1 : .6 }, g = isaret(s, o); if (!s.two && e < bd) { bd = e; en = g ? null : [1, s, { ikon: s.id, tur: 'firsat' }]; } }
+      if (bos) for (const s of S.spots) { if (s.on || s.cd > 0 && !(s.prog > 0)) continue; const e = uz(s), pr = s.prog > 0, o = { ikon: s.id, tur: 'firsat', prog: s.prog, dx: pr ? 40 : 0, not: s.two && pr && s.who < 2 ? '1 kişi daha' : s.two && e < 150 ? '2 kişi' : '', buyuk: e < 130 && !pr, a: pr ? 1 : Y === s.id ? 0 : e < 420 ? 1 : .6 }, g = isaret(s, o); if (!s.two && e < bd) { bd = e; en = g || Y === s.id ? null : [1, s, { ikon: s.id, tur: 'firsat' }]; } }
       for (const s of S.spots) { const z = s.on && zincirde(S, s); if (z) isaret(s, { ikon: s.id, tur: 'dolum', prog: z, not: 'x' + S.zincir.n }); }
       if (en) dis.push(en); // yalnız en yakın iş dışarıdaysa
       const uzakta = p => { const s = O.ekran(p.x, p.y, 40); return s.x < 0 || s.x > O.W || s.y < 0 || s.y > O.H; };
       if (bos && uz(d) < 520 && !d.pick && !d.ch && uzakta(d)) dis.push([9, d, { ...yuz(5, d.rage > 0 ? 'kizgin' : 'mutlu'), tur: 'tehlike' }]);
       for (const k of S.kids) if (k !== ben && k.held && k.human && uzakta(k)) dis.push([5, k, yuz(k.i, 'saskin')]);
     }
-    for (const k of S.kids) if (k.held && k.wrig > .03) isaret(k, { h: BOY + 44, prog: k.wrig, ikon: 'cirpin', tur: 'dolum' });
+    for (const k of S.kids) if (k.held && k.wrig > .03 && !S.doc.ch) isaret(k, { h: BOY + 44, prog: k.wrig, ikon: 'cirpin', tur: 'dolum' });
     if (d.ch) isaret(d, { h: BOY + 48, prog: d.ch.t / (d.ch.dur || 1), ikon: TOOLS[d.ch.tool], tur: 'dolum' });
     return dis;
   }
