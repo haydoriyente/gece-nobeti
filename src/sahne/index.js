@@ -63,7 +63,7 @@ function kamera(S, o, dt) {
 function ortam(S, dt) { // S.dark: elektrik kesik (0-1)
   D.karan = izl(D.karan, kis(+S.dark || 0), 14, dt); D.safak = izl(D.safak || 0, S.perde === 3 ? 1 : 0, .45, dt); ORT.uSafak.value = D.safak; const k = D.karan, a = 1 - k; D.simsek = max(0, D.simsek - dt * 2.4); const f = max(D.simsek, S.flash > 0 ? S.flash * .8 : 0) ** 2; D.kiz = izl(D.kiz, S.doc && S.doc.rage > 0 ? 1 : 0, 5, dt);
   ORT.uGok.value.set('#8b95c4').lerp(KARA, k * .55).lerp(SAFAK, D.safak * .35).multiplyScalar(kar(.84, .14, k) + f * 1.6); ORT.uYer.value.set('#554e62').multiplyScalar(kar(.95, .16, k) + f * .8); ORT.uAy.value.set('#cfd8f6').multiplyScalar(kar(.86, .10, k) + f * 1.5); ORT.uKar.value = k; ORT.uVin.value = kar(.34, .66, k);
-  ORT.uFener.value.set('#ffe3b0').lerp(KIZIL, D.kiz * .85); D.lamba.guc = .85 * a; D.kapi.guc = .55; D.servis.material.uniforms.uIsima.value = 1 - k * .96; for (const g of D.gece) g.guc = .20 * (1 - k * .85);
+  ORT.uFener.value.set('#ffe3b0').lerp(KIZIL, D.kiz * .85); D.lamba.guc = .85 * a; D.kapi.guc = .55 + 1.3 * kis(((S.chaos || 0) - 55) / 40) * (.8 + .2 * sin(D.t * 5)); D.servis.material.uniforms.uIsima.value = 1 - k * .96; for (const g of D.gece) g.guc = .20 * (1 - k * .85);
 }
 const yildizlar = (c, t) => { c.kemikYer(KM.bas, V); for (let i = 0; i < 3; i++) { const a = t * 5 + i * 2.094; D.ef.yildiz.koy(V.x + cos(a) * 25, V.y + 49 + sin(a * 2) * 3, V.z + sin(a) * 15, 6.5, '#ffe07a', -.6, 0, a); } };
 const toz = (c, n, dt, x, z) => { if (!n || !(dt > 0)) return; c.toz = (c.toz || 0) + dt * n; while (c.toz > 1) { c.toz--; D.ef.at({ x: x + (Math.random() - .5) * 18, y: 4, z: z + (Math.random() - .5) * 12, vx: -c.vx * .15, vz: -c.vz * .15, vy: 18, g: -10, s: 5.4, om: .42, c: '#7d84a6', buyu: 1 }); } };
@@ -91,10 +91,23 @@ function kisiler(S, o, dt) {
     const duz = !(d.slipT > 0 || d.stun > 0); D.fyon = D.fyon ?? c.yon; let f = (c.yon - D.fyon) % (2 * PI); if (f > PI) f -= 2 * PI; if (f < -PI) f += 2 * PI; D.fyon += f * (1 - Math.exp(-(duz ? 22 : 4) * dt)); const yon = PI / 2 - D.fyon - (duz ? 0 : sin(t * 9) * .5), tit = (1 - .05 * sin(t * 23) * sin(t * 7)) * (D.karan > .3 && sin(t * 3.1) > .985 ? .5 : 1);
     D.isik.fenerKur(x, z, yon, FENER.r, FENER.aci, FENER.yakin, (kar(.85, 2.3, D.karan) + D.kiz * .45) * tit, kar(.10, .24, D.karan), fen); V.set(...FENER_UC).applyMatrix4(D.kar[5].kemik[KM.onR].matrixWorld); const el = d.pick || d.ch; if (!el) ef.hale.koy(V.x, V.y, V.z, 30 + 14 * D.karan, 30 + 14 * D.karan, 0, D.kiz > .5 ? '#ff5a3a' : '#ffe9bd', .85);
     D.huz.kur(V, x, z, yon, FENER.aci, FENER.r * .92, el ? 0 : (kar(.16, .40, D.karan) + D.kiz * .10) * tit, ORT.uFener.value);
-    const gergin = d.rage > 0 ? 1 : kis(((d.nerve || 0) - 60) / 40) * .75; if (gergin > 0 && dt > 0) { c.buh = (c.buh || 0) + dt * (d.rage > 0 ? 7 : 1.5 + 5 * gergin); while (c.buh > 1) { c.buh--; c.kemikYer(KM.bas, V); const e = Math.random() < .5 ? -1 : 1; ef.at({ x: V.x + co * e * 18, y: V.y + 16, z: V.z - si * e * 18, vx: co * e * 105 * gergin, vz: -si * e * 105 * gergin, vy: 34, g: -30, k: 3, s: 2.6 + 2 * gergin, om: .42, c: '#f4f0ff', buyu: 1 }); } }
+    const gergin = d.rage > 0 ? 1 : kis(((d.nerve || 0) - 60) / 40) * .75; if (gergin > 0 && dt > 0) { c.buh = (c.buh || 0) + dt * (d.rage > 0 ? 34 : 1.5 + 5 * gergin); while (c.buh > 1) { c.buh--; c.kemikYer(KM.bas, V); const e = Math.random() < .5 ? -1 : 1; ef.at(d.rage > 0 ? { x: V.x + e * 25, y: V.y + 12, z: V.z + 6, vx: e * (230 + Math.random() * 90), vy: 50 + Math.random() * 45, vz: 10, g: -30, k: 3, s: 4.5 + Math.random() * 3.5, om: .5, c: '#f7f4ff', buyu: 1 } : { x: V.x + co * e * 18, y: V.y + 16, z: V.z - si * e * 18, vx: co * e * 105 * gergin, vz: -si * e * 105 * gergin, vy: 34, g: -30, k: 3, s: 2.6 + 2 * gergin, om: .42, c: '#f4f0ff', buyu: 1 }); } }
+    ofkeAlev(c, d, x, z, t, dt);
     if (d.stun > 0 || d.slipT > 0) yildizlar(c, t); toz(c, d.lungeT > 0 ? 40 : c.savrul > .5 ? 22 : d.rage > 0 ? 16 : d.tea > 0 ? 10 : 0, dt, x, z);
   } else { D.isik.renk[0].set(0, 0, 0, 0); D.huz.ag.visible = false; D.es.tepsi.visible = false; }
   for (let i = 0; i < 6; i++) if (D.kar[i] && !gor.has(i)) { D.kar[i].grup.visible = false; D.can[i].x = null; }
+}
+// Öfke: başından alev çıkar, bastığı yer kısa süre yanar
+const ALEV = [['#ff2f0e', 1, 0], ['#ff8a12', .68, 5], ['#ffe06a', .38, 9]];
+function ofkeAlev(c, d, x, z, t, dt) {
+  const ef = D.ef, a = c.alev = izl(c.alev || 0, d.rage > 0 ? 1 : 0, d.rage > 0 ? 9 : 5, dt); c.iz = (c.iz || []).filter(q => (q.t += dt) < .75);
+  if (d.rage > 0 && dt > 0 && Math.hypot(x - (c.izx ?? 1e9), z - (c.izz ?? 1e9)) > 26) { c.izx = x; c.izz = z; c.iz.push({ x, z, t: 0, n: Math.random() * 9 }); }
+  for (const q of c.iz) { const g = Math.min(1, q.t * 9) * (1 - q.t / .75), b = 1 + .25 * sin(t * 23 + q.n); for (const [r, k, on] of ALEV) ef.alev.koy(q.x, 1, q.z + on * .35, [19 * k * g, 34 * k * g * b, 19 * k * g], r, 0, 0, .12 * sin(t * 17 + q.n)); }
+  if (a < .03) return; c.kemikYer(KM.bas, V); const bx = V.x, by = V.y, bz = V.z, n = 9, z0 = d.lungeT > 0 ? .75 : 1;
+  // diller tepede ve arkada durur: kızgın yüz hep açıkta. İç katmanlar kameraya doğru öne alınır ki sarı çekirdek görünsün
+  for (let i = 0; i < n; i++) { const u = i ? PI + (i - 1) / (n - 2) * PI : 0, r = i ? 20 : 0, f = .80 + .20 * sin(t * (15 + i * 1.7) + i * 2.4) + .13 * sin(t * 31 + i), boy = (i ? 40 : 66) * f * a * z0, en = (i ? 23 : 31) * a; for (const [renk, k, on] of ALEV) ef.alev.koy(bx + Math.cos(u) * r, by + (i ? 22 : 34) + on * .55 - (1 - k) * 2, bz + Math.sin(u) * r * .7 - 3 + on * 1.5, [en * k, boy * (k * .8 + .12), en * k], renk, 0, 0, -Math.cos(u) * (i ? .55 : 0) + .12 * sin(t * 13 + i)); }
+  ef.hale.koy(bx, by + 34, bz, 170 * a, 170 * a, 0, '#ff4a12', .34 + .12 * sin(t * 19)); ef.hale.koy(x, 6, z, 230 * a, 170 * a, 0, '#ff3a10', .34);
+  if (Math.random() < dt * 26) ef.at({ x: bx + (Math.random() - .5) * 36, y: by + 50, z: bz, vx: (Math.random() - .5) * 60, vy: 90 + Math.random() * 60, g: 20, k: 1, s: 1.8, om: .6, c: Math.random() < .5 ? '#ffb52e' : '#ff5a1a' }); // kıvılcım
 }
 // Basılacak yerler: rolüne göre ince yer halkası
 function yerler(S, o) {

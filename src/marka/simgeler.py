@@ -6,7 +6,7 @@ Z='#171b38'
 def kare(boy=512,ol=1.0):
     # kapı, kapıdaki çocuk ve kenara kadar uzanan ışık
     kx,kw,ky,kh=148,216,54,296
-    s=f'<rect width="512" height="512" fill="{Z}"/><path fill="{LA}" d="M{kx+16} {ky}H{kx+kw-16}Q{kx+kw} {ky} {kx+kw} {ky+16}V{ky+kh}L{kx+kw+112} 512H{kx-112}L{kx} {ky+kh}V{ky+16}Q{kx} {ky} {kx+16} {ky}Z"/>'+cocuk(247,430,258,Z)
+    s=f'<rect width="512" height="512" fill="{Z}"/><path fill="{LA}" d="M{kx+16} {ky}H{kx+kw-16}Q{kx+kw} {ky} {kx+kw} {ky+16}V{ky+kh}L{kx+kw+112} 512H{kx-112}L{kx} {ky+kh}V{ky+16}Q{kx} {ky} {kx+16} {ky}Z"/>'+cocuk(254,418,205,Z)
     return s
 def maske(): # yuvarlak kesimde de yastık ve kulak içeride kalsın
     ic=kare().split('/>',1)[1]; k=.8

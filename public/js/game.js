@@ -5,7 +5,8 @@ const Oyun = (() => {
   const kok = document.getElementById('oyun');
   kok.innerHTML = `<div id="sahne"><div id="tuval"></div><div id="kizar"></div><div id="ust" aria-hidden="true"></div><div id="hud" hidden>
     <div id="pad" aria-hidden="true"><div id="nub"></div></div>
-    <div class="h-ust"><div class="h-gos s"><span>Sinir</span><b><i></i></b></div><div class="h-saat">00:00</div><div class="h-gos k"><span>Kaos</span><b><i></i></b></div></div>
+    <div class="h-ust"><div class="h-gos s"><span>Sinir</span><b><i></i></b></div><div class="h-saat"><span>00:00</span><small>/ 08:00</small></div><div class="h-gos k"><em class="h-bas" title="Başhekim"></em><b><i></i></b><span>Kaos</span></div></div>
+    <div class="h-amac" hidden><strong></strong><span></span></div>
     <div class="h-kose"><button class="h-kare" data-b="ifade" aria-label="Hazır sözler"></button><button class="h-kare" data-b="dur" aria-label="Duraklat"></button></div>
     <div class="h-toast" role="status"></div><div class="h-ag" hidden></div>
     <div class="h-rehber" hidden><div class="iz"><i></i></div><p></p></div>
@@ -14,10 +15,10 @@ const Oyun = (() => {
     <div id="ifade" hidden></div>
     <div class="h-perde" hidden><h2></h2><p></p><div class="h-ayar"></div><div class="tuslar"></div></div></div></div>`;
   const q = s => kok.querySelector(s), sahne = q('#sahne'), tuval = q('#tuval'), hud = q('#hud'), pad = q('#pad'), nub = q('#nub'), act = q('#act'), cirp = q('#cirp'), care = q('#care'), tus = q('.h-tus'), toastEl = q('.h-toast'), ifadeEl = q('#ifade'), perde = q('.h-perde'), agEl = q('.h-ag'), rehber = q('.h-rehber'), kizar = q('#kizar'), ustEl = q('#ust');
-  const saat = q('.h-saat'), kG = q('.h-gos.k'), sG = q('.h-gos.s'), kI = q('.h-gos.k i'), sI = q('.h-gos.s i'), kare = b => q(`[data-b=${b}]`);
+  const saat = q('.h-saat'), saatY = q('.h-saat span'), amac = q('.h-amac'), kYazi = q('.h-gos.k span'), kG = q('.h-gos.k'), sG = q('.h-gos.s'), kI = q('.h-gos.k i'), sI = q('.h-gos.s i'), kare = b => q(`[data-b=${b}]`);
   const az = matchMedia('(prefers-reduced-motion:reduce)'), parmakli = matchMedia('(any-pointer:coarse)');
   const depo = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } };
-  const svg = ad => Simge.svg(ad); Ust.kur(ustEl);
+  const svg = ad => Simge.svg(ad); Ust.kur(ustEl); q('.h-bas').innerHTML = svg('bashekim');
 
   let S = null, C = null, mode = 'bos', role = 'doc', opt = null, view = {}, rot = false, W = 844, H = 390, u = 1, toastT = 0, toastP = 0, acc = 0, last = 0, clock = 0, gecen = 0, sars = 0, donT = 0, yavasT = 0, yukT = 0, sayT = 2, raf = 0, overAt = 0, seen = {}, sonuc = null, ringT = 0, bekle = false, engel = [], engelT = 0;
   const api = { solo, online, attract, stop, el, onEnd: null, onExit: null, onEmote: null, emote, serverEnd, get S() { return S; }, get client() { return C; }, get mode() { return mode; }, get kol() { return vektor(); }, get parmak() { return P.length; } };
@@ -193,13 +194,14 @@ const Oyun = (() => {
     for (const e of list) {
       const k = e.k; if (sahneHal === 'var') Sahne.olay(e);
       switch (e.type) {
-        case 'pts': if (doc && live) patla('+' + e.v, e.x, e.y, 100, 'puan'); break;
+        case 'kaos': // kaosu ne yükseltti, ne düşürdü: olduğu yerde yazar, çubuk da zıplar
+          if (live) { patla((e.v > 0 ? '+' : '−') + Math.abs(e.v) + ' kaos', e.x, e.y, 104, e.v > 0 === doc ? 'kotu' : 'olumlu'); kG.classList.remove('zip'); void kG.offsetWidth; kG.classList.add('zip'); } break;
         case 'talk': ses('talk'); say(S.doc, LINES.talk[e.tool], 1.1); break;
         case 'calm': ses('calm'); say(k, pick(LINES.calm[e.tool]), 1.8); if (mine(k)) To('Yatağa. 2 saniyeye kalkarsın', 1.8, 4); if (doc) titre([12, 40, 18]); break;
         case 'wrong': ses('wrong'); if (doc) vur(40, .12); if (!doc || C) say(k, pick(['Onu istemiyorum!', 'Yaa hayır!', 'Hiç anlamıyosun!'])); break;
         case 'catch': ses(doc || mine(k) ? 'yakala' : 'fix'); if (doc || mine(k)) vur(80, .28); if (mine(k)) To('Yakalandın. Çırpın, hızlı hızlı bas', 2.4, 4); else if (!doc) To(k.name + ' yakalandı. Doktoru vur, kurtar', 2, 2); break;
         case 'escape': ses('kurtul'); if (doc || mine(k)) vur(60, .3); say(k, pick(['Kaçtııım!', 'Kaygan çocuk!', 'Tutamazsın!'])); To(doc ? k.name + ' elinden kurtuldu' : mine(k) ? 'Kurtuldun, kaç!' : k.name + ' kurtuldu', 1.8, mine(k) ? 4 : 3); break;
-        case 'rage': ses('rage'); vur(90, .7); say(S.doc, 'YATAAAĞAAA!', 2.4, 2); To(doc ? 'Tepen attı. Dokunduğun çocuk yatağa kaçar' : 'Doktorun tepesi attı, kaç!', 2.8, 5); { const L = ['Kaçııın!', 'Ben bi şey yapmadım!']; for (const z of S.kids) if (L.length && !(z.calm > 0) && !(C && z.human)) say(z, L.shift(), 1.8); } break;
+        case 'rage': ses('rage'); vur(130, 1); say(S.doc, 'YATAAAĞAAA!', 2.8, 2); To(doc ? 'Tepen attı. Dokunduğun çocuk yatağa kaçar' : 'Doktorun tepesi attı, kaç!', 2.8, 5); { const L = ['Kaçııın!', 'Ben bi şey yapmadım!']; for (const z of S.kids) if (L.length && !(z.calm > 0) && !(C && z.human)) say(z, L.shift(), 1.8); } break;
         case 'shame': ses('shame'); say(S.doc, pick(['Ay… sesim çok mu çıktı?', 'Pardon çocuklar…', 'Bana bir çay lazım']), 2.4); break;
         case 'scare': ses('hit', uzak(k.x, mine(k))); if (doc || mine(k)) vur(50, .3); if (doc && e.n > 1) patla('x' + e.n, k.x, k.y, 96, 'iyi'); say(k, pick(['Tamam tamam yattım!', 'Bağırmaaa!', 'Uyuyorum bile!'])); break;
         case 'lunge': if (!(C && doc)) ses('lunge'); break;
@@ -246,7 +248,7 @@ const Oyun = (() => {
       }
     }
   }
-  function finish(r) { if (overAt) return; sonuc = r; overAt = clock || .001; release(); donT = 0; ifadeEl.hidden = care.hidden = rehber.hidden = perde.hidden = true; const win = r.win === (role === 'doc' ? 'doc' : 'kids'); Ses.music(null); Ses.play(win ? 'win' : 'lose'); toastT = 0; if (!win && !az.matches) sars = .5; toast(r.win === 'doc' ? 'Sabah oldu' : 'Servis çocukların', 3, 9); }
+  function finish(r) { if (overAt) return; sonuc = r; overAt = clock || .001; release(); donT = 0; ifadeEl.hidden = care.hidden = rehber.hidden = perde.hidden = true; const win = r.win === (role === 'doc' ? 'doc' : 'kids'); Ses.music(null); Ses.play(win ? 'win' : 'lose'); toastT = 0; if (!win && !az.matches) sars = .5; toast(r.win === 'doc' ? 'Saat 08:00, kaos dolmadı!' : 'Kaos doldu, başhekim geldi!', 3, 9); }
   function serverEnd(r) { if (mode === 'oyna') finish(r); }
 
   // Yakalanan çocuğun kartı: derdi, ipucu ve üç seçenek
@@ -265,10 +267,18 @@ const Oyun = (() => {
   // --- göstergeler ---
   let hz = {}, yakin = null; const set = (k, v, fn) => { if (hz[k] !== v) { hz[k] = v; fn(v); } };
   const IKON = { cab: 'ilac', give: 'ilac', check: 'ilac', phone: 'telefon', tea: 'cay', note: 'kalem' };
+  let basamak = 0, amacT = 0, sizT = 3, sizN = 0;
+  // Maç başında tek cümlelik amaç
+  function amacGoster() { const [a, b] = role === 'doc' ? ['Sabah 08:00’e kadar dayan', 'Kaos dolarsa başhekim gelir, gece biter'] : ['Başhekimi getirtin', 'Sabah 08:00 olmadan yaramazlıkla kaosu doldurun']; amac.children[0].textContent = a; amac.children[1].textContent = b; amac.hidden = false; void amac.offsetWidth; amac.classList.add('on'); amacT = 4.2; }
   function gosterge(dt) {
-    const m = S.t / S.cfg.dur * 480; set('saat', String(m / 60 | 0).padStart(2, '0') + ':' + (m % 60 / 10 | 0) + '0', v => { saat.textContent = v; }); set('az', S.cfg.dur - S.t < 12, v => saat.classList.toggle('az', v));
-    const c = S.chaos, d = S.doc; set('kv', Math.round(c * 2) / 200, v => { kI.style.transform = `scaleX(${v})`; }); set('ka', S.agir > 1, v => { kG.firstElementChild.textContent = v ? 'Kaos x2' : 'Kaos'; }); set('kr', c < 45 ? '' : c < 75 ? 'orta' : 'son', v => { kG.dataset.h = v; });
+    const m = S.t / S.cfg.dur * 480; set('saat', String(m / 60 | 0).padStart(2, '0') + ':' + (m % 60 / 10 | 0) + '0', v => { saatY.textContent = v; }); set('az', S.cfg.dur - S.t < 12, v => saat.classList.toggle('az', v));
+    const c = S.chaos, d = S.doc; set('kv', Math.round(c * 2) / 200, v => { kI.style.transform = `scaleX(${v})`; }); set('ka', S.agir > 1, v => { kYazi.textContent = v ? 'Kaos x2' : 'Kaos'; }); set('kr', c < 45 ? '' : c < 75 ? 'orta' : 'son', v => { kG.dataset.h = v; });
     const n = d.rage > 0 ? d.rage / (d.rageMax || 7) * 100 : d.nerve; set('sv', Math.round(Math.min(100, n) * 2) / 200, v => { sI.style.transform = `scaleX(${v})`; }); set('sr', d.rage > 0 ? 'son' : n > 60 ? 'orta' : '', v => { sG.dataset.h = v; }); set('sm', d.rage > 0, v => { Ses.rage = v; });
+    // Başhekim basamakları: oyuncu neyin yaklaştığını duyar
+    const bas = c >= 90 ? 3 : c >= 72 ? 2 : c >= 48 ? 1 : 0; if (bas > basamak && !overAt) toast((role === 'doc' ? ['Başhekim gürültüyü duydu', 'Başhekim yola çıktı, kaosu düşür', 'Başhekim kapıda! Hemen bir yaramazlık söndür'] : ['Başhekim gürültüyü duydu, devam', 'Başhekim yolda, az kaldı', 'Başhekim kapıda! Bir yaramazlık daha'])[bas - 1], 3, 4);
+    if (bas > basamak || c < [0, 40, 62, 82][basamak]) basamak = bas; set('bs', bas, v => { kG.dataset.bas = v; });
+    if (amacT > 0 && (amacT -= d.rage > 0 || overAt ? 9 : dt) <= 0) { amac.classList.remove('on'); setTimeout(() => { if (!(amacT > 0)) amac.hidden = true; }, 250); }
+    if (role === 'doc' && !overAt && (sizT -= dt) <= 0) { sizT = 1.6; const A = S.spots.filter(z => z.on); if (A.length) { const z = A[sizN++ % A.length]; patla('kaos artıyor', z.x, z.y, 74, 'sizinti'); } }
     set('kz', d.rage > 0 ? 'ofke' : c > 85 ? 'kaos' : '', v => { kizar.className = v; });
     toastT -= dt; if (toastT <= 0 && toastP) { toastP = 0; toastEl.classList.remove('on'); engelT = 0; }
     const k = S.kids[S.mi], cx = overAt ? null : C ? C.context() : role === 'doc' ? (d.pick || d.ch ? null : S.docContext()) : k.calm > 0 || k.held ? null : S.kidContext(k);
@@ -335,12 +345,12 @@ const Oyun = (() => {
   const kume = () => { const w = role === 'doc' ? 104 : 172, h = role === 'doc' ? 104 : 164, pl = view.pl / u, pr = view.pr / u, pb = view.pb / u; return { x: yerSol ? 0 : W / u - w - pr, y: H / u - h - pb, w: w + (yerSol ? pl : pr), h: h + pb }; };
 
   // --- dış arayüz ---
-  function reset(m) { mode = m; Ust.sil(); toastT = toastP = 0; toastEl.classList.remove('on'); acc = last = gecen = sars = donT = yavasT = yukT = overAt = rehT = yurudu = 0; sonuc = null; cardKey = ''; hz = {}; yakin = null; bekle = false; kizar.className = ''; hud.classList.remove('kartta'); care.hidden = cirp.hidden = act.hidden = perde.hidden = ifadeEl.hidden = agEl.hidden = rehber.hidden = true; tus.hidden = false; release(); clearInp(); inp.tap = 0; Ses.rage = false; if (!raf) raf = requestAnimationFrame(frame); }
+  function reset(m) { mode = m; Ust.sil(); toastT = toastP = 0; toastEl.classList.remove('on'); basamak = amacT = sizN = 0; sizT = 3; amac.hidden = true; amac.classList.remove('on'); kG.classList.remove('zip'); acc = last = gecen = sars = donT = yavasT = yukT = overAt = rehT = yurudu = 0; sonuc = null; cardKey = ''; hz = {}; yakin = null; bekle = false; kizar.className = ''; hud.classList.remove('kartta'); care.hidden = cirp.hidden = act.hidden = perde.hidden = ifadeEl.hidden = agEl.hidden = rehber.hidden = true; tus.hidden = false; release(); clearInp(); inp.tap = 0; Ses.rage = false; if (!raf) raf = requestAnimationFrame(frame); }
   function begin() { reset('oyna'); hud.hidden = false; kok.classList.add('oyunda'); fit(); buttons(); Ses.init(); Ses.music('oyun'); kilit(true); if (document.activeElement) document.activeElement.blur(); if (sahneHal === 'yok') olmadi(false); }
-  function solo(o) { opt = { night: 0, ch: 0, ...o }; role = opt.role; C = null; S = new Sim(opt.night, role, Date.now() & 0xffffff, { ch: opt.ch }); S.flash = 0; begin(); bekle = depo('nb-kol') !== '1'; toast(role === 'doc' ? 'Çocukları yakala, dertlerine bak' : 'İşaretli bir yere git, çıkan tuşa bas', 4.5, 2); }
+  function solo(o) { opt = { night: 0, ch: 0, ...o }; role = opt.role; C = null; S = new Sim(opt.night, role, Date.now() & 0xffffff, { ch: opt.ch }); S.flash = 0; begin(); bekle = depo('nb-kol') !== '1'; amacGoster(); }
   function online(m) {
     const again = C && mode === 'oyna'; role = m.you === 'doc' ? 'doc' : 'kid'; opt = { night: m.init.night, online: true }; C = new Client(m, x => window.Net && Net.send(x)); C.lastRecv = performance.now() / 1000; S = C.S;
-    begin(); if (!again) toast(role === 'doc' ? 'Sabaha kadar kaosu durdur' : 'İşaretli yerlere git, çıkan tuşa bas', 3.8, 2);
+    begin(); if (!again) amacGoster();
   }
   function snap(p) { if (!C || mode !== 'oyna') return; C.lastRecv = performance.now() / 1000; C.recv(p, C.lastRecv); }
   // Maça sonradan gelen ya da çıkan olunca adlar da değişsin
