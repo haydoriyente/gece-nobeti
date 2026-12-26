@@ -29,7 +29,7 @@ test('anlık durum paketi: biçim, ack ilerler, saat akar', async () => {
 });
 
 test('karanlıkta gizli çocuğun yeri doktora gitmez, çocuklara gider', { timeout: 60000 }, async () => {
-  const [, a, b] = await kur('F1', 'F2'), D = new Map(), C = new Map(); a.oh.her = m => m.t === 's' && D.set(m.T, m); b.oh.her = m => m.t === 's' && C.set(m.T, m); await basla(a, b); await Promise.all([a.oh.bekle('son', 40000), b.oh.bekle('son', 40000)]);
+  const [kod, a, b] = await kur('F1', 'F2'), D = new Map(), C = new Map(); a.oh.her = m => m.t === 's' && D.set(m.T, m); b.oh.her = m => m.t === 's' && C.set(m.T, m); await basla(a, b); await s.nesne('ODA', kod, '_karanlik'); await Promise.all([a.oh.bekle('son', 40000), b.oh.bekle('son', 40000)]);
   let gizli = 0, fark = 0, acik = 0; const son = m => m.at(-1); // paketin son alanı: gizli
   for (const [T, d] of D) { const c = C.get(T); if (!c) continue; if (!(d.dk > .5)) { assert.deepEqual(d.k, c.k); acik++; continue; } d.k.forEach((k, n) => { if (!son(c.k[n])) return; gizli++; assert.equal(k[4], 0, 'hız gizli'); if (k[0] !== c.k[n][0] || k[1] !== c.k[n][1]) fark++; }); }
   assert.ok(acik > 50); assert.ok(gizli > 5, 'karanlık yaşandı: ' + gizli); assert.ok(fark > 0, 'gerçek yer gönderilmedi'); cik(a, b);

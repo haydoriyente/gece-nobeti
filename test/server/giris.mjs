@@ -18,6 +18,7 @@ function sar(Sinif, ad) {
     alarm() { art(ad + '.istek'); art(ad + '.alarm'); return super.alarm(); }
     webSocketMessage(w, m) { art(ad + '.mesaj'); return super.webSocketMessage(w, m); }
     _oldur() { this.ctx.abort('test'); }
+    _karanlik() { this.sim.darkAt = 0; } // maç testi: elektrik erken gitsin
     async _depo() { return { v: this.ctx.storage.kv.get('u') || this.ctx.storage.kv.get('o') || this.ctx.storage.kv.get('s') || null, alarm: await this.ctx.storage.getAlarm() }; }
   }
   for (const r of RPC) if (Sinif.prototype[r]) T.prototype[r] = function (...a) {

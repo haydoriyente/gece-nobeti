@@ -48,21 +48,21 @@ Tek cümle: **düz koridorda doktor, köşede çocuk üstündür; gece sakin ba�
 
 Ölçen: `node test/oyun/denge.mjs [maç] [cift|hile|bot|tek]`. Üç düzey insan **modeli** (tepki gecikmesi, dalma, yanlış seçim) kullanır; gerçek oyuncu değildir. Gerçek kişilerle ilk 20-30 maçtan sonra yalnız `ONLINE[].heat` ayarlanmalı: büyütmek çocukları, küçültmek doktoru güçlendirir (0,07 yaklaşık 15 puan oynatır).
 
-Doktorun kazanma oranı, eski → yeni, aynı modellerle. Çiftler 80, stratejiler 40, botlu satır 50, tek kişilik 60 maç; tek hücrenin örnek hatası ±5-8 puan.
+Doktorun kazanma oranı, eski → yeni, aynı modellerle. Yeni ölçümde çiftler ve tek kişilik 60, stratejiler ve botlu satır 40 maç; tek hücrenin örnek hatası ±6-8 puan.
 
 | Doktor / çocuklar | 1. gece | 2. gece | 3. gece |
 |---|---|---|---|
-| orta / 4 orta | 33 → **63** | 21 → **71** | 43 → **54** |
-| usta / 4 usta | 46 → 65 | 44 → 75 | 59 → 50 |
-| acemi / 4 acemi | 13 → 36 | 10 → 41 | 18 → 36 |
-| orta / 4 bot | 92 → 66 | 92 → 62 | 78 → 38 |
+| orta / 4 orta | 33 → **60** | 21 → **60** | 43 → **52** |
+| usta / 4 usta | 46 → 57 | 44 → 57 | 59 → 53 |
+| acemi / 4 acemi | 13 → 35 | 10 → 38 | 18 → 38 |
+| orta / 4 bot | 92 → 68 | 92 → 63 | 78 → 43 |
 | usta, yatak başında bekler | 0 → 0 | 0 → 0 | 0 → 0 |
-| usta, tek odada durur | 40 → 43 | 28 → 38 | 68 → 13 |
-| usta, yalnız düzeltir | 55 → 18 | 43 → 33 | 65 → 23 |
-| usta, yalnız kovalar | 50 → 28 | 28 → 45 | 38 → 18 |
-| tek kişilik, acemi doktor | 100 → 100 | 100 → 87 | 100 → 60 |
-| tek kişilik, acemi çocuk (çocuk kazanır) | 65 → 82 | 75 → 55 | 100 → 45 |
+| usta, tek odada durur | 40 → 40 | 28 → 25 | 68 → 10 |
+| usta, yalnız düzeltir | 55 → 23 | 43 → 25 | 65 → 28 |
+| usta, yalnız kovalar | 50 → 28 | 28 → 28 | 38 → 18 |
+| tek kişilik, acemi doktor | 100 → 100 | 100 → 87 | 100 → 52 |
+| tek kişilik, acemi çocuk (çocuk kazanır) | 65 → 88 | 75 → 60 | 100 → 53 |
 
-Orta/orta, ilk gece: son 20 sn'ye canlı giren maç %86 → %100; o andaki kaosa bakarak sonucu bilme %72 → %64 (yazı tura %50); lider değişimi 3,4 → 7,8; finalde saniyedeki olay 1,12 → 1,68; öfkede geçen süre %23 → %15. Kovalamaca sayısı 17 → 20, orta süresi değişmedi (2,9 sn).
+Orta/orta, ilk gece: son 20 sn'ye canlı giren maç %86 → %100; o andaki kaosa bakarak sonucu bilme %72 → %60 (yazı tura %50); lider değişimi 3,4 → 7,6; finalde saniyedeki olay 1,12 → 1,68. Kovalamaca 17 → 20 kez, orta süresi 2,9 sn.
 
 Kural denetimi: `node test/oyun/kural.mjs` (bozuk durum, karanlıkta konum sızıntısı, kapı geçişi, unvanlar). Ağ tahmini: `node test/oyun/ag.mjs`.
