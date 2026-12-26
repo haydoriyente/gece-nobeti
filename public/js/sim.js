@@ -32,9 +32,9 @@ const HOMES = [{ x: 95, y: 228 }, { x: 189, y: 228 }, { x: 283, y: 228 }, { x: 9
 const ROAM = [[200, 290], [620, 300], [1060, 300], [200, 530], [620, 550], [900, 660], [1180, 540], [480, 416], [900, 416], [1190, 416], [330, 416]];
 // dark: elektriğin kendiliğinden gideceği aralık (sn). Zincir 3'e çıkarsa sigorta daha erken atar.
 const NIGHTS = [
-  { kids: 3, dur: 110, meds: [54], dark: [30, 36], calm: 9, brain: 1, sp: 180, heat: 1.7, hedef: [12, 45], heatKid: 1.22, title: 'Sakin sanılan gece' },
-  { kids: 4, dur: 130, meds: [40], dark: [80, 88], calm: 9, brain: .95, sp: 190, heat: 1.4, hedef: [18, 58], heatKid: 1.2, title: 'Dolunay' },
-  { kids: 5, dur: 150, meds: [35, 95], dark: [72, 80], calm: 8, brain: 1.1, sp: 198, heat: 1.08, hedef: [20, 60], heatKid: 1.05, title: 'Bayram öncesi' },
+  { kids: 3, dur: 110, meds: [54], dark: [30, 36], calm: 9, brain: 1, sp: 180, heat: 1.7, hedef: [12, 45], heatKid: .95, title: 'Sakin sanılan gece' },
+  { kids: 4, dur: 130, meds: [40], dark: [80, 88], calm: 9, brain: .95, sp: 190, heat: 1.3, hedef: [18, 58], heatKid: .95, title: 'Dolunay' },
+  { kids: 5, dur: 150, meds: [35, 95], dark: [72, 80], calm: 8, brain: 1.1, sp: 198, heat: .92, hedef: [20, 60], heatKid: .85, title: 'Bayram öncesi' },
 ];
 const NAMES = ['Roket', 'Pamuk', 'Zıpır', 'Fırtına', 'Bıcır'];
 // Çocuğun derdi ve ona iyi gelen yaklaşım. "avoid": kafa karıştırmasın diye yanlış şık olarak hiç çıkmaz.
@@ -54,9 +54,9 @@ const DUZELTTI = { zil: 'zili susturdu', duvar: 'duvarı sildi', oyuncak: 'oyunc
 const HIDES = [{ x: 760, y: 664 }, { x: 1094, y: 150 }, { x: 1160, y: 640 }, { x: 738, y: 214 }, { x: 130, y: 450 }, { x: 1200, y: 416 }];
 // Çevrimiçi maçta gece = zorluk. Gerçek oyuncu yatakta 2 sn kalır.
 const ONLINE = [
-  { dur: 100, meds: [24], dark: [53, 60], calm: 6, brain: .8, sp: 200, heat: 1.15, title: 'Sakin sanılan gece' },
-  { dur: 120, meds: [22, 74], dark: [50, 57], calm: 6, brain: 1, sp: 205, heat: 1.01, title: 'Dolunay' },
-  { dur: 140, meds: [20, 66, 94], dark: [48, 54], calm: 5, brain: 1.2, sp: 210, heat: .96, title: 'Bayram öncesi' },
+  { dur: 100, meds: [24], dark: [53, 60], calm: 6, brain: .8, sp: 200, heat: .92, title: 'Sakin sanılan gece' },
+  { dur: 120, meds: [22, 74], dark: [50, 57], calm: 6, brain: 1, sp: 205, heat: .86, title: 'Dolunay' },
+  { dur: 140, meds: [20, 66, 94], dark: [48, 54], calm: 5, brain: 1.2, sp: 210, heat: .86, title: 'Bayram öncesi' },
 ];
 // Gecenin üç perdesi: ilk %20 ısınma, orta bölüm (karanlık burada), son 20 sn final (yaramazlık ve düzeltme iki kat)
 const PERDE1 = .2, FINAL = 20, DARK = 11;
@@ -124,9 +124,9 @@ class Sim {
     else if (human === 'kid') { const me = opts.ch || 0; list = [{ ch: me, human: true, name: opts.name }, ...[0, 1, 2, 3, 4].filter(c => c !== me).slice(0, 3).map(ch => ({ ch }))]; }
     else list = Array.from({ length: this.cfg.kids }, (_, ch) => ({ ch }));
     this.kids = list.map((p, n) => { const i = p.ch, h = HOMES[i]; return { id: 'k' + n, i, name: p.name || NAMES[i], human: !!p.human, bot: !p.human, x: h.x, y: h.y, fx: 0, fy: 1, v: 0, need: this.newNeed(),
-      calm: 0, held: 0, wrig: 0, tapCd: 0, stun: 0, grace: on || human === 'kid' ? 2.5 : 0, pat: 9 + this.rnd() * 14, cry: 0, cryCd: 0, hid: 0, still: 0, tired: 0, dodgeT: 0, dx: 0, dy: 0, slipT: 0, sx: 0, sy: 0, zip: 0, zx: 0, zy: 0, scared: false, decoy: 0, throwCd: p.human ? .5 : 2 + this.rnd() * 3, dashT: 0, dashCd: 0, trapCd: p.human ? 1.5 : 4 + this.rnd() * 6, hizT: 0, ustu: false, dashTam: 0, atTam: 0, tuzTam: 0, gizli: false, gx: h.x, gy: h.y, gt: 0, belli: 0, kork: false, med: 0, cheek: 0, auto: '', actKey: '', actT: 0, hist: [],
+      calm: 0, held: 0, wrig: 0, tapCd: 0, stun: 0, grace: on || human === 'kid' ? 2.5 : 0, pat: 9 + this.rnd() * 14, cry: 0, cryCd: 0, hid: 0, still: 0, tired: 0, dodgeT: 0, dx: 0, dy: 0, slipT: 0, sx: 0, sy: 0, zip: 0, zx: 0, zy: 0, scared: false, decoy: 0, throwCd: p.human ? .5 : 2 + this.rnd() * 3, dashT: 0, dashCd: 0, trapCd: p.human ? 1.5 : 4 + this.rnd() * 6, hizT: 0, ustu: false, dashTam: 0, atTam: 0, tuzTam: 0, gizli: false, gx: h.x, gy: h.y, gt: 0, belli: 0, kork: false, cesaret: 0, med: 0, cheek: 0, auto: '', actKey: '', actT: 0, hist: [],
       st: { prank: 0, hit: 0, cry: 0, spit: 0, trap: 0, free: 0, esc: 0, caught: 0, near: 0, zincir: 0, sak: 0, dost: 0 }, ai: { t: 1 + n * 1.2, mode: 'idle' } }; });
-    this.spots = SPOTS.map(s => ({ ...s, on: false, prog: 0, who: 0, cd: 0, by: [] }));
+    this.spots = SPOTS.map(s => ({ ...s, on: false, yas: 0, prog: 0, who: 0, cd: 0, by: [] }));
     this.phone = { ring: 0, next: 16 }; this.tea = { ready: false, next: 22 };
     this.dark = 0; this.darkT = 0; this.darkAt = this.cfg.dark[0] + this.rnd() * (this.cfg.dark[1] - this.cfg.dark[0]); this.zincir = { n: 0, t: 0, son: null, kim: null, l: [] }; this.pz = 1; this.sdt = 1 / 60; this.anlar = []; this.egri = []; this.sonCalm = -99;
     this.quiet = 0; this.noteCd = 6; this.med = { on: false, left: 0, idx: 0 }; this.shots = [];
@@ -173,7 +173,7 @@ class Sim {
   }
   docTarget() {
     const d = this.doc; let b = null, bd = d.lungeT > 0 ? 58 : d.rage > 0 ? 56 : 48; if (this.online && d.human) bd += 5;
-    for (const k of this.kids) { if (k.calm > 0 || k.held > 0 || k.grace > 0 || k.med === 2 || (d.rage > 0 && k.kork) || (k.med === 1 && d.tray)) continue; const e = this.reach(k) + (k.hid > 0 && k.human ? 12 : 0); if (e < bd) { bd = e; b = k; } }
+    for (const k of this.kids) { if (k.calm > 0 || k.held > 0 || k.grace > 0 || (d.rage > 0 && (k.kork || k.med === 2))) continue; const e = this.reach(k) + (k.hid > 0 && k.human ? 12 : 0); if (e < bd) { bd = e; b = k; } }
     return b;
   }
   // Doktorun tek "Yap" tuşu, yakındaki işe göre değişir
@@ -308,7 +308,7 @@ class Sim {
     if (!a.job || a.re <= 0) {
       const jobs = [], mad = d.rage > 0;
       if (!mad) { const Z = this.zincir; for (const s of this.spots) if (s.on) jobs.push({ p: s, w: (s.two ? 420 : 260) + (Z.n > 1 && Z.son === s ? 110 : 0), act: 1 }); for (const q of this.traps) if (dist(q, d) < 170) jobs.push({ p: q, w: 190, act: 1, r: 52 }); }
-      for (const k of this.kids) { if (k.gizli) { if (!k.calm && this.t - k.gt < 1.5) jobs.push({ p: { x: k.gx, y: k.gy }, w: 150, k, r: 8 }); continue; } if (mad) { if (!k.calm && !k.kork) jobs.push({ p: k, w: 300, k, r: 8 }); continue; } if (k.med === 2) jobs.push({ p: k, w: 420, act: 1, r: 76 }); else if (k.med === 1 && d.tray) jobs.push({ p: k, w: 330, act: 1, r: 76 }); if (!k.calm && !(k.hid > 0 && dist(k, d) > 150)) jobs.push({ p: k, w: 230, k, r: 8 }); }
+      for (const k of this.kids) { if (k.gizli) { if (!k.calm && this.t - k.gt < 1.5) jobs.push({ p: { x: k.gx, y: k.gy }, w: 150, k, r: 8 }); continue; } if (mad) { if (!k.calm && !k.kork) jobs.push({ p: k, w: 300, k, r: 8 }); continue; } if (k.med === 2) jobs.push({ p: k, w: 420, act: 1, r: 76 }); else if (k.med === 1 && d.tray) jobs.push({ p: k, w: 330, act: 1, r: 76 }); if (!k.calm && !(k.hid > 0 && dist(k, d) > 150)) jobs.push({ p: k, w: 220 + 30 * k.cesaret, k, r: 8 }); }
       if (!mad && this.med.on && !d.tray && this.kids.some(k => k.med === 1)) jobs.push({ p: CAB, w: 420, act: 1 });
       if (!mad && this.tea.ready && d.nerve > 55) jobs.push({ p: TEA, w: 260, act: 1 });
       if (!mad && this.phone.ring > 0) jobs.push({ p: PHONE, w: 240, act: 1 });
@@ -340,7 +340,7 @@ class Sim {
     if (M.on) {
       M.left -= dt; const rest = this.kids.filter(k => k.med === 1 || k.med === 2).length;
       if (!rest) { M.on = false; d.tray = false; this.points(150, d); this.addChaos(-6); this.ev('meddone'); }
-      else if (M.left <= 0) { M.on = false; d.tray = false; this.kids.forEach(k => { k.med = 0; k.cheek = 0; }); this.addChaos(rest * 5); this.ev('medfail', { n: rest }); }
+      else if (M.left <= 0) { M.on = false; d.tray = false; this.kids.forEach(k => { k.med = 0; k.cheek = 0; }); this.addChaos(rest * 3); this.ev('medfail', { n: rest }); }
     }
     this.olaylar(dt);
     // Herkes uyuduysa bir gürültü birini uyandırır: servis hiç boş kalmaz
@@ -360,7 +360,7 @@ class Sim {
     }
     this.stepTraps(dt); this.stepShots(dt);
     // --- kaos ---
-    let leak = 0; for (const s of this.spots) if (s.on) leak += s.leak; for (const k of this.kids) { if (!k.calm) leak += .1; if (k.cry > 0 && !k.held) leak += .7; } if (this.phone.ring > 0) leak += .4;
+    let leak = 0; for (const s of this.spots) if (s.on) { s.yas += dt; leak += s.leak * (1 + Math.min(1, s.yas / 18) * .8); } else s.yas = 0; // açık kalan yaramazlık büyür for (const k of this.kids) { if (!k.calm) leak += .1; if (k.cry > 0 && !k.held) leak += .7; } if (this.phone.ring > 0) leak += .4;
     const dolu = this.chaos >= 100;
     this.chaos = Math.max(0, Math.min(100, this.chaos + (leak * this.heat() - (this.online ? .35 : .5)) * dt));
     if (!this.rescued && (this.chaos >= 85 || dolu)) { // ilk iki gecede bir kerelik can simidi
@@ -395,7 +395,8 @@ class Sim {
     const yeni = s.by.find(q => !Z.l.includes(q.id)), halka = Z.t > 0 && yeni && !Z.l.includes(oda(s)); if (Z.t <= 0) { Z.n = 0; Z.l = []; }
     if (halka || !Z.n) { Z.n++; Z.t = ZINCIR; Z.son = s; Z.kim = (yeni || k).id; Z.l.push(oda(s), ...s.by.map(q => q.id)); }
     for (const q of s.by) { q.st.prank++; if (halka) q.st.zincir = Math.max(q.st.zincir, Z.n); q.belli = 1; }
-    this.addChaos((s.two ? 9 : 4) * (halka ? 1 + .5 * (Z.n - 1) : 1) * this.agir); this.ev('prank', { s, k }); if (halka) this.ev('chain', { n: Z.n, s, k: yeni });
+    const ces = Math.max(...s.by.map(q => q.cesaret)); for (const q of s.by) q.cesaret = Math.min(3, q.cesaret + 1); // yakalanmayan çocuk cesaretlenir, yakalanınca sıfırlanır
+    this.addChaos((s.two ? 9 : 4) * (halka ? 1 + .5 * (Z.n - 1) : 1) * (1 + .35 * ces) * this.agir); this.ev('prank', { s, k }); if (halka) this.ev('chain', { n: Z.n, s, k: yeni });
     if (halka && Z.n > 2) this.an(46 + Z.n * 9, k, `${k.name} zinciri ${Z.n} halkaya çıkardı`); if (s.two && this.dark > .5) this.an(84, k, `Işıklar sönükken yastık kalesi kuruldu: ${s.by.map(q => q.name).slice(0, 2).join(' ve ')}`);
     if (this.chaos >= 100) this.an(92, k, `Son vuruş: ${k.name} ${YAPTI[s.id]} ve kaos taştı`);
   }
@@ -423,7 +424,9 @@ class Sim {
     if (d.stun > 0 || d.slipT > 0) { d.actT = 0; d.actKey = ''; return; }
     const c = !d.busy && this.docTarget();
     if (c && d.rage > 0) this.korkut(c); // bağırmak işe yarar ama kısa sürer: çocuk az uyur, ağlayarak kalkar
-    else if (c) {
+    else if (c && (c.med === 2 || (c.med === 1 && d.tray))) { // ilaç saatinde yakalamak: tepsi eldeyse ilacı verir, dil altındaysa yutturur
+      d.lungeT = 0; c.dashT = 0; c.stun = .45; if (c.med === 2) this.swallow(c); else { this.finish({ type: 'give', k: c }); c.grace = Math.max(c.grace, .5); }
+    } else if (c) {
       d.lungeT = 0; c.hid = 0; c.still = 0; d.fx = (c.x - d.x) / (dist(c, d) || 1); d.fy = (c.y - d.y) / (dist(c, d) || 1); c.held = 1; c.wrig = 0; c.actT = 0; c.dashT = 0; c.dodgeT = 0; c.slipT = 0; c.st.caught++; if (this.dark > .5) this.an(58, d, `${d.name} zifiri karanlıkta ${c.name} adlı kaçağı buldu`); this.kopar(null, c);
       d.pick = { k: c, opts: this.options(c.need), bad: [], t: 0 }; this.ev('catch', { k: c }); return;
     } else if (out === 'miss') { // ıskalamanın bedeli var; dibinden kaçan çocuk hız kazanır
@@ -450,7 +453,7 @@ class Sim {
     }
     if (k.held) { // doktorun elinde: çırpınan kurtulabilir (yalnız çevrimiçi ve çocuk modunda)
       this.body(k, inp, dt); if (!d.pick || d.pick.k !== k || this.wait) return;
-      k.wrig = Math.max(0, k.wrig + (k.bot ? dt * (.16 + this.night * .04) : (inp.tap && k.tapCd <= 0 ? .063 : 0) - dt * .08)); k.tapCd = inp.tap && k.tapCd <= 0 ? .095 : k.tapCd - dt; k.wrig = Math.min(1, k.wrig);
+      k.wrig = Math.max(0, k.wrig + (k.bot ? dt * (.16 + this.night * .04) : (inp.tap && k.tapCd <= 0 ? .063 : 0) - dt * .11)); k.tapCd = inp.tap && k.tapCd <= 0 ? .095 : k.tapCd - dt; k.wrig = Math.min(1, k.wrig);
       if (k.wrig >= 1) { this.release(k, 1.3); d.pick = null; d.stun = .5; k.st.esc++; this.addNerve(10); this.ev('escape', { k }); this.an(50, k, `${k.name} çırpına çırpına doktorun elinden sıyrıldı`); } return;
     }
     // Mızmızlanma: ilgisiz kalan çocuk ağlar, ağlama yakındakilere bulaşır
@@ -476,7 +479,7 @@ class Sim {
     else this.ev('awake', { k });
     if (k.scared) { k.scared = false; this.startCry(k, k.human ? 1.6 : 7); }
   }
-  bed(k, sec) { k.held = 0; k.wrig = 0; k.calm = k.calmMax = sec; k.cry = 0; k.hid = 0; k.still = 0; k.actT = 0; k.slipT = 0; k.dodgeT = 0; k.dashT = 0; k.hizT = 0; k.ustu = false; k.stun = 0; k.ai.mode = 'idle'; k.ai.t = .5; k.ai.np = null; if (k.human) { k.zip = .45; k.zx = k.x; k.zy = k.y; } }
+  bed(k, sec) { k.held = 0; k.wrig = 0; k.calm = k.calmMax = sec; k.cry = 0; k.hid = 0; k.still = 0; k.actT = 0; k.cesaret = 0; k.slipT = 0; k.dodgeT = 0; k.dashT = 0; k.hizT = 0; k.ustu = false; k.stun = 0; k.ai.mode = 'idle'; k.ai.t = .5; k.ai.np = null; if (k.human) { k.zip = .45; k.zx = k.x; k.zy = k.y; } }
 
   stepTraps(dt) {
     const d = this.doc;
@@ -510,9 +513,9 @@ class Sim {
   }
   startCry(k, t) { k.cry = t; k.hid = 0; this.stats.cry++; k.st.cry++; this.ev('cry', { k }); }
   treat() {
-    const c = this.doc.ch, k = c.k; this.doc.ch = null; if (!this.online) for (const q of this.kids) if (q !== k) q.grace = Math.max(q.grace, 1); // kartlar üst üste açılmasın
+    const c = this.doc.ch, k = c.k, ces = k.cesaret; this.doc.ch = null; if (!this.online) for (const q of this.kids) if (q !== k) q.grace = Math.max(q.grace, 1); // kartlar üst üste açılmasın
     this.bed(k, k.human ? BED : this.cfg.calm - (this.online ? 1 : 3) + this.rnd() * (this.online ? 2 : 6)); k.pat = 16 + this.rnd() * 14;
-    if (this.t - this.sonCalm < 7) this.an(60, this.doc, `${this.doc.name} yedi saniyede iki çocuk yatırdı`); this.sonCalm = this.t; this.stats.calm++; if (!c.miss) this.stats.first++; this.addChaos(this.online ? -7 : -8); this.addNerve(-6); this.points(100 >> c.miss, k); this.ev('calm', { k, tool: c.tool }); k.need = this.newNeed();
+    if (this.t - this.sonCalm < 7) this.an(60, this.doc, `${this.doc.name} yedi saniyede iki çocuk yatırdı`); this.sonCalm = this.t; this.stats.calm++; if (!c.miss) this.stats.first++; this.addChaos(-(this.online ? 6 : 7) - 2.5 * ces); this.addNerve(-6); this.points(100 >> c.miss, k); this.ev('calm', { k, tool: c.tool }); k.need = this.newNeed();
   }
   finish(c) {
     const d = this.doc; d.ai.job = null;
@@ -535,7 +538,7 @@ class Sim {
     // Herkese bir unvan: en belirgin huyu. Aynı unvan iki kişiye verilmez.
     const A = []; for (const p of P) { const q = p.st, ekle = (unvan, n, w, neden) => { if (n > 0) A.push({ kim: p.kim, unvan, neden, w: n * w }); };
       if (p.kim === 'doc') {
-        ekle('Nöbetin kahramanı', q.calm, 1, `${q.calm} çocuğu yatağına yolladı`); ekle('Dert ortağı', q.calm > 3 && q.first / q.calm > .8 ? q.first : 0, 1.3, `${q.first} derdi ilk seferde bildi`); ekle('Tamirat şefi', q.fix, .8, `${q.fix} yaramazlığı toparladı`);
+        ekle(this.over === 'doc' ? 'Nöbetin kahramanı' : 'Yorgun savaşçı', q.calm, 1, `${q.calm} çocuğu yatağına yolladı`); ekle('Dert ortağı', q.calm > 3 && q.first / q.calm > .8 ? q.first : 0, 1.3, `${q.first} derdi ilk seferde bildi`); ekle('Tamirat şefi', q.fix, .8, `${q.fix} yaramazlığı toparladı`);
         ekle('Servisin megafonu', q.scare > 5 ? q.scare : 0, .75, `${q.scare} çocuğu bağırarak yatırdı`); ekle('Sabır taşı', q.rage ? 0 : 12, 1, 'bir kez bile tepesi atmadı'); ekle('Terlik mıknatısı', q.hit > 9 ? q.hit : 0, .5, `${q.hit} terlik yedi`); ekle('Hava kucaklayan', q.miss > 5 ? q.miss : 0, .8, `${q.miss} kez boşluğu yakaladı`);
       } else {
         ekle('Baş belası', q.prank, 1, `${q.prank} yaramazlık yaptı`); ekle('Terlik şampiyonu', q.hit, .7, `doktoru ${q.hit} kez vurdu`); ekle('Tuzak ustası', q.trap, 1.3, `doktoru ${q.trap} kez tuzağa düşürdü`); ekle('Kurtarıcı', q.free, 2, `${q.free} arkadaşını kurtardı`); ekle('Elden kaçan', q.esc, 1.4, `doktorun elinden ${q.esc} kez kaçtı`);
@@ -544,7 +547,7 @@ class Sim {
       }
     }
     const U = new Map(), al = new Set(); for (const a of A.sort((a, b) => b.w - a.w)) if (!U.has(a.kim) && !al.has(a.unvan)) { U.set(a.kim, a); al.add(a.unvan); }
-    const unvanlar = P.map(p => { const a = U.get(p.kim); return a ? { kim: p.kim, unvan: a.unvan, neden: a.neden } : p.kim === 'doc' ? { kim: 'doc', unvan: 'Nöbetçi', neden: 'sabahı gördü, bu da bir şey' } : { kim: p.kim, unvan: 'Uslu çocuk', neden: 'hiçbir şeye karışmadı, güya' }; });
+    const unvanlar = P.map(p => { const a = U.get(p.kim); return a ? { kim: p.kim, unvan: a.unvan, neden: a.neden } : p.kim === 'doc' ? this.over === 'doc' ? { kim: 'doc', unvan: 'Nöbetçi', neden: 'sabahı gördü, bu da bir şey' } : { kim: 'doc', unvan: 'İyi niyetli nöbetçi', neden: 'elinden geleni yaptı, servis daha fazlasını' } : { kim: p.kim, unvan: 'Uslu çocuk', neden: 'hiçbir şeye karışmadı, güya' }; });
     // Gecenin yıldızı: kazanan tarafın en iyisi
     const side = P.filter(p => (p.kim === 'doc') === (this.over === 'doc')), y = side.reduce((a, b) => b.puan > a.puan ? b : a), { unvan, neden } = unvanlar.find(u => u.kim === y.kim);
     // En iyi an: kazanan tarafınki biraz öne geçer
@@ -576,7 +579,7 @@ class Sim {
   evPack(L) { return L.filter(e => e.type !== 'pts' || e.v > 0).map(e => { const o = { ...e }; if (e.k) o.k = this.kids.indexOf(e.k); if (e.s) o.s = this.spots.indexOf(e.s); if (o.x != null) { o.x = Math.round(o.x); o.y = Math.round(o.y); } return o; }); }
   docPack() {
     const p = { ...this.pack() }, lit = q => this.isikta(q); if (p.e) { p.e = this.evPack(this.events.filter(e => this.duyulur(e))); if (!p.e.length) delete p.e; }
-    p.k = p.k.map((a, n) => { const k = this.kids[n]; return k.gizli ? enc({ x: k.gx, y: k.gy, fx: 0, fy: 1, med: k.med, human: k.human, gizli: true }, KF) : a; });
+    p.k = p.k.map((a, n) => { const k = this.kids[n]; return k.gizli ? enc({ x: k.gx, y: k.gy, fx: 0, fy: 1, med: k.med, human: k.human, cesaret: k.cesaret, gizli: true }, KF) : a; });
     p.sp = p.sp.map((v, n) => this.spots[n].on || lit(this.spots[n]) ? v : v - v % 500); p.w = this.spots.map(s => lit(s) ? s.who : 0).join(''); p.tr = p.tr.filter((a, n) => lit(this.traps[n])); if (p.z) p.z = [...p.z.slice(0, 3), 0]; return p;
   }
   // Telefondaki seyirlik kopya: paketle beslenir, body() ve bağlam işlevleri aynen çalışır
@@ -597,7 +600,7 @@ class Sim {
 // [alan, ölçek]; ölçek 0 = doğru/yanlış
 const TKIND = ['araba', 'sabun', 'ordek'];
 const DF = [['x', 10], ['y', 10], ['fx', 100], ['fy', 100], ['v', 50], ['stun', 100], ['slow', 100], ['tea', 50], ['tray', 0], ['nerve', 10], ['rage', 100], ['lungeT', 100], ['lungeCd', 100], ['lx', 100], ['ly', 100], ['slipT', 100], ['sx', 100], ['sy', 100], ['hurt', 20], ['actT', 100], ['actDur', 100], ['human', 0], ['hx', 100], ['hy', 100], ['dashTam', 100], ['birak', 100]];
-const KF = [['x', 10], ['y', 10], ['fx', 100], ['fy', 100], ['v', 50], ['stun', 100], ['calm', 100], ['held', 1], ['wrig', 100], ['hid', 10], ['tired', 50], ['dodgeT', 100], ['dx', 100], ['dy', 100], ['dashT', 100], ['dashCd', 100], ['slipT', 100], ['sx', 100], ['sy', 100], ['decoy', 10], ['med', 1], ['cheek', 50], ['cry', 50], ['cryCd', 10], ['throwCd', 50], ['trapCd', 10], ['grace', 50], ['zip', 100], ['human', 0], ['hizT', 100], ['ustu', 0], ['dashTam', 100], ['gizli', 0]];
+const KF = [['x', 10], ['y', 10], ['fx', 100], ['fy', 100], ['v', 50], ['stun', 100], ['calm', 100], ['held', 1], ['wrig', 100], ['hid', 10], ['tired', 50], ['dodgeT', 100], ['dx', 100], ['dy', 100], ['dashT', 100], ['dashCd', 100], ['slipT', 100], ['sx', 100], ['sy', 100], ['decoy', 10], ['med', 1], ['cheek', 50], ['cry', 50], ['cryCd', 10], ['throwCd', 50], ['trapCd', 10], ['grace', 50], ['zip', 100], ['human', 0], ['hizT', 100], ['ustu', 0], ['dashTam', 100], ['cesaret', 1], ['gizli', 0]];
 const enc = (o, F) => F.map(([f, q]) => { const v = o[f]; return q ? Math.round(Math.max(f === 'x' || f === 'y' || f.length === 2 ? -1e6 : 0, +v || 0) * q) : v ? 1 : 0; });
 const dec = (o, a, F) => { for (let i = 0; i < F.length; i++) { const [f, q] = F[i]; if (a[i] != null) o[f] = q ? a[i] / q : !!a[i]; } };
 root.NobetSim = { Sim, WALLS, FURN, SPOTS, HOMES, NIGHTS, ONLINE, NAMES, TOOLS, CASES, TRAITS, PERKS, TRAPS, BED, HIDES, PHONE, CAB, TEA, PUDDLE, FENER, FINAL, ZINCIR, GIZLI: KF.length - 1, oda, dist, inside };

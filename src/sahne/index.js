@@ -14,7 +14,7 @@ import { Esya } from './esya.js';
 import { olay } from './olay.js';
 
 const V = new T.Vector3(), V2 = new T.Vector3(), KIZIL = new T.Color('#ff3a26'), KARA = new T.Color('#8e90a2'), SAFAK = new T.Color('#c99a86'), { sin, cos, hypot, max, min, PI } = Math;
-let BOS = { ust: 48, alt: 0, sol: 0, sag: 0 }, R = null, cv = null, D = null, W = 1, H = 1, DPR = 1, kalite = 3, kayip = false, sonMs = 0, yavas = 0;
+let BOS = { ust: 48, alt: 0, sol: 0, sag: 0 }, R = null, cv = null, D = null, W = 1, H = 1, DPR = 1, kalite = 3, kayip = false, sonMs = 0; const olc = { t: 0, n: 0, isin: 2, ilk: 0, ilkKalite: 3, bitti: false };
 const KAL = [{ dpr: 1, golge: 512 }, { dpr: 1.35, golge: 768 }, { dpr: 1.75, golge: 1024 }, { dpr: 2, golge: 1024 }];
 const KIM = [37, 71, 103, 139, 173, 211]; // ölçüm kimlikleri: kenar yumuşatması birbirine karışmaz
 const EGIM = 53 * PI / 180, FOV = 24, TEST = {};
@@ -38,8 +38,13 @@ function karakter(i) {
 }
 function kaliteAyar(n) { kalite = kis(n, 0, 3); if (!R) return; const g = D.ay.shadow, b = KAL[kalite].golge; if (g.mapSize.x !== b) { g.mapSize.set(b, b); if (g.map) { g.map.dispose(); g.map = null; } } boyutla(); }
 function boyutla() { if (!R) return; R.setPixelRatio(min(DPR, KAL[kalite].dpr)); R.setSize(W, H, false); D.kam.aspect = W / H; D.kam.updateProjectionMatrix(); ORT.uEkr.value.set(R.domElement.width, R.domElement.height); }
-// Kare süresi uzarsa kalite düşer
-function otomatik(dt) { if (TEST.kilit || !(dt > 0) || dt >= .1) return; yavas = dt > .0225 ? yavas + dt : max(0, yavas - dt * .5); if (yavas > 2.5 && kalite > 0) { yavas = 0; kaliteAyar(kalite - 1); } }
+// Kare süresi uzarsa kalite düşer. En alta inmek hiç hızlandırmadıysa sınır ekranındır (düşük güç modu 30 kare): ilk kaliteye dönülür.
+function otomatik(dt) {
+  if (TEST.kilit || olc.bitti || !(dt > 0) || dt > .5) return; olc.t += dt; olc.n++; if (olc.t < 2 || olc.n < 8) return;
+  const ort = olc.t / olc.n; olc.t = olc.n = 0; if (olc.isin > 0) { olc.isin--; return; } // ilk saniyeler ısınma sayılır
+  if (olc.ilk && kalite === 0 && ort > olc.ilk * .9 && ort < .036) { olc.bitti = true; kaliteAyar(olc.ilkKalite); return; }
+  if (ort > .0225 && kalite > 0) { if (!olc.ilk) { olc.ilk = ort; olc.ilkKalite = kalite; } kaliteAyar(kalite - 1); }
+}
 
 // Kamera: dönüş yok. Oyuncuyu yumuşak izler, servisin kenarında durur.
 function kamera(S, o, dt) {

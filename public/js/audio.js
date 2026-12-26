@@ -1,4 +1,4 @@
-// Gece nöbeti sesleri: özgün müzik, efekt ve titreşim. Dosya yok, hepsi WebAudio ile üretilir.
+// MANIGHT sesleri: özgün müzik, efekt ve titreşim. Dosya yok, hepsi WebAudio ile üretilir.
 // Akış: ilk dokunuşta bağlam açılır, çalgılar ve efektler bir kez OfflineAudioContext'te tampona yazılır,
 // oyun sırasında yalnız tampon çalınır. Böylece telefonda ses, çizimin işlemcisini yemez.
 const Ses = (() => {
@@ -131,6 +131,20 @@ const Ses = (() => {
     basla: { sure: 1.3, n: 1, v: .50, p: 3, ara: .5, kis: [.5, 1], perde: 0, yaz(K, t) { K.top(t, .12, .34, [57, 62, 65]); K.top(t + .14, .12, .34, [57, 62, 65]); K.top(t + .28, .7, .4, [50, 57, 62, 66, 69]); [74, 78, 81, 86].forEach((m, k) => K.zil(t + .28 + k * .055, m, .6, .17)); K.pof(t + .28, .5, 1.1); K.gur(t + .28, .7, .12, 4600, { q: .5 }); } },
     ifade: { sure: .24, n: 3, v: .58, p: 1, ara: .06, yaz(K, t, i) { const f = [300, 350, 260][i]; K.ton(t, [[0, f], [.07, f * 2.5]], .09, .45, { a: .006, r: .035 }); K.ton(t + .1, [[0, f * 1.5], [.06, f * 3]], .08, .28, { a: .006, r: .035 }); } },
     yakala: { sure: .55, n: 2, v: 1.07, p: 2, ara: .15, kis: [.7, .4], perde: 0, yaz(K, t, i) { K.gur(t, .1, .4, [[0, 900], [.09, 1800]], { q: 1.4, a: .03, r: .04 }); K.pof(t + .09, .5, 1.1); K.agiz(t + .12, .2, .46, [[0, 480 + i * 40], [.05, 690 + i * 50], [.2, 450]], 'ae', { a: .015, r: .09 }); K.tahta(t + .12, 69, .14, .3); K.tahta(t + .22, 74, .26, .36); } },
+    // gecenin olayları
+    karanlik: { sure: 1.5, n: 1, v: .9, p: 3, ara: 1, kis: [.42, 10], perde: 0, yaz(K, t) { // şalter atar, servis söner; karanlık boyunca müzik geri çekilir
+      K.gur(t, .03, .8, 1300, { q: 1.2 }); K.ton(t, [[0, 210], [.05, 120]], .09, .6, { a: .002 }); for (const det of [-8, 7]) K.ton(t + .06, [[0, 196], [.35, 150], [1.2, 48]], 1.2, .2, { tip: 'sawtooth', det, a: .01, r: .4, f: [[0, 1500], [.5, 700], [1.2, 160]], q: 1.1 });
+      K.gur(t + .06, .9, .16, [[0, 1900], [.9, 240]], { q: .8, a: .02, r: .5 }); K.tahta(t + .95, 62, .16, .2); K.tahta(t + 1.13, 57, .22, .18); } },
+    isik: { sure: .95, n: 1, v: .8, p: 2, ara: 1, perde: 0, yaz(K, t) { // floresan iki kez kırpışır, sonra yanar
+      for (const [x, u, v] of [[0, .05, .4], [.11, .07, .5], [.27, .5, .34]]) { K.gur(t + x, .015, v, 2600, { q: 1.5 }); K.ton(t + x, 100, u, v * .5, { tip: 'sawtooth', f: 1400, a: .004, r: u * .5 }); } K.zil(t + .29, 84, .4, .26); K.zil(t + .37, 89, .5, .24); } },
+    zincir: { sure: .62, n: 1, v: .95, p: 2, ara: .15, kis: [.75, .3], perde: 0, yaz(K, t) { // halkalar birbirine geçer; oyun her halkada tizleştirir
+      [74, 79, 83].forEach((m, k) => { K.tahta(t + k * .075, m, .16, .36); K.gur(t + k * .075, .018, .3, 3200, { q: 4 }); }); K.zil(t + .22, 86, .38, .26); K.agiz(t + .22, .2, .22, [[0, 520], [.08, 690], [.2, 610]], 'ie', { a: .015, r: .08 }); } },
+    kopar: { sure: .62, n: 1, v: 1.25, p: 2, ara: .2, perde: 0, yaz(K, t) { // tel kopar, düzen geri gelir
+      K.gur(t, .025, .8, 2400, { q: 1.5 }); K.ton(t, [[0, 1150], [.05, 700], [.2, 260]], .22, .34, { tip: 'triangle', a: .002, tit: [34, 90] }); K.pof(t + .1, .28, .9); K.zil(t + .22, 77, .2, .26); K.zil(t + .31, 81, .3, .28); } },
+    kilpayi: { sure: .46, n: 2, v: .85, p: 2, ara: .2, yaz(K, t, i) { // dipten geçen rüzgâr ve ucuz atlatma cıvıltısı
+      K.gur(t, .26, .55, [[0, 700], [.12, 2700], [.26, 900]], { q: 1.8, a: .06, r: .1 }); K.ton(t + .14, [[0, 620 + i * 60], [.08, 1240 + i * 90], [.2, 1080]], .24, .3, { tip: 'triangle', a: .01, r: .1, tit: [16, 60] }); } },
+    final: { sure: 2, n: 1, v: .52, p: 3, ara: 2, kis: [.45, 1.5], perde: 0, yanki: .16, yaz(K, t) { // saat üç kez vurur, ezgi şafağa tırmanır
+      [0, .3, .6].forEach((x, k) => { K.zil(t + x, 62, .7, .3); K.zil(t + x, 74, .4, .16); K.tahta(t + x, 50, .1, .3 + k * .04); }); [69, 74, 77, 81].forEach((m, k) => K.tahta(t + .82 + k * .075, m, .2, .3)); K.top(t + 1.13, .7, .34, [50, 57, 62, 65, 69]); K.gur(t + .84, .3, .14, [[0, 2200], [.3, 4400]], { q: .6, a: .26, r: .02 }); K.zil(t + 1.13, 86, .8, .2); } },
     win: { sure: 3, n: 1, v: .49, p: 3, ara: 1, kis: [.2, 2.2], perde: 0, yanki: .22, yaz(K, t) { // ana ezginin majör hali
       const e = .125, L = [[0, 81], [2, 80], [3, 81], [5, 78], [7, 81], [8, 86]];
       for (const [x, m] of L) { K.zil(t + x * e, m, m > 85 ? 1.6 : .45, .22); K.tahta(t + x * e, m - 12, .3, .2); }
@@ -143,7 +157,7 @@ const Ses = (() => {
       K.ton(t + 1, hz(50), .5, .16, { tip: 'triangle' }); [[2.12, 77], [2.32, 74]].forEach(([x, m]) => K.zil(t + x, m, .5, .16)); K.ton(t + 2.56, hz(50), .32, .34, { tip: 'triangle' }); K.tahta(t + 2.56, 62, .2, .22); } },
   };
   // Titreşim desenleri (ms)
-  const TITRE = { hit: 35, yakala: [18, 40, 34], kurtul: [12, 28, 22], kay: [14, 24, 14, 24, 45], rage: [50, 40, 50, 40, 170], cirp: 9, tuzak: 12, basla: 40, win: [30, 60, 30, 60, 90], lose: [90, 60, 40], davet: [25, 60, 25], thunder: 60 };
+  const TITRE = { hit: 35, karanlik: [60, 40, 20], final: [30, 50, 30], zincir: 16, kilpayi: [10, 24, 14], yakala: [18, 40, 34], kurtul: [12, 28, 22], kay: [14, 24, 14, 24, 45], rage: [50, 40, 50, 40, 170], cirp: 9, tuzak: 12, basla: 40, win: [30, 60, 30, 60, 90], lose: [90, 60, 40], davet: [25, 60, 25], thunder: 60 };
 
   // ---------- Beste ----------
   // Re minör, 48 ölçü: A (8) A' (8) B (8, fa majör ninni) A'' (8) C (8, saklambaç) B' (8). Satır = 4 ölçü, işaret = sekizlik.

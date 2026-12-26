@@ -107,19 +107,18 @@ Olay yayıcı: `Net.on(tür, fn)`, `Net.off`. `Net.ready` (Promise<boolean>: sun
 `register, recover, profile, newRecovery, logout, remove` (Promise), `social(msg)`, `createRoom(night)`, `join(code)`, `leave()`, `send(msg)` (oda soketi). Kopunca artan aralıkla yeniden bağlanır. `Net.rtt` (ms). Oda soketinden gelen her mesaj `Net.on(msg.t)` ile yayılır.
 
 ### `Oyun` (game.js)
-`Oyun.solo({role:'doc'|'kid', night, ch})`, `Oyun.online(baslaMesaji)`, `Oyun.attract(bool)` (menü arkasında bot maçı), `Oyun.stop()`, `Oyun.result` geri çağrıları: `Oyun.onEnd = sonuc => {}`, `Oyun.onExit = () => {}` (oyuncu maçtan çıktı). Oyun ekranı kendi `#oyun` öğesini doldurur, dik telefonda kendini 90° çevirir. Menüler dönmez, dik ve yatay ekrana uyum sağlar.
+`Oyun.solo({role:'doc'|'kid', night, ch})`, `Oyun.online(baslaMesaji)`, `Oyun.attract(bool)` (menü arkasında bot maçı), `Oyun.el('sag'|'sol')` (tuşların yeri; değersiz çağrı okur, `nb-el` anahtarında saklanır), `Oyun.stop()`, `Oyun.result` geri çağrıları: `Oyun.onEnd = sonuc => {}`, `Oyun.onExit = () => {}` (oyuncu maçtan çıktı). Oyun ekranı kendi `#oyun` öğesini doldurur, dik telefonda kendini 90° çevirir. Menüler dönmez, dik ve yatay ekrana uyum sağlar.
 
 `sonuc = {win:'doc'|'kids', me:'doc'|'k0'.., online:bool, night, stars, score, chaos, players:[{kim, ch, name, human, st:{...}, puan}], yildiz:{kim, unvan, neden}, tip}`
 
 ### `Simge` (simge.js, MARKA)
 - `Simge.svg(ad)` satır içi SVG; adlar: `melatonin nefes aile oyun sohbet cizelge resim ilac firlat kos agla atil tamam tuzak cirpin araba sabun ordek arti paylas arkadas ayar ses sessiz duraklat cikis tac kopyala bot doktor kalem geri` ve yaramazlık simgeleri `zil duvar oyuncak sebil yatak tv kasik kale telefon cay`.
 - `Simge.COL` tedavi renkleri. `Simge.kar(av, mood)` karakter görselinin göreli yolu: `img/kar/{0-5}-{mutlu|saskin|uyku|kizgin}.webp` (şeffaf, 320×320, SANAT üretir).
-- Eski `draw.js` ve `Ciz` geçiş bitince silinir. Geçişte `Ciz` çağrıları çalışmaya devam eder.
 
 ### `Sahne` (sahne.js, SANAT)
 Dünyayı çizer; yazı, balon, ok, ad ÇİZMEZ. S'yi okur, değiştirmez. Dünya birimi sim ile aynıdır (0-1280 × 0-720).
 - `Sahne.baslat(canvas)` → `true|false` (WebGL yoksa `false`; KONTROL bunu nazik bir iletiyle gösterir). Tekrar çağrılabilir, bağlam kaybını kendi toparlar.
-- `Sahne.boyut(w, h, dpr)`: css piksel. Dik tutulan telefonda sahne css ile 90° döndürülür; `Sahne` bunu bilmez.
+- `Sahne.boyut(w, h, dpr, {ust,alt,sol,sag})`: css piksel; son bölüm göstergelerin kapladığı kenar payı. Dik tutulan telefonda sahne css ile 90° döndürülür; `Sahne` bunu bilmez.
 - `Sahne.kare(S, {dt, clock, role:'doc'|'kid'|null, me, izle:{x,y}|null, sars:0-1, mod:'oyna'|'vitrin', sade:bool})`: bir kare çizer. `izle` kameranın izlediği nokta, `sade` azaltılmış hareket.
 - `Sahne.ekran(x, y, yukseklik)` → `{x, y, icinde}`: dünya noktasının css piksel karşılığı (balon, ad, ok için). `yukseklik` sim birimi (karakter boyu yaklaşık 75).
 - `Sahne.olay(e)`: sim olayını (`catch, hit, slip, duck, prank, fix, dash, lunge, miss, dodge, calm, land, rage...`) efekte çevirir.
@@ -127,6 +126,7 @@ Dünyayı çizer; yazı, balon, ok, ad ÇİZMEZ. S'yi okur, değiştirmez. Düny
 - `Sahne.bilgi()` → `{cagri, ucgen, ms, kalite}`.
 
 ### `Ust` (ust.js, KONTROL)
+`Ust.kur, soyle, yazi, kare, sil`. Çakışma önceliği: eylem simgesi > balon > ekran dışı oku.
 `#ust` 2B tuvali ya da HTML katmanı: konuşma balonları, adlar, "sen" işareti, hedef oku, ilerleme halkası, ekran dışı okları, `PAT!` yazıları.
 
 `S` alanları (sim ile aynı): `t, cfg.dur, human('doc'|'kid'|null), mi (kendi çocuğunun kids dizini), chaos, flash, doc{x,y,fx,fy,v,stun,slow,tea,tray,nerve,rage,lungeT,slipT,pick,ch,actT,actDur,hurt}, kids[{i(karakter),name,human,x,y,fx,fy,v,calm,held,stun,hid,tired,dodgeT,dashT,slipT,decoy,med,cheek,cry,throwCd,bot,wrig}], spots[{id,x,y,on,prog,who,two,cd}], shots[{x,y,r,kind}], traps[{id,kind,x,y,by,arm}], phone{ring}, tea{ready}, med{on}`.
@@ -150,6 +150,13 @@ Dünyayı çizer; yazı, balon, ok, ad ÇİZMEZ. S'yi okur, değiştirmez. Düny
 - Dokunma hedefi en az 44 px. Yazı en az 13 px (oyunda gerçek ekranda da). `prefers-reduced-motion` desteklenir.
 - Metinler kısa, düz, doğal Türkçe. Emoji simge olarak kullanılmaz.
 - Bitti demeden önce gerçekten çalıştırılıp ekran görüntüsüyle bakılmış olmalı.
+
+## 10b. Dokunma kuralları
+
+- Düğme olmayan her nokta yönlendirme koludur. Ölü bölge 7, tam hız 24 css piksel; ölçüler sahne ölçeğine bağlı değildir.
+- Son sürükleyen parmak kazanır, o kalkınca önceki sürer. Kart ya da mola açılınca basılı parmak unutulmaz.
+- Düğmeden başlayan 18 pikselden uzun sürükleme yöne döner. Yakalanınca ekranın her yeri çırpınma tuşudur.
+- Arayüz testleri çizmeyen bir sahne vekiliyle koşar; `sayfa(..., sahne=True)` gerçek sahneyi yükler.
 
 ## 11. MANIGHT dönüşümünde değişmeyenler
 

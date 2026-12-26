@@ -29,7 +29,7 @@ test('anlık durum paketi: biçim, ack ilerler, saat akar', async () => {
 });
 
 test('kopan oyuncuyu bot sürer, dönünce geri alır; süre geçince yeri boşalır', async () => {
-  const [kod, a, b, c] = await kur('K1', 'K2', 'K3'); const p = []; a.oh.her = m => m.t === 's' && p.push(m); await basla(a, b, c); const i = yer(a.oh.oda, b), insan = () => p.at(-1).k[i - 1].at(-1); await olana(() => p.length > 5); assert.equal(insan(), 1);
+  const [kod, a, b, c] = await kur('K1', 'K2', 'K3'); const p = []; a.oh.her = m => m.t === 's' && p.push(m); await basla(a, b, c); const i = yer(a.oh.oda, b), insan = () => p.at(-1).k[i - 1][28]; await olana(() => p.length > 5); assert.equal(insan(), 1);
   b.oh.kes(); await a.oh.bekle(m => m.t === 'oda' && m.slots[i].p?.on === 0); await olana(() => insan() === 0); await b.odaya(kod); const m = await b.oh.bekle('basla'); assert.equal(m.you, KIM[i]); assert.ok(m.tick > 0); assert.equal(m.init.kids[i - 1].name, 'K2'); await olana(() => insan() === 1); assert.equal(a.oh.oda.slots[i].p.on, 1);
   await b.oh.bekle(m => m.t === 'oda' && m.st !== 'lobi').catch(() => {}); oyna(b); clearInterval(c.surer); const j = yer(a.oh.oda, c); c.oh.kes(); await a.oh.bekle(m => m.t === 'oda' && m.slots[j].p === null, 5000).catch(e => { if (a.oh.oda.st === 'oyun') throw e; }); cik(a, b);
 });
