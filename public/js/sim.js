@@ -32,9 +32,9 @@ const HOMES = [{ x: 95, y: 228 }, { x: 189, y: 228 }, { x: 283, y: 228 }, { x: 9
 const ROAM = [[200, 290], [620, 300], [1060, 300], [200, 530], [620, 550], [900, 660], [1180, 540], [480, 416], [900, 416], [1190, 416], [330, 416]];
 // dark: elektriğin kendiliğinden gideceği aralık (sn). Zincir 3'e çıkarsa sigorta daha erken atar.
 const NIGHTS = [
-  { kids: 3, dur: 110, meds: [54], dark: [30, 36], calm: 16, brain: .6, sp: 164, heat: .5, heatKid: .45, title: 'Sakin sanılan gece' },
-  { kids: 4, dur: 130, meds: [40], dark: [80, 88], calm: 16, brain: .85, sp: 174, heat: .43, heatKid: .48, title: 'Dolunay' },
-  { kids: 5, dur: 150, meds: [35, 95], dark: [72, 80], calm: 15, brain: 1, sp: 184, heat: .36, heatKid: .52, title: 'Bayram öncesi' },
+  { kids: 3, dur: 110, meds: [54], dark: [30, 36], calm: 9, brain: 1, sp: 180, heat: 1.7, hedef: [12, 45], heatKid: 1.22, title: 'Sakin sanılan gece' },
+  { kids: 4, dur: 130, meds: [40], dark: [80, 88], calm: 9, brain: .95, sp: 190, heat: 1.4, hedef: [18, 58], heatKid: 1.2, title: 'Dolunay' },
+  { kids: 5, dur: 150, meds: [35, 95], dark: [72, 80], calm: 8, brain: 1.1, sp: 198, heat: 1.08, hedef: [20, 60], heatKid: 1.05, title: 'Bayram öncesi' },
 ];
 const NAMES = ['Roket', 'Pamuk', 'Zıpır', 'Fırtına', 'Bıcır'];
 // Çocuğun derdi ve ona iyi gelen yaklaşım. "avoid": kafa karıştırmasın diye yanlış şık olarak hiç çıkmaz.
@@ -54,9 +54,9 @@ const DUZELTTI = { zil: 'zili susturdu', duvar: 'duvarı sildi', oyuncak: 'oyunc
 const HIDES = [{ x: 760, y: 664 }, { x: 1094, y: 150 }, { x: 1160, y: 640 }, { x: 738, y: 214 }, { x: 130, y: 450 }, { x: 1200, y: 416 }];
 // Çevrimiçi maçta gece = zorluk. Gerçek oyuncu yatakta 2 sn kalır.
 const ONLINE = [
-  { dur: 100, meds: [24], dark: [53, 60], calm: 6, brain: .8, sp: 200, heat: 1.02, title: 'Sakin sanılan gece' },
-  { dur: 120, meds: [22, 74], dark: [50, 57], calm: 6, brain: 1, sp: 205, heat: .86, title: 'Dolunay' },
-  { dur: 140, meds: [20, 66, 94], dark: [48, 54], calm: 5, brain: 1.2, sp: 210, heat: .78, title: 'Bayram öncesi' },
+  { dur: 100, meds: [24], dark: [53, 60], calm: 6, brain: .8, sp: 200, heat: 1.15, title: 'Sakin sanılan gece' },
+  { dur: 120, meds: [22, 74], dark: [50, 57], calm: 6, brain: 1, sp: 205, heat: 1.01, title: 'Dolunay' },
+  { dur: 140, meds: [20, 66, 94], dark: [48, 54], calm: 5, brain: 1.2, sp: 210, heat: .96, title: 'Bayram öncesi' },
 ];
 // Gecenin üç perdesi: ilk %20 ısınma, orta bölüm (karanlık burada), son 20 sn final (yaramazlık ve düzeltme iki kat)
 const PERDE1 = .2, FINAL = 20, DARK = 11;
@@ -139,11 +139,11 @@ class Sim {
   rnd() { this.seed = (this.seed + 0x6D2B79F5) | 0; let t = Math.imul(this.seed ^ this.seed >>> 15, 1 | this.seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   ev(type, o) { this.events.push(Object.assign({ type }, o)); }
   clearEvents() { this.events.length = 0; }
+  // Kaosun ne kadar hızlı büyüdüğü. Gizli dengeleyici: beklenen eğrinin gerisinde kalan taraf destek alır, sonuç son saniyelere kadar açık kalır.
+  // Son 20 puan zor gelir: bitirmek için zincir, kale ya da final gerekir.
   heat() {
-    if (this.human === 'doc') { const goal = 14 + (10 + 10 * this.night) * this.t / this.cfg.dur, u = Math.max(-1, Math.min(1, (this.chaos - goal) / 30)); return this.cfg.heat * (u < 0 ? 1 - u * (.6 + .5 * this.night) : 1 - u * .3); }
-    if (!this.online) return this.human === 'kid' ? this.cfg.heatKid : this.cfg.heat;
-    // Gizli dengeleyici: geride kalan taraf biraz destek alır, maç son saniyeye kadar açık kalır
-    const goal = 20 + 58 * this.t / this.cfg.dur, u = Math.max(-1, Math.min(1, (this.chaos - goal) / 30)); return this.cfg.heat * (1 - u * 0.75) * (this.chaos > 80 ? 1 - 0.5 * (this.chaos - 80) / 20 : 1); // son 20 puan zor gelir: bitirmek için zincir, kale ya da final gerekir
+    const c = this.cfg, [a, b] = this.human === 'doc' ? c.hedef : [20, 58], u = Math.max(-1, Math.min(1, (this.chaos - a - b * this.t / c.dur) / 30));
+    return (this.human === 'kid' ? c.heatKid : c.heat) * (1 - u * .75) * (this.chaos > 80 ? 1 - (this.chaos - 80) / 40 : 1);
   }
   addChaos(v) { if (v > 0) v *= this.heat(); this.chaos = Math.max(0, Math.min(100, this.chaos + v)); }
   points(v, p) { if (v > 0) { this.combo = this.comboT > 0 ? Math.min(5, this.combo + 1) : 1; this.comboT = 7; v *= 1 + (this.combo - 1) * .25; } v = Math.round(v / 5) * 5; this.score = Math.max(0, this.score + v); this.ev('pts', { v, x: p.x, y: p.y }); }

@@ -57,7 +57,7 @@ export class Doktor {
   constructor(p) { this.p = p; this.pt = 0; this.dal = 0; this.re = 0; this.g = new Gecik(p.gec); this.son = {}; }
   adim(S, dt) {
     const d = S.doc, p = this.p; this.dal -= dt; this.re -= dt;
-    const K = this.g.gor(S.kids.map(k => ({ k, id: k.id, x: k.gizli ? null : k.x, y: k.y, fx: k.fx * k.v, fy: k.fy * k.v, calm: k.calm, grace: k.grace, hid: k.hid, cry: k.cry, med: k.med })), dt);
+    const K = this.g.gor(S.kids.map(k => ({ k, id: k.id, x: k.gizli ? null : k.x, y: k.y, fx: k.fx * k.v, fy: k.fy * k.v, calm: k.calm, grace: k.grace, hid: k.hid, ces: k.cesaret || 0, cry: k.cry, med: k.med })), dt);
     if (d.pick) { this.dal = p.dal; this.j = null; this.pt += dt; if (this.pt < p.secim) return {}; this.pt = 0; const o = d.pick.opts.filter(x => !d.pick.bad.includes(x)), c = rnd() < p.dogru ? d.pick.k.need : o[rnd() * o.length | 0]; return { pick: d.pick.opts.indexOf(c) }; }
     this.pt = 0; if (d.ch) return {}; if (this.dal > 0 && !(d.rage > 0)) return {};
     for (const q of K) if (q.x != null) this.son[q.id] = { x: q.x, y: q.y, t: S.t };
@@ -66,8 +66,8 @@ export class Doktor {
       this.re = .35 + p.gec; const J = [];
       for (const q of K) {
         const gor = q.x != null, yer = gor ? q : this.son[q.id]; if (q.calm > 0 || q.grace > .8 || !yer || !gor && S.t - yer.t > 2.5) continue;
-        if (q.med === 2 && !mad) J.push({ p: yer, id: q.id, w: 400, act: 76 }); else if (q.med === 1 && d.tray && !mad) J.push({ p: yer, id: q.id, w: 330, act: 76 });
-        else if (!(q.hid > 0 && uz(yer, d) > 200) && !p.tamirci) J.push({ p: yer, id: q.id, w: 260 + (q.cry > 0 ? 50 : 0), av: 1 });
+        if (q.med === 2 && !mad) J.push({ p: yer, id: q.id, w: 400, act: 76, av: 1 }); else if (q.med === 1 && d.tray && !mad) J.push({ p: yer, id: q.id, w: 330, act: 76, av: 1 });
+        else if (!(q.hid > 0 && uz(yer, d) > 200) && !p.tamirci) J.push({ p: yer, id: q.id, w: 250 + (q.cry > 0 ? 40 : 0) + q.ces * 45 * p.onle, av: 1 });
       }
       if (!mad) {
         if (!p.avci) for (const q of S.spots) if (q.on) J.push({ p: q, id: q.id, w: 320 * p.is + (S.zincir && S.zincir.n > 1 && S.zincir.son === q ? 80 * p.onle : 0), act: 40 });
