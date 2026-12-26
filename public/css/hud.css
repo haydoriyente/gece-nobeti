@@ -23,6 +23,7 @@
 /* Üst: sinir, saat, kaos */
 .h-ust{position:absolute;left:50%;top:var(--pt,4px);transform:translateX(-50%);display:flex;align-items:center;gap:12px;height:32px;padding:0 14px;border-radius:16px;background:var(--cam)}
 .h-saat{font:400 17px/1 var(--baslik);font-variant-numeric:tabular-nums;min-width:58px;text-align:center}
+.h-saat{display:flex;white-space:nowrap;align-items:baseline;justify-content:center;gap:5px}.h-saat small{font:600 13px/1 var(--metin);color:var(--yazi2)}
 .h-saat.az{color:var(--v)}
 .h-gos{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--yazi2)}
 .h-gos.s{flex-direction:row}.h-gos.k{flex-direction:row-reverse}
@@ -30,6 +31,16 @@
 .h-gos i{display:block;height:100%;border-radius:3px;background:var(--yazi);transform:scaleX(0);transform-origin:0 50%;transition:transform .15s linear,background .2s}
 .h-gos[data-h=orta] i{background:var(--v)}.h-gos[data-h=son] i{background:var(--kotu)}
 .h-gos[data-h=orta],.h-gos[data-h=son]{color:var(--yazi)}.h-gos[data-h=son] span{animation:h-nefes .5s infinite alternate}
+
+.h-gos.k b{width:98px;height:9px;border-radius:5px}
+/* Çubuğun ucunda bekleyen başhekim: kaos doldukça uyanır */
+.h-bas{display:grid;place-items:center;width:26px;height:26px;margin:0 -8px 0 -2px;border-radius:50%;background:#ffffff1f;color:var(--yazi2);transition:background .2s,color .2s}.h-bas svg{width:20px;height:20px}
+.h-gos[data-bas="1"] .h-bas{background:#ffc56b40;color:var(--v)}.h-gos[data-bas="2"] .h-bas{background:var(--v);color:var(--vy)}.h-gos[data-bas="3"] .h-bas{background:var(--kotu);color:#2a0508;animation:h-titre .22s infinite alternate}
+@keyframes h-titre{from{transform:rotate(-9deg) scale(1.1)}to{transform:rotate(9deg) scale(1.22)}}
+.h-gos.zip b{animation:h-zip .35s}@keyframes h-zip{40%{transform:scale(1.10,1.7)}}
+/* Maç başında amaç */
+.h-amac{position:absolute;left:50%;bottom:var(--pb,14px);transform:translate(-50%,8px) scale(.96);opacity:0;transition:.22s;text-align:center;background:#0e1126e0;padding:12px 26px 14px;border-radius:20px;white-space:nowrap}
+.h-amac.on{opacity:1;transform:translate(-50%,0)}.h-amac strong{display:block;font:400 25px/1.2 var(--baslik);color:var(--v)}.h-amac span{display:block;margin-top:3px;font-size:16px;font-weight:700}
 
 .h-kose{position:absolute;right:calc(var(--pr,14px) - 4px);top:calc(var(--pt,4px) - 2px);display:flex;gap:2px}
 .h-kare{width:44px;height:44px;display:grid;place-items:center;position:relative}
@@ -48,12 +59,12 @@
 #nub{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;background:#e8ebfacc;will-change:transform}
 
 /* Nasıl yürünür: ilk oyunda, oyuncu yürüyene kadar */
-.h-rehber{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px}
+.h-rehber{position:absolute;left:50%;bottom:34%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px}
 .h-rehber p{margin:0;background:var(--cam);padding:9px 18px;border-radius:19px;font-size:16px;font-weight:700;white-space:nowrap}
 .h-rehber .iz{width:132px;height:46px;border-radius:23px;background:linear-gradient(90deg,#e8ebfa08,#e8ebfa3d);position:relative}
 .h-rehber .iz i{position:absolute;left:2px;top:2px;width:42px;height:42px;border-radius:50%;background:#e8ebfae6;animation:h-surukle 1.7s cubic-bezier(.45,0,.2,1) infinite}
 @keyframes h-surukle{0%{transform:scale(1.25);opacity:0}15%{transform:none;opacity:1}70%{transform:translateX(86px);opacity:1}90%,to{transform:translateX(86px) scale(1.2);opacity:0}}
-#hud[data-rol=doc] .h-rehber{bottom:18%}
+
 
 /* Eylem tuşları. Sol elde tüm küme aynalanır (direction:rtl). */
 .h-tus{position:absolute;right:var(--pr,14px);bottom:var(--pb,14px);width:172px;height:164px;direction:ltr}
@@ -156,3 +167,7 @@
 @keyframes h-puan{from{transform:translate(-50%,0)}to{transform:translate(-50%,-130%)}}
 
 @media (prefers-reduced-motion:reduce){#hud *,#ust *,#kizar{animation:none!important;transition:none!important}}
+
+.u-yazi[data-tur=kotu] b{font-size:19px;color:#ff7a6e;animation:h-puan 1.1s both}.u-yazi[data-tur=olumlu] b{font-size:19px;color:#7fe9c4;animation:h-puan 1.1s both}.u-yazi[data-tur=sizinti] b{font:700 13px/1 var(--metin);color:#ff9a8f;animation:h-puan 1.1s both}
+.u-balon.bagir{font-size:23px;padding:8px 18px;border-radius:18px}.u-balon.bagir span{display:inline-block;animation:h-bagir .1s infinite alternate}@keyframes h-bagir{from{transform:rotate(-1.5deg) scale(1)}to{transform:rotate(1.5deg) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.h-bas,.u-balon.bagir span,.h-gos.zip b{animation:none!important}}

@@ -145,7 +145,8 @@ class Sim {
     const c = this.cfg, [a, b] = this.human === 'doc' ? c.hedef : [20, 58], u = Math.max(-1, Math.min(1, (this.chaos - a - b * this.t / c.dur) / 30));
     return (this.human === 'kid' ? c.heatKid : c.heat) * (1 - u * .75) * (this.chaos > 80 ? 1 - (this.chaos - 80) / 40 : 1);
   }
-  addChaos(v) { if (v > 0) v *= this.heat(); this.chaos = Math.max(0, Math.min(100, this.chaos + v)); }
+  // o: değişimin olduğu yer; ekranda "+5 kaos" diye görünür. k: karanlıkta gizliyse doktora gitmez
+  addChaos(v, o, k) { if (v > 0) v *= this.heat(); const e = this.chaos; this.chaos = Math.max(0, Math.min(100, this.chaos + v)); const f = Math.round(this.chaos - e); if (o && f) this.ev('kaos', { x: o.x, y: o.y, v: f, ...(k ? { k } : {}) }); }
   points(v, p) { if (v > 0) { this.combo = this.comboT > 0 ? Math.min(5, this.combo + 1) : 1; this.comboT = 7; v *= 1 + (this.combo - 1) * .25; } v = Math.round(v / 5) * 5; this.score = Math.max(0, this.score + v); this.ev('pts', { v, x: p.x, y: p.y }); }
 
   newNeed() { let n; do n = Math.floor(this.rnd() * CASES.length); while (n === this.last); this.last = n; return n; }
@@ -332,22 +333,22 @@ class Sim {
     }
     this.t += dt; this.comboT -= dt;
     // --- gece olayları ---
-    if (this.phone.ring > 0) { this.phone.ring -= dt; if (this.phone.ring <= 0) { this.addChaos(5); this.phone.next = this.t + 22; this.ev('say', { who: 'doc', text: 'Kim aradı acaba…' }); } }
+    if (this.phone.ring > 0) { this.phone.ring -= dt; if (this.phone.ring <= 0) { this.addChaos(5, PHONE); this.phone.next = this.t + 22; this.ev('say', { who: 'doc', text: 'Kim aradı acaba…' }); } }
     else if (this.t > this.phone.next) { this.phone.ring = 14; this.phone.next = 1e9; this.ev('phone'); }
     if (!this.tea.ready && this.t > this.tea.next) { this.tea.ready = true; this.ev('tea'); }
     const M = this.med;
     if (!M.on && M.idx < this.cfg.meds.length && this.t > this.cfg.meds[M.idx] && this.darkT <= 0 && this.perde < 3) { M.on = true; M.left = this.online ? 26 : 34; M.idx++; this.kids.forEach(k => k.med = 1); this.ev('med'); }
     if (M.on) {
       M.left -= dt; const rest = this.kids.filter(k => k.med === 1 || k.med === 2).length;
-      if (!rest) { M.on = false; d.tray = false; this.points(150, d); this.addChaos(-6); this.ev('meddone'); }
-      else if (M.left <= 0) { M.on = false; d.tray = false; this.kids.forEach(k => { k.med = 0; k.cheek = 0; }); this.addChaos(rest * 3); this.ev('medfail', { n: rest }); }
+      if (!rest) { M.on = false; d.tray = false; this.points(150, d); this.addChaos(-6, d); this.ev('meddone'); }
+      else if (M.left <= 0) { M.on = false; d.tray = false; this.kids.forEach(k => { k.med = 0; k.cheek = 0; }); this.addChaos(rest * 3, d); this.ev('medfail', { n: rest }); }
     }
     this.olaylar(dt);
     // Herkes uyuduysa bir gürültü birini uyandırır: servis hiç boş kalmaz
     this.noteCd -= dt; this.quiet = this.kids.every(k => k.calm > 0) ? this.quiet + dt : 0;
     if (this.quiet > 4) { this.quiet = 0; const k = this.kids.reduce((a, b) => b.calm < a.calm ? b : a); k.calm = Math.min(k.calm, .4); this.ev('thunder', { k, n: Math.floor(this.rnd() * 3) }); }
     // Sinir: yavaşça iner, yanında ağlayan varsa artar
-    if (d.rage > 0) { d.rage -= dt; if (d.rage <= 0) { d.rage = 0; d.nerve = 12; d.slow = 2; this.addChaos(3); this.ev('shame'); } }
+    if (d.rage > 0) { d.rage -= dt; if (d.rage <= 0) { d.rage = 0; d.nerve = 12; d.slow = 2; this.addChaos(3, d); this.ev('shame'); } }
     else { d.nerve = Math.max(0, d.nerve - dt * .35); for (const k of this.kids) if (k.cry > 0 && !k.held && dist(k, d) < 140) this.addNerve(dt * 1.8); }
     this.stepDoc(dt, d.bot ? this.botDoc(dt) : IN.doc || {});
     // --- çocuklar ---
@@ -400,7 +401,7 @@ class Sim {
     if (halka || !Z.n) { Z.n++; Z.t = ZINCIR; Z.son = s; Z.kim = (yeni || k).id; Z.l.push(oda(s), ...s.by.map(q => q.id)); }
     for (const q of s.by) { q.st.prank++; if (halka) q.st.zincir = Math.max(q.st.zincir, Z.n); q.belli = 1; }
     const ces = Math.max(...s.by.map(q => q.cesaret)); for (const q of s.by) q.cesaret = Math.min(3, q.cesaret + 1); // yakalanmayan çocuk cesaretlenir, yakalanınca sıfırlanır
-    this.addChaos((s.two ? 9 : 4) * (halka ? 1 + .5 * (Z.n - 1) : 1) * (1 + .35 * ces) * this.agir); this.ev('prank', { s, k }); if (halka) this.ev('chain', { n: Z.n, s, k: yeni });
+    this.addChaos((s.two ? 9 : 4) * (halka ? 1 + .5 * (Z.n - 1) : 1) * (1 + .35 * ces) * this.agir, s, k); this.ev('prank', { s, k }); if (halka) this.ev('chain', { n: Z.n, s, k: yeni });
     if (halka && Z.n > 2) this.an(46 + Z.n * 9, k, `${k.name} zinciri ${Z.n} halkaya çıkardı`); if (s.two && this.dark > .5) this.an(84, k, `Işıklar sönükken yastık kalesi kuruldu: ${s.by.map(q => q.name).slice(0, 2).join(' ve ')}`);
     if (this.chaos >= 100) this.an(92, k, `Son vuruş: ${k.name} ${YAPTI[s.id]} ve kaos taştı`);
   }
@@ -410,7 +411,7 @@ class Sim {
   an(p, o, metin) { this.anlar.push({ p: p + (o.human ? 8 : 0) + (this.perde === 3 ? 10 : 0), kim: o.id, t: this.t, metin }); if (this.anlar.length > 24) this.anlar.sort((a, b) => b.p - a.p).length = 12; }
 
   korkut(c) {
-    const d = this.doc; this.bed(c, c.bot ? (this.online ? 5 : 9) : BED); c.scared = true; c.kork = true; d.korku++; this.stats.scare++; this.addChaos(-2 - d.korku); this.points(20 * d.korku, c); this.ev('scare', { k: c, n: d.korku });
+    const d = this.doc; this.bed(c, c.bot ? (this.online ? 5 : 9) : BED); c.scared = true; c.kork = true; d.korku++; this.stats.scare++; this.addChaos(-2 - d.korku, d); this.points(20 * d.korku, c); this.ev('scare', { k: c, n: d.korku });
     if (this.kids.every(k => k.kork || k.calm > 0)) { d.rage = Math.min(d.rage, .6); if (d.korku > 3) this.an(82, d, `${d.name} tek bağırışta bütün servisi yatırdı`); } // herkes bir kez korkar, sonra öfke söner
   }
 
@@ -448,7 +449,7 @@ class Sim {
   stepKid(k, dt, inp) {
     const d = this.doc; k.throwCd -= dt; k.decoy -= dt; k.grace -= dt; k.trapCd -= dt; k.cryCd -= dt; k.atTam = inp.throw ? TAMPON : k.atTam - dt; k.tuzTam = inp.trap ? TAMPON : k.tuzTam - dt; if (k.hid > 0) k.st.sak += dt;
     if (this.online) { k.hist.push(k.x, k.y); if (k.hist.length > 6) k.hist.splice(0, 2); }
-    if (k.med === 2) { k.cheek -= dt; if (k.cheek <= 0) { k.med = 1; this.stats.spit++; k.st.spit++; this.addChaos(5); this.addNerve(12); this.ev('spit', { k }); } }
+    if (k.med === 2) { k.cheek -= dt; if (k.cheek <= 0) { k.med = 1; this.stats.spit++; k.st.spit++; this.addChaos(5, k, k); this.addNerve(12); this.ev('spit', { k }); } }
     if (k.calm > 0) {
       this.body(k, inp, dt); k.calm -= dt; const h = HOMES[k.i];
       if (k.zip > 0) { k.zip = Math.max(0, k.zip - dt); const p = 1 - k.zip / .45, e = p * p * (3 - 2 * p); k.x = k.zx + (h.x - k.zx) * e; k.y = k.zy + (h.y - k.zy) * e; k.v = 1; }
@@ -494,7 +495,7 @@ class Sim {
         if (q.kind === 'sabun') { if (!q.used) { q.used = 1; q.left = Math.min(q.left, 7); own && own.st.trap++; this.stats.trap++; this.addNerve(8); this.ev('sabun', { k: own }); } return true; }
         if (own && this.kids.some(k => !k.calm && !k.held && dist(k, d) < 170)) this.an(56, own, `${own.name} tuzağı öyle bir yere koydu ki doktor kovalarken bastı`);
         if (q.kind === 'araba') { hit(d); d.lungeT = 0; } else { d.stun = .4; d.tea = 0; if (d.tray) { d.tray = false; } }
-        d.actT = 0; d.auto = ''; own && own.st.trap++; this.stats.trap++; this.addNerve(13); this.addChaos(2); this.ev(q.kind === 'araba' ? 'slip' : 'duck', { x: q.x, y: q.y, who: 'doc', k: own }); return false;
+        d.actT = 0; d.auto = ''; own && own.st.trap++; this.stats.trap++; this.addNerve(13); this.addChaos(2, d); this.ev(q.kind === 'araba' ? 'slip' : 'duck', { x: q.x, y: q.y, who: 'doc', k: own }); return false;
       }
       if (q.kind === 'araba') for (const k of this.kids) if (k.id !== q.by && !k.calm && !k.held && !(k.hid > 0) && !(k.dodgeT > 0) && k.slipT <= 0 && k.v > .3 && dist(q, k) < 24) { hit(k); if (own) own.st.dost++; this.ev('slip', { x: q.x, y: q.y, who: k.id, k: own }); return false; }
       return true;
@@ -509,7 +510,7 @@ class Sim {
         if (d.rage > 0) { L.ev('land', { x: o.x, y: o.y, kind: o.kind }); return false; }
         // Elindeki çocuğu ilk isabet gevşetir, çırpınma ya da ikinci isabet kurtarır
         const h = d.pick; if (h) { h.k.wrig += .6; if (h.k.wrig >= 1) { L.release(h.k, .9); d.pick = null; if (o.by !== h.k) { o.by.st.free++; this.an(66, o.by, `${o.by.name} terliği tam isabet attı, ${h.k.name} doktorun elinden kurtuldu`); } L.ev('cut', { k: h.k, by: o.by.id }); } }
-        if (!d.pick && !d.ch) d.stun = .5; d.hurt = d.pick ? 1.2 : 2.6; d.actT = 0; d.auto = ''; L.combo = 0; L.stats.hit++; o.by.st.hit++; L.addChaos(3); L.addNerve(12); L.ev('hit', { x: d.x, y: d.y, who: 'doc', kind: o.kind }); return false;
+        if (!d.pick && !d.ch) d.stun = .5; d.hurt = d.pick ? 1.2 : 2.6; d.actT = 0; d.auto = ''; L.combo = 0; L.stats.hit++; o.by.st.hit++; L.addChaos(3, d); L.addNerve(12); L.ev('hit', { x: d.x, y: d.y, who: 'doc', kind: o.kind }); return false;
       }
       for (const k of L.kids) if (k !== o.by && !k.calm && !(k.hid > 0) && !(k.dodgeT > 0) && !k.held && dist(o, k) < 28) { k.stun = .7; o.by.st.dost++; L.addChaos(2); L.ev('hit', { x: k.x, y: k.y, who: k.id, kind: o.kind }); if (k.bot) { k.ai.mode = 'idle'; k.ai.t = .1; k.throwCd = Math.min(k.throwCd, .8); } return false; }
       return true;
@@ -519,22 +520,22 @@ class Sim {
   treat() {
     const c = this.doc.ch, k = c.k, ces = k.cesaret; this.doc.ch = null; if (!this.online) for (const q of this.kids) if (q !== k) q.grace = Math.max(q.grace, 1); // kartlar üst üste açılmasın
     this.bed(k, k.human ? BED : this.cfg.calm - (this.online ? 1 : 3) + this.rnd() * (this.online ? 2 : 6)); k.pat = 16 + this.rnd() * 14;
-    if (this.t - this.sonCalm < 7) this.an(60, this.doc, `${this.doc.name} yedi saniyede iki çocuk yatırdı`); this.sonCalm = this.t; this.stats.calm++; if (!c.miss) this.stats.first++; this.addChaos(-(this.online ? 6 : 7) - 2.5 * ces); this.addNerve(-6); this.points(100 >> c.miss, k); this.ev('calm', { k, tool: c.tool }); k.need = this.newNeed();
+    if (this.t - this.sonCalm < 7) this.an(60, this.doc, `${this.doc.name} yedi saniyede iki çocuk yatırdı`); this.sonCalm = this.t; this.stats.calm++; if (!c.miss) this.stats.first++; this.addChaos(-(this.online ? 6 : 7) - 2.5 * ces, this.doc); this.addNerve(-6); this.points(100 >> c.miss, k); this.ev('calm', { k, tool: c.tool }); k.need = this.newNeed();
   }
   finish(c) {
     const d = this.doc; d.ai.job = null;
     if (c.type === 'note') { this.noteCd = 7; this.addNerve(-10); this.points(40, d); this.ev('note'); }
-    if (c.type === 'fix') { if (this.chaos > 86) this.an(48 + this.chaos / 3, d, `Kaos ${Math.round(this.chaos)} iken ${d.name} ${DUZELTTI[c.s.id]}`); c.s.on = false; c.s.cd = 9; this.stats.fix++; this.addChaos(-3 * this.agir); this.points(50, d); this.ev('fix', { s: c.s }); this.kopar(c.s); }
+    if (c.type === 'fix') { if (this.chaos > 86) this.an(48 + this.chaos / 3, d, `Kaos ${Math.round(this.chaos)} iken ${d.name} ${DUZELTTI[c.s.id]}`); c.s.on = false; c.s.cd = 9; this.stats.fix++; this.addChaos(-3 * this.agir, c.s); this.points(50, d); this.ev('fix', { s: c.s }); this.kopar(c.s); }
     if (c.type === 'trap') { this.traps = this.traps.filter(q => q !== c.q); this.points(30, d); this.addNerve(-3); this.ev('clean', { x: c.q.x, y: c.q.y }); }
     if (c.type === 'cab') { d.tray = true; this.ev('tray'); }
-    if (c.type === 'phone') { this.phone.ring = 0; this.phone.next = this.t + 26 + this.rnd() * 10; this.addChaos(-2); this.points(60, d); this.ev('answer'); }
+    if (c.type === 'phone') { this.phone.ring = 0; this.phone.next = this.t + 26 + this.rnd() * 10; this.addChaos(-2, PHONE); this.points(60, d); this.ev('answer'); }
     if (c.type === 'tea') { this.tea.ready = false; this.tea.next = this.t + 34; d.tea = 8; this.addNerve(-40); this.ev('sip'); }
     if (c.type === 'give') {
       const k = c.k; if (!k.calm && (!k.bot || this.rnd() < .34 + this.night * .08)) { k.med = 2; k.cheek = 6; k.ai.t = 0; this.ev('cheek', { k }); } else this.swallow(k);
     }
     if (c.type === 'check') this.swallow(c.k);
   }
-  swallow(k) { k.grace = Math.max(k.grace, 1.2); k.med = 3; k.cheek = 0; this.stats.med++; this.addChaos(-3); this.points(70, k); this.ev('swallow', { k }); }
+  swallow(k) { k.grace = Math.max(k.grace, 1.2); k.med = 3; k.cheek = 0; this.stats.med++; this.addChaos(-3, this.doc); this.points(70, k); this.ev('swallow', { k }); }
 
   result() {
     const s = this.stats, P = [{ kim: 'doc', ch: 5, name: this.doc.name, human: this.doc.human, st: { ...s }, puan: s.calm * 100 + s.first * 50 + s.fix * 40 + s.med * 50 + s.scare * 20 }];
@@ -580,7 +581,7 @@ class Sim {
     if (this.events.length) p.e = this.evPack(this.events);
     this.pk = { at: this.t, p }; return p;
   }
-  evPack(L) { return L.filter(e => e.type !== 'pts' || e.v > 0).map(e => { const o = { ...e }; if (e.k) o.k = this.kids.indexOf(e.k); if (e.s) o.s = this.spots.indexOf(e.s); if (o.x != null) { o.x = Math.round(o.x); o.y = Math.round(o.y); } return o; }); }
+  evPack(L) { return L.filter(e => e.type !== 'pts').map(e => { const o = { ...e }; if (e.k) o.k = this.kids.indexOf(e.k); if (e.s) o.s = this.spots.indexOf(e.s); if (o.x != null) { o.x = Math.round(o.x); o.y = Math.round(o.y); } return o; }); }
   docPack() {
     const p = { ...this.pack() }, lit = q => this.isikta(q); if (p.e) { p.e = this.evPack(this.events.filter(e => this.duyulur(e))); if (!p.e.length) delete p.e; }
     p.k = p.k.map((a, n) => { const k = this.kids[n]; return k.gizli ? enc({ x: k.gx, y: k.gy, fx: 0, fy: 1, med: k.med, human: k.human, cesaret: k.cesaret, gizli: true }, KF) : a; });

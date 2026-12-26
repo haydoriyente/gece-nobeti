@@ -15,23 +15,24 @@ Oyuncunun sözü: "fazlasıyla renkli, karakterleri seçmekte zorlanıyorum, yap
 4. **Her karakter siluetinden tanınır.** Tek kimlik rengi, tek büyük şekil. Küçük detay yok.
 5. **Boşluk da tasarımdır.** Oda başına bir kahraman eşya, en çok iki sessiz eşya. Zeminde desen yok ya da ton farkı çok az. Duvara yazı, çıkartma, afiş doldurulmaz.
 
-## 3. Karakterler: hayvan tulumlu çocuklar
+## 3. Karakterler: gündelik kıyafetli çocuklar
 
-Tulum, oyundaki özelliği anlatır. Yüz insan yüzüdür, kapüşonun içinden görünür. Baş büyük (boyun yaklaşık yarısı), gövde küçük, eller yuvarlak.
+Oyunun sahibi hayvan tulumlarını istemedi (26 Aralık 2026): **kostüm yok**. Ayrım kıyafet rengi ve saç siluetiyle sağlanır. Baş büyük, gövde küçük, eller yuvarlak.
 
-| ch | Ad | Tulum | Renk | Şekil | Özellikle bağı |
-|---|---|---|---|---|---|
-| 0 | Roket | Tilki | turuncu `#ff8a24` | sivri kulak, kalın kuyruk | hızlı |
-| 1 | Pamuk | Tavşan | pembe `#ff9cc8` | uzun iki kulak | saklanır |
-| 2 | Zıpır | Kurbağa | yeşil `#86e04a` | tepede iki göz topu | sıçrar |
-| 3 | Fırtına | Ejder | turkuaz `#25d3e6` | sırt dikenleri | fırlatır |
-| 4 | Bıcır | Kedi | sarı `#ffd22e` | kısa kulak, kıvrık kuyruk | yatak altından geçer |
-| 5 | Doktor | Beyaz önlük, tepeden topuz | beyaz + deniz yeşili forma | koni gövde, topuz | el feneri taşır |
+| ch | Ad | Kıyafet | Renk | Saç |
+|---|---|---|---|---|
+| 0 | Roket | şeritli tişört, kot şort | turuncu | dikenli kestane |
+| 1 | Pamuk | elbise | pembe | iki sarı örgü, pembe lastik |
+| 2 | Zıpır | fermuarlı üst, şort | yeşil | kıvırcık, yeşil saç bandı |
+| 3 | Fırtına | çizgili tişört, şort | turkuaz | kızıl ibik |
+| 4 | Bıcır | tişört, kot salopet | sarı | iki topuz, sarı lastik |
+| 5 | Doktor | beyaz önlük, deniz yeşili forma | beyaz | tepeden topuz, el feneri |
 
-Hayvan ve tulum tasarımları özgündür; bilinen bir çizgi film ya da oyun karakterini andırmaz.
-Sevimli ve güçlü çocuklar; mağdur, hasta ya da korkutucu değil. Doktor da sempatik: yorgun, kızınca komik.
+Koyu saç loş zeminde kaybolur: saç L* değeri zeminden belirgin açık tutulur. Çocuklar sevimli ve güçlüdür; mağdur, hasta ya da korkutucu değil.
 
-Canlılık: koşarken yaylanma ve öne yatma, dururken nefes, dönüşte kulak ve kuyruk geriden gelir, göz kırpma, bakış yönü en yakın tehdide döner. Yakalanınca havada debelenme, yatakta horlama, ağlarken büyük yay gözyaşları, saklanınca sepetten çıkan kulaklar. Her durum yüzden ve duruştan, yazısız anlaşılır.
+Öfke (rage) oyunun en abartılı anıdır: ten kıpkırmızı, iki kulaktan yana duman, kafadan üç katmanlı alev, bastığı yerde kısa süre ateş, büyüyen gövde. Alev yüzü asla kapatmaz.
+
+Canlılık: koşarken yaylanma ve öne yatma, dururken nefes, dönüşte örgü ve topuz geriden gelir, göz kırpma, bakış yönü en yakın tehdide döner. Yakalanınca havada debelenme, yatakta horlama, ağlarken büyük yay gözyaşları, saklanınca sepetten çıkan saçlar. Her durum yüzden ve duruştan, yazısız anlaşılır.
 
 ## 4. Işık ve renk
 

@@ -33,7 +33,7 @@ def yazi(metin,x,y,boy,sag=False,ara=0):
         p=SVGPathPen(gs,ntos=n); gl=gs[cm[ord(c)]]; gl.draw(TransformPen(p,(k,0,0,-k,X,y))); o+=p.getCommands(); X+=gl.width*k+ara
     return o
 def logo(ay=AY,la=LA,k=K,alt=True,yer=46,ac=36):
-    d,x2=harfler(); s=f'<path fill="{ay}" fill-rule="evenodd" d="{d}"/><path fill="{la}" d="{kapi(SOL,0,I,100,ac,yer)}"/>'+cocuk(C-3,117,67,k)
+    d,x2=harfler(); s=f'<path fill="{ay}" fill-rule="evenodd" d="{d}"/><path fill="{la}" d="{kapi(SOL,0,I,100,ac,yer)}"/>'+cocuk(C-1,115,47,k)
     if alt: s+=f'<path fill="{ay}" d="{yazi("manic",C-I/2-ac-12,137,29,True,1.2)}{yazi("night",C+I/2+ac+12,137,29,False,1.2)}"/>'
     return s,W,100+yer
 def svg(ic,w,h,ek='',bas='MANIGHT, manic night'): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {n(w)} {n(h)}"{ek} role="img" aria-label="{bas}">{ic}</svg>'

@@ -3,7 +3,7 @@ import asyncio, math, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from ortak import *
 from playwright.async_api import async_playwright
-ON = "for (const k of ['nb-nasil2-doc','nb-nasil2-kid','nb-kol']) localStorage.setItem(k,'1'); localStorage.setItem('nb-ben',JSON.stringify({id:'HAYDAR7',name:'Haydar',av:0}));"
+ON = "for (const k of ['nb-nasil3-doc','nb-nasil3-kid','nb-kol']) localStorage.setItem(k,'1'); localStorage.setItem('nb-ben',JSON.stringify({id:'HAYDAR7',name:'Haydar',av:0}));"
 SUZ = sys.argv[1] if len(sys.argv) > 1 else ''; CIK = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else None; kalan, gecen_ = [], []
 YATAY, DIK = (844, 390), (390, 844)
 

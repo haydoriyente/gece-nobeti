@@ -4,7 +4,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import ortak
 from ortak import *
 from playwright.async_api import async_playwright
-NY = "localStorage.setItem('nb-nasil2-doc','1');localStorage.setItem('nb-nasil2-kid','1');"; UYE = NY + "if(!localStorage.getItem('nb-ben'))localStorage.setItem('nb-ben',JSON.stringify({id:'HAYDAR7',name:'Haydar',av:0}));"
+NY = "localStorage.setItem('nb-nasil3-doc','1');localStorage.setItem('nb-nasil3-kid','1');"; UYE = NY + "if(!localStorage.getItem('nb-ben'))localStorage.setItem('nb-ben',JSON.stringify({id:'HAYDAR7',name:'Haydar',av:0}));"
 ek = lambda ad: f"Ekran.ad === '{ad}'"; TEL = (390, 844); sorun = []
 async def dene(b, url, ad, is_, ayar=None, yol='', once=UYE, boy=TEL, **ek_):
     p = await sayfa(b, url, boy, ayar, yol, once=once, **ek_)
@@ -19,8 +19,8 @@ async def main():
         async def sunucusuz(p):
             await olana(p, ek('hos')); assert await p.is_hidden('#hos-kod'); await p.click('#hos-basla'); assert 'En az 2' in await p.inner_text('#hos-not'); await p.fill('#hos-ad', '<b>x'); await p.click('#hos-basla'); assert await p.get_attribute('#hos-ad', 'aria-invalid') == 'true'
             await p.fill('#hos-ad', '  Çay  Ocağı '); await p.click('#hos-basla'); await olana(p, ek('ana')); assert await p.inner_text('#ana-ben') == 'Çay Ocağı'
-            await p.click('#ana-gonder'); assert 'henüz bağlı değil' in await p.inner_text('#on-yazi'); await p.click('#on-tuslar .tus'); await olana(p, ek('tek')); await p.click('.gece >> nth=1'); assert await p.inner_text('#na-b') == 'Bas ve sürükle'
-            await p.click('#na-ileri'); await p.click('#na-ileri'); await p.click('#na-ileri'); await olana(p, ek('oyun')); assert await p.evaluate("Oyun.mode === 'oyna' && !document.getElementById('oyun').hidden")
+            await p.click('#ana-gonder'); assert 'henüz bağlı değil' in await p.inner_text('#on-yazi'); await p.click('#on-tuslar .tus'); await olana(p, ek('tek')); await p.click('.gece >> nth=1'); assert 'sabaha dayan' in await p.inner_text('#na-b')
+            await p.click('#na-ileri'); assert await p.inner_text('#na-b') == 'Bas ve sürükle'; await p.click('#na-ileri'); await p.click('#na-ileri'); await p.click('#na-ileri'); await olana(p, ek('oyun')); assert await p.evaluate("Oyun.mode === 'oyna' && !document.getElementById('oyun').hidden")
             await p.evaluate("() => { const S = Oyun.S; S.over = 'doc'; S.stars = 2; S.ev('over', { win: 'doc' }); }"); await olana(p, ek('son'), 8); assert await p.evaluate("JSON.parse(localStorage.getItem('nobet1')).doc1") == 2; assert await p.evaluate("document.getElementById('oyun').hidden"); await p.click('#son-tuslar .ana'); await olana(p, ek('oyun')); assert await p.evaluate('Oyun.S.night') == 2
             await p.evaluate("Oyun.stop(); Oyun.onExit()"); await olana(p, ek('tek')); await p.reload(); await olana(p, ek('ana')); assert await p.inner_text('#ana-ben') == 'Çay Ocağı'
         await dene(b, url, 'sunucusuz: giriş, tek başına, yıldız kaydı', sunucusuz, dict(sunucu='yok', me=None), once='')

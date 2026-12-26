@@ -1,4 +1,4 @@
-// Karakter modelleri: beş tulumlu çocuk ve doktor. Hepsi aynı iskelet düzenini kullanır.
+// Karakter modelleri: gündelik kıyafetli beş çocuk ve doktor. Hepsi aynı iskelet düzenini kullanır.
 import * as T from 'three';
 import { elip, kapsul, zincir, don, ore, enk } from './yontu.js';
 import { karMalz } from './golge.js';
@@ -8,81 +8,73 @@ export const KM = { kok: 0, govde: 1, bas: 2, kuL: 3, kuL2: 4, kuR: 5, kuR2: 6, 
 const ATA = [-1, 0, 1, 2, 3, 2, 5, 1, 7, 8, 1, 1, 10, 11, 0, 0, 2];
 
 export const RENK = [
-  { A: '#ff9226', B: '#fff3dc', C: '#7a2f12', D: '#f2b48c', E: '#6e2f17' },   // Roket, tilki
-  { A: '#ff93b8', B: '#fff6f8', C: '#ff5f93', D: '#ffd3b4', E: '#f2c14e' },   // Pamuk, tavşan
-  { A: '#7ddc3a', B: '#eaffc4', C: '#1d2a12', D: '#c98a5e', E: '#2a1a16' },   // Zıpır, kurbağa
-  { A: '#22d6ec', B: '#e2fbff', C: '#ff7d68', D: '#f6c39c', E: '#c8461e' },   // Fırtına, ejder
-  { A: '#ffd92a', B: '#fff9dc', C: '#f09a1a', D: '#8f5a3c', E: '#231512' },   // Bıcır, kedi
+  { A: '#ff8f1f', B: '#fff6e6', C: '#3f5b9c', D: '#ffd6b0', E: '#d07f35', tuy: .7, parla: 1.22 },   // Roket: turuncu tişört, kot şort, dikenli kestane saç
+  { A: '#ff86b4', B: '#fff6f8', C: '#ff5f93', D: '#ffd9bf', E: '#ffd04a', tuy: .5 },   // Pamuk: pembe elbise, iki sarı örgü
+  { A: '#7ddc3a', B: '#f6ffe6', C: '#39507f', D: '#d89b6c', E: '#a4633a', tuy: .8, parla: 1.45 },   // Zıpır: yeşil eşofman üstü, saç bandı, kıvırcık saç
+  { A: '#22d6ec', B: '#f0fdff', C: '#4a4f78', D: '#ffd6ba', E: '#ff5a2c', tuy: .6, parla: 1.08 },   // Fırtına: turkuaz çizgili tişört, kızıl ibik
+  { A: '#ffd92a', B: '#fffbe6', C: '#4668b8', D: '#eab488', E: '#a85c38', tuy: .7, parla: 1.15 },   // Bıcır: sarı tişört, kot salopet, iki topuz
   { A: '#ffffff', B: '#14b8a6', C: '#0e6f73', D: '#f3c2a0', E: '#7d4128', tuy: .4, parla: 1.5, taban: 2.2 }, // Doktor
 ];
 const eks = f => (x, y, z) => -f(x, y, z);
 
-// --- çocuk: ortak gövde + hayvana özgü parçalar ---
-const YUZ_M = [0, 1.215, .14], YUZ_R = [.475, .415, .43];
+// --- çocuk: gövde (kıyafet), baş ve saç ayrı örülür ---
+const YUZ_M = [0, 1.215, .03], YUZ_R = [.50, .455, .47];
 function cocukModel(ch) {
-  const P = [], K = KM, ek = (f, kemik, k = .06, o = {}) => { const p = { f, kemik, k, ...o }; P.push(p); return p; };
-  const kap = elip(0, 1.27, -.03, .60, .555, .565), oyuk = elip(0, 1.22, .45, .535, .455, .50), kenar = (x, y, z) => { const a = Math.atan2((y - 1.22) / .43, x / .505), ex = Math.cos(a) * .492, ey = 1.22 + Math.sin(a) * .425, ez = .285 + .075 * Math.max(0, Math.sin(a)) - .03 * Math.max(0, -Math.sin(a)); return Math.hypot(x - ex, y - ey, z - ez) - .072; };
-  ek(kap, K.bas); P.push({ f: oyuk, k: .03, oy: true }); ek(kenar, K.bas, .075);
-  ek(elip(0, .43, 0, .375, .34, .345), K.govde, .10); ek(elip(0, .70, 0, .29, .28, .27), K.govde, .16);
-  const el = [], TON = [];
+  const P = [], K = KM, ek = (f, kemik, k = .05, ad = 'A', o = {}) => { const p = { f, kemik, k, ad, ...o }; P.push(p); return p; };
+  const elbise = ch === 1;
+  ek(elip(0, .62, 0, .300, .27, .245), K.govde, .10); ek(elip(0, .47, 0, .320, .21, .265), K.govde, .12);                 // tişört
+  if (elbise) ek((x, y, z) => { const t = Math.max(0, Math.min(1, (.70 - y) / .46)), R = .20 + .30 * Math.pow(t, 1.15), d = Math.hypot(x, z * 1.12) - R; return Math.max(d * .86, .245 - y, y - .74); }, K.govde, .07); // kloş etek
+  else ek(elip(0, .335, 0, .300, .125, .255), K.govde, .03, 'C');
   for (const e of [1, -1]) {
-    ek(kapsul([e * .25, .70, .02], [e * .46, .50, .07], .115, .112), e > 0 ? K.koL : K.koR, .09);
-    el.push(ek(elip(e * .515, .445, .085, .105, .10, .105), e > 0 ? K.koL : K.koR, .035));
-    ek(kapsul([e * .165, .30, 0], [e * .175, .12, .01], .15, .135), e > 0 ? K.baL : K.baR, .10);
-    ek(elip(e * .185, .085, .08, .135, .09, ch === 2 ? .235 : .185), e > 0 ? K.baL : K.baR, .06);
+    const kol = e > 0 ? K.koL : K.koR, bac = e > 0 ? K.baL : K.baR;
+    ek(kapsul([e * .24, .74, .01], [e * .385, .625, .04], .118, .128), kol, .07);                                        // kısa kol
+    ek(kapsul([e * .37, .635, .04], [e * .485, .50, .08], .082, .076), kol, .02, 'D'); ek(elip(e * .515, .455, .095, .100, .098, .100), kol, .03, 'D');
+    if (!elbise) ek(kapsul([e * .150, .345, 0], [e * .165, .235, .005], .150, .148), bac, .03, 'C');                     // şort paçası
+    ek(kapsul([e * .160, .30, 0], [e * .170, .12, .01], .092, .088), bac, .012, 'D');
+    ek(elip(e * .178, .080, .065, .122, .085, .182), bac, .02, 'B');                                                    // spor ayakkabı
   }
-  let B = null, C = null, w = 0;                                             // ek renk bölgeleri
-  if (ch === 0) { // tilki: iri üçgen kulak, kalın kuyruk
-    for (const e of [1, -1]) { const m = [e * .345, 1.60, -.03], r = [.12, e * -.25, e * -.42]; ek(don(kapsul([0, 0, 0], [0, .43, 0], .225, .07), m, r, [1, 1, .62]), { z: e > 0 ? [K.bas, K.kuL, K.kuL2] : [K.bas, K.kuR, K.kuR2], nok: [[e * .33, 1.58, 0], [e * .50, 1.98, 0]] }, .07); const ic = don(kapsul([0, .05, .12], [0, .30, .10], .150, .055), m, r, [1, 1, .62]), q = B; B = (x, y, z) => Math.max(q ? q(x, y, z) : -1, Math.min(-ic(x, y, z), z + .02)); }
-    const n = [[0, .34, -.26], [0, .30, -.52], [.03, .46, -.80], [.05, .76, -.93], [.02, 1.06, -.84]]; ek(zincir(n, [.09, .165, .235, .215, .06]), { z: [K.govde, K.ky1, K.ky2, K.ky3], nok: n }, .07); const q = B; B = (x, y, z) => Math.max(q(x, y, z), Math.min(y - .72, -.52 - z, 1.25 - y, kap(x, y, z) - .06));
-  }
-  if (ch === 1) { // tavşan: iki uzun kulak, biri kırık
-    const L = [[.20, 1.62, -.04], [.27, 2.02, -.06], [.30, 2.42, -.10]], R = [[-.20, 1.62, -.04], [-.29, 2.00, -.04], [-.44, 2.20, .02], [-.66, 2.06, .10], [-.74, 1.84, .14]];
-    ek(zincir(L, [.115, .155, .085]), { z: [K.bas, K.kuL, K.kuL2], nok: L }, .06); ek(zincir(R, [.115, .145, .145, .14, .08]), { z: [K.bas, K.kuR, K.kuR2], nok: R }, .06);
-    ek(elip(0, .42, -.40, .17, .165, .16), K.ky1, .02, { ad: 'B' });
-    const a = zincir(L.map(p => [p[0], p[1] + .02, p[2] + .115]), [.045, .085, .03]), b = zincir(R.map(p => [p[0] + .01, p[1] - .02, p[2] + .115]), [.045, .08, .08, .075, .03]); C = (x, y, z) => Math.min(Math.max(-a(x, y, z), -b(x, y, z)) + .012, y - 1.70);
-  }
-  if (ch === 2) { // kurbağa: tepede iki göz topu
-    for (const e of [1, -1]) ek(elip(e * .285, 1.80, .08, .205, .205, .195), e > 0 ? K.kuL : K.kuR, .07);
-    const kapk = (x, y, z, r) => { const c = x > 0 ? .285 : -.285, dx = x - c, dy = y - 1.80, dz = z - .08; if (y < 1.6 || z < .05) return -1; const v = (dx * (c > 0 ? .10 : -.10) + dy * .30 + dz * .95) / Math.hypot(dx, dy, dz); return Math.min(Math.acos(Math.min(1, v)) * -.2 + r * .2, .212 - Math.hypot(dx, dy, dz)); };
-    B = (x, y, z) => kapk(x, y, z, .86); C = (x, y, z) => kapk(x, y, z, .46); ek(elip(0, .36, -.36, .10, .08, .08), K.ky1, .08);
-  }
-  if (ch === 3) { // ejder: alından kuyruğa dikenler
-    const kuy = [[0, .34, -.24], [0, .22, -.52], [0, .20, -.80], [0, .34, -1.06]]; ek(zincir(kuy, [.23, .185, .125, .05]), { z: [K.govde, K.ky1, K.ky2, K.ky3], nok: kuy }, .09);
-  }
-  if (ch === 4) { // kedi: kısa kulak, kıvrık ince kuyruk, tepede çizgi
-    for (const e of [1, -1]) { const m = [e * .39, 1.60, 0], r = [.08, e * -.15, e * -.50]; ek(don(kapsul([0, 0, 0], [0, .235, 0], .185, .075), m, r, [1, 1, .66]), { z: e > 0 ? [K.bas, K.kuL, K.kuL2] : [K.bas, K.kuR, K.kuR2], nok: [[e * .36, 1.58, 0], [e * .50, 1.86, 0]] }, .06); const ic = don(kapsul([0, .05, .13], [0, .17, .11], .118, .055), m, r, [1, 1, .66]), q = B; B = (x, y, z) => Math.max(q ? q(x, y, z) : -1, Math.min(-ic(x, y, z), z - .01)); }
-    const n = [[0, .32, -.28], [0, .30, -.55], [0, .52, -.76], [.02, .86, -.72], [.05, 1.10, -.80], [.05, 1.12, -1.00], [.03, .98, -1.06]]; ek(zincir(n, [.09, .092, .092, .092, .095, .095, .09]), { z: [K.govde, K.ky1, K.ky2, K.ky3], nok: n }, .06);
-    C = (x, y, z) => { const o = Math.max(-.2, .046 - Math.hypot(x, Math.max(0, Math.abs(z - .02) - .17) * .6)), ya = .042 - Math.hypot(Math.abs(x) - .21, Math.max(0, Math.abs(z + .0) - .11) * .6); return Math.max(Math.min(Math.max(o, ya), y - 1.5), Math.min(.042 - Math.abs(((y * .7 + z * .7 + 10) % .24) - .12), -.60 - z)); }; // tepe ve kuyruk çizgileri
-  }
-  const gobek = (x, y, z) => z > 0 && y < .95 ? (1 - Math.hypot(x / .245, (y - .47) / .30)) * .2 : -1, ayr = P.filter(p => !p.oy);
-  const bol = (x, y, z) => { let en = 1e9, hi = null; const u = new Map(); for (const p of ayr) { const d = p.f(x, y, z); u.set(p, d); } const oth = q => { let d = 1e9; for (const [p, v] of u) if (p !== q) d = Math.min(d, v); return d; }; let b = Math.max(gobek(x, y, z), .020 - kenar(x, y, z)), c = -1, d = -1; if (B) b = Math.max(b, B(x, y, z)); if (C) c = Math.max(c, C(x, y, z)); for (const p of ayr) { if (p.ad === 'B') b = Math.max(b, oth(p) - u.get(p)); if (p.ad === 'C') c = Math.max(c, oth(p) - u.get(p)); } for (const p of el) d = Math.max(d, oth(p) - u.get(p) + .01); return [b, c, d, -1]; };
-  const govde = { kutu: [-.95, -.15, -1.25, .75, ch === 1 ? 2.6 : 2.25, .72], parca: P, bol };
-  if (ch === 1) govde.kutu[2] = -.72; if (ch === 0) govde.kutu[2] = -1.34;
-  // yüz: ayrı ağ; küçük burun ve dolgun yanak
-  const [mx, my, mz] = YUZ_M, [rx, ry, rz] = YUZ_R, yuzF = elip(mx, my, mz, rx, ry, rz), burun = elip(0, 1.165, .565, .042, .034, .04);
-  const yuz = { kutu: [-.55, .75, .02, .55, 1.68, .68], parca: [{ f: yuzF, k: .01, kemik: K.bas }, { f: burun, k: .05, kemik: K.bas }, ...[1, -1].map(e => ({ f: elip(e * .27, 1.07, .36, .155, .13, .155), k: .10, kemik: e > 0 ? K.yanak : K.bas }))], bol: () => [-1, -1, 1, -1], yuz: (x, y) => [(x - mx) / rx / 2, (y - my) / ry / 2], at: (x, y, z) => z < .14 };
-  return [[govde, .073, .15], [yuz, .085, .24], ...(ch === 2 ? [] : [[sacModel(ch), .062, .15]]), ...(ch === 3 ? [[dikenler(), 1, 1]] : [])];
-}
-// Ejderin sırt dikenleri: hazır yüzey (yontu değil), her boyda düzgün
-function dikenler() {
-  const o = { hazir: 1, P: [], N: [], S: [], W: [], C: [], Y: [], I: [] }, ek = (y, z, rx, boy, en, kemik) => {
-    const n0 = o.P.length / 3, c = Math.cos(rx), s = Math.sin(rx), sut = 6, dl = 10, nok = (t, a) => { const r = en * Math.pow(Math.max(0, 1 - Math.pow(t, 1.5)), .8), px = Math.cos(a) * r * .55, pz = Math.sin(a) * r - t * t * boy * .22, py = t * boy - .05; return [px, y + py * c - pz * s, z + py * s + pz * c]; };
-    for (let j = 0; j <= sut; j++) for (let i = 0; i <= dl; i++) { const t = j / sut, a = i / dl * Math.PI * 2, p = nok(t, a), u = Math.min(t, .96), A = nok(u, a + .05), A2 = nok(u, a - .05), B = nok(u + .03, a), B2 = nok(u - .03 < 0 ? 0 : u - .03, a), d1 = A.map((q, k) => q - A2[k]), d2 = B.map((q, k) => q - B2[k]); let nx = d2[1] * d1[2] - d2[2] * d1[1], ny = d2[2] * d1[0] - d2[0] * d1[2], nz = d2[0] * d1[1] - d2[1] * d1[0]; const l = Math.hypot(nx, ny, nz) || 1; o.P.push(...p); o.N.push(nx / l, ny / l, nz / l); o.S.push(kemik, 0, 0, 0); o.W.push(255, 0, 0, 0); o.C.push(-1, 1, -1, -1); o.Y.push(-9, -9); }
-    for (let j = 0; j < sut; j++) for (let i = 0; i < dl; i++) { const a = n0 + j * (dl + 1) + i, b = a + 1, d = a + dl + 1, e = d + 1; o.I.push(a, d, b, b, d, e); }
-  };
-  ek(1.76, .22, .42, .27, .15, KM.bas); ek(1.80, -.08, -.10, .38, .20, KM.bas); ek(1.66, -.40, -.72, .36, .19, KM.bas); ek(1.33, -.555, -1.35, .29, .16, KM.bas); ek(.72, -.265, -1.25, .24, .125, KM.govde); ek(.375, -.55, -.40, .22, .125, KM.ky1); ek(.30, -.80, -.42, .18, .105, KM.ky2); return o;
-}
-// Kapüşondan taşan perçem: her çocukta başka
-function sacModel(ch) {
-  const L = [
-    [[-.20, 1.545, .36, .17, .10, .13, .5], [.02, 1.555, .42, .19, .125, .13, .15], [.23, 1.53, .35, .15, .09, .12, -.55]],
-    [[-.17, 1.55, .39, .22, .105, .12, .42], [.17, 1.55, .39, .22, .105, .12, -.42]],
-    [],
-    [[-.14, 1.55, .40, .25, .11, .12, .38], [.16, 1.575, .38, .18, .10, .12, -.2], [.02, 1.60, .46, .08, .13, .08, -.7]],
-    [[0, 1.555, .40, .29, .115, .125, 0], [-.25, 1.50, .35, .10, .12, .09, .3], [.25, 1.50, .35, .10, .12, .09, -.3]],
+  const DESEN = [
+    (x, y, z) => y > .3 && Math.abs(x) < .36 ? .034 - Math.abs(y - .56) : -1,                                            // göğüste tek şerit
+    (x, y, z) => Math.max(.300 - y, y > .70 ? .05 - Math.abs(y - .78) : -1),                            // etek ucu, yaka
+    (x, y, z) => .026 - Math.abs(x) * (z > 0 ? 1 : 9),                                                                  // fermuar
+    (x, y, z) => .022 - Math.abs(((y + .02) % .125) - .0625),                                                            // yatay çizgiler
+    () => -1,
   ][ch];
-  return { kutu: [-.55, 1.30, .12, .55, 1.82, .66], parca: L.map(q => ({ f: don(elip(0, 0, 0, q[3], q[4], q[5]), [q[0], q[1], q[2]], [0, 0, q[6]]), k: .03, kemik: KM.bas })), bol: () => [-1, -1, -1, 1] };
+  const bol = (x, y, z) => {
+    const g = { A: 1e9, B: 1e9, C: 1e9, D: 1e9 }; for (const p of P) g[p.ad] = Math.min(g[p.ad], p.f(x, y, z)); const f = q => Math.min(...Object.keys(g).filter(k => k !== q).map(k => g[k])) - g[q];
+    let b = f('B'), c = f('C'); if (f('A') > 0) b = Math.max(b, Math.min(DESEN(x, y, z), f('A')));
+    if (ch === 4) { const as = .038 - Math.abs(Math.abs(x) - .165), on = Math.min(.175 - Math.abs(x), .70 - y); if (f('A') > 0 && y > .3) c = Math.max(c, Math.min(z > 0 ? Math.max(on, as) : y < .5 ? .50 - y : as, f('A'))); } // salopet: önlük ve askılar
+    if (elbise) c = -1; return [b, c, f('D'), -1]; };
+  const [mx, my, mz] = YUZ_M, [rx, ry, rz] = YUZ_R;
+  const yuz = { kutu: [-.64, .70, -.24, .64, 1.74, .60], parca: [{ f: elip(mx, my, mz, rx, ry, rz), k: .01, kemik: K.bas }, { f: elip(0, 1.155, .497, .044, .036, .042), k: .05, kemik: K.bas }, ...[1, -1].map(e => ({ f: elip(e * .27, 1.06, .285, .155, .13, .155), k: .10, kemik: e > 0 ? K.yanak : K.bas })), ...[1, -1].map(e => ({ f: elip(e * .505, 1.17, .01, .070, .098, .066), k: .03, kemik: K.bas }))], bol: () => [-1, -1, 1, -1], yuz: (x, y, z) => z > .05 ? [(x - mx) / .475 / 2, (y - my) / .415 / 2] : [-1, -1], at: (x, y, z) => z < -.10 };
+  return [[{ kutu: [-.72, -.06, -.56, .72, 1.02, .56], parca: P, bol }, .066, .15], [yuz, .085, .24], [sacModel(ch), .072, .16]];
+}
+// Saç: ortak kafa kabuğu, alın açıklığı ve her çocuğun kendi silueti. Lastik ve bant kimlik renginde (taban A).
+function sacModel(ch) {
+  const K = KM, L = [], ek = (f, k = .05, kemik = K.bas, ad = 'E') => L.push({ f, k, kemik, ad });
+  ek(elip(0, 1.285, -.045, .545, ch === 1 ? .525 : .485, .515), .02); L.push({ f: don(elip(0, 0, 0, .435, .47, .42), [0, 1.085, .43], [-.06, 0, 0]), k: .05, oy: true });
+  const dik = (x, y, z, dx, dy, dz, r = .16, k = .05) => ek(kapsul([x, y, z], [x + dx, y + dy, z + dz], r, .018), k);
+  const kak = (x, y, z, a, b, c, w) => ek(don(elip(0, 0, 0, a, b, c), [x, y, z], [.35, 0, w]), .035);
+  if (ch === 0) { // dikenli saç: tepeden dışa fırlayan iri uçlar
+    dik(0, 1.62, .12, .02, .36, .16, .19); dik(.24, 1.58, .08, .20, .33, .08, .18); dik(-.24, 1.58, .08, -.22, .31, .10, .18); dik(.12, 1.62, -.18, .10, .36, -.12, .18); dik(-.14, 1.62, -.18, -.12, .34, -.14, .18);
+    dik(.42, 1.40, -.05, .28, .14, -.02, .15); dik(-.42, 1.40, -.05, -.28, .14, -.02, .15); dik(.20, 1.38, -.42, .14, .14, -.24, .16); dik(-.20, 1.38, -.42, -.14, .14, -.24, .16); dik(.14, 1.58, .34, .10, -.02, .20, .12); dik(-.16, 1.58, .34, -.10, -.03, .19, .12);
+  }
+  if (ch === 1) { // düz kâkül, iki örgü, pembe lastik
+    kak(-.20, 1.52, .34, .25, .10, .12, .30); kak(.18, 1.53, .34, .27, .10, .12, -.26);
+    for (const e of [1, -1]) { const n = [[e * .56, 1.34, -.10], [e * .80, 1.22, -.12], [e * .88, .98, -.08], [e * .80, .74, -.02]]; ek(zincir(n, [.09, .185, .165, .04]), .02, { z: e > 0 ? [K.bas, K.kuL, K.kuL2] : [K.bas, K.kuR, K.kuR2], nok: n }); ek(elip(e * .605, 1.335, -.10, .080, .135, .135), .008, e > 0 ? K.kuL : K.kuR, 'A'); }
+  }
+  if (ch === 2) for (const [x, y, z, r] of [[0, 1.72, .02, .24], [.27, 1.66, .06, .22], [-.27, 1.66, .06, .22], [.14, 1.62, .29, .19], [-.15, 1.62, .29, .19], [.46, 1.46, 0, .20], [-.46, 1.46, 0, .20], [.16, 1.70, -.25, .23], [-.16, 1.70, -.25, .23], [.40, 1.48, -.28, .21], [-.40, 1.48, -.28, .21], [0, 1.45, -.48, .23], [.30, 1.22, -.40, .20], [-.30, 1.22, -.40, .20], [.50, 1.22, -.16, .15], [-.50, 1.22, -.16, .15]]) ek(elip(x, y, z, r, r * .95, r), .035); // bulut gibi kıvırcık
+  if (ch === 3) { // alından enseye kızıl ibik
+    dik(0, 1.60, .28, 0, .32, .26, .17, .06); dik(0, 1.66, .04, .01, .50, .10, .19, .06); dik(0, 1.62, -.22, 0, .44, -.14, .19, .06); dik(0, 1.44, -.44, 0, .24, -.32, .17, .06); dik(0, 1.20, -.50, 0, .02, -.28, .14, .06);
+    dik(.36, 1.46, .20, .20, .14, .12, .12); dik(-.36, 1.46, .20, -.20, .14, .12, .12); dik(.45, 1.30, -.10, .22, .04, -.08, .13); dik(-.45, 1.30, -.10, -.22, .04, -.08, .13);
+  }
+  if (ch === 4) { // iki topuz, sarı lastik, yana ayrık kâkül
+    kak(-.12, 1.55, .36, .30, .10, .12, .34); kak(.27, 1.51, .32, .17, .09, .11, -.55);
+    for (const e of [1, -1]) { ek(elip(e * .40, 1.86, -.06, .225, .215, .22), .012, e > 0 ? K.kuL : K.kuR); ek(don(elip(0, 0, 0, .185, .075, .185), [e * .325, 1.69, -.05], [0, 0, e * -.42]), .010, e > 0 ? K.kuL : K.kuR, 'A'); }
+  }
+  const ayr = L.filter(p => !p.oy), bant = ch === 2 ? (x, y, z) => 0.088 - Math.abs(y - 1.45 - (z + .05) * -.12) : null;
+  const bol = (x, y, z) => { let a = 1e9, e = 1e9; for (const p of ayr) { const d = p.f(x, y, z); if (p.ad === 'A') a = Math.min(a, d); else e = Math.min(e, d); } let q = a > 1e8 ? 1 : a - e; if (bant) q = Math.min(q, -bant(x, y, z)); return [-1, -1, -1, q]; };
+  return { kutu: ch === 1 ? [-1.12, .60, -.66, 1.12, 1.90, .60] : [-.88, .78, -.96, .88, 2.30, .72], parca: L, bol };
 }
 
 // --- doktor: açılan önlük, topuz, terlik ---
@@ -115,7 +107,7 @@ const YER = { // iskeletin duruş konumları (dünya, karakter birimi)
   cocuk: [[0, 0, 0], [0, .34, 0], [0, .90, 0], [.30, 1.60, -.02], [.36, 1.95, -.04], [-.30, 1.60, -.02], [-.36, 1.95, -.04], [0, .34, -.26], [0, .40, -.60], [0, .75, -.85], [.25, .70, .02], [-.25, .70, .02], [.40, .55, .05], [-.40, .55, .05], [.165, .28, 0], [-.165, .28, 0], [.27, 1.07, .30]],
   doktor: [[0, 0, 0], [0, .55, 0], [0, 1.52, 0], [.02, 2.28, -.12], [.02, 2.45, -.12], [-.3, 2.0, 0], [-.3, 2.1, 0], [0, .5, -.3], [0, .5, -.4], [0, .5, -.5], [.27, 1.37, 0], [-.27, 1.37, 0], [.555, 1.13, .03], [-.555, 1.13, .03], [.165, .50, 0], [-.165, .50, 0], [.2, 1.7, .3]],
 };
-const yer = ch => { const Y = (ch === 5 ? YER.doktor : YER.cocuk).map(a => a.slice()); if (ch === 1) { Y[3] = [.20, 1.62, -.04]; Y[4] = [.27, 2.02, -.06]; Y[5] = [-.20, 1.62, -.04]; Y[6] = [-.38, 2.14, 0]; Y[7] = [0, .42, -.3]; } if (ch === 2) { Y[3] = [.285, 1.70, .06]; Y[5] = [-.285, 1.70, .06]; } if (ch === 3) { Y[8] = [0, .22, -.55]; Y[9] = [0, .22, -.84]; } return Y; };
+const yer = ch => { const Y = (ch === 5 ? YER.doktor : YER.cocuk).map(a => a.slice()); if (ch === 1) { Y[3] = [.60, 1.34, -.10]; Y[4] = [.86, 1.05, -.10]; Y[5] = [-.60, 1.34, -.10]; Y[6] = [-.86, 1.05, -.10]; } if (ch === 4) { Y[3] = [.32, 1.66, -.05]; Y[5] = [-.32, 1.66, -.05]; } return Y; };
 
 // Ağ: ince (görünen) ve kaba (yalnız gölge) dizin aynı tamponda
 const DEPO = {};

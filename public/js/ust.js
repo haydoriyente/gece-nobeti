@@ -129,7 +129,7 @@ const Ust = (() => {
     kur(el) { kok = el; },
     // onem 0: boş laf (ekran sakinse), 1: olay, 2: oyuncunun sözü
     soyle(o, text, life = 1.7, onem = 1) { const v = balon.filter(b => b.o !== o); if (onem === 0 && (v.length > 1 || v.length !== balon.length)) return; balon = v; if (balon.length > 2) balon.splice(max(0, balon.findIndex(b => b.onem < 2)), 1); balon.push({ o, text, life, onem, yas: 0, no: ++no, yer: bosYer(balon, 3) }); },
-    yazi(text, x, y, h = BOY, tur = 'pat') { if (yazi.length > 5) yazi.shift(); yazi.push({ text, x, y, h, tur, life: tur === 'puan' ? 1 : .8, no: ++no, yer: bosYer(yazi, 6) }); },
+    yazi(text, x, y, h = BOY, tur = 'pat') { if (yazi.length > 5) yazi.shift(); yazi.push({ text, x, y, h, tur, life: /puan|kotu|olumlu|sizinti/.test(tur) ? 1.1 : .8, no: ++no, yer: bosYer(yazi, 6) }); },
     // o: {dt, rol, ekran, W, H, kenar:{l,r,t,b}, orta:{w,t}, kume:{x,y,w,h}, engel:[[sol,üst,sağ,alt]], yakin, gecen}
     kare(S, o) {
       if (!kok) return; O = o; kareNo++; for (const t in havuz) havuz[t].n = 0;

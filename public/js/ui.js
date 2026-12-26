@@ -420,13 +420,13 @@ document.querySelector('#e-tek .geri').addEventListener('click', () => ekran('an
 
 // --- sonuç ---
 let sonuc = null, sonSlot = null;
-const SOZ = { docdoc: ['Sabah oldu', ['Çay soğudu ama servis ayakta.', 'Herkes uyudu. Sen hariç.', 'Epikrizler hâlâ duruyor, sen de.']], dockids: ['Başhekim geldi', ['Ve seni masanın altında buldu.', 'Tam da yastık kalesi kurulmuşken.', 'Terlik hâlâ havadaydı.']], kidkids: ['Servis sizin', ['Doktor çayını bile içemedi.', 'Başhekimin kafasına bir terlik düştü.', 'Kimse uyumadı, herkes mutlu.']], kiddoc: ['Doktor kazandı', ['Herkes yatağında. Şimdilik.', 'Terlikler toplandı, rövanş yakın.', 'Bir gözün açık uyumak da sayılmıyor.']] };
+const SOZ = { docdoc: ['Sabah oldu', ['Çay soğudu ama servis ayakta.', 'Herkes uyudu. Sen hariç.', 'Epikrizler hâlâ duruyor, sen de.']], dockids: ['Başhekim geldi', ['Ve seni masanın altında buldu.', 'Tam da yastık kalesi kurulmuşken.', 'Terlik hâlâ havadaydı.']], kidkids: ['Başhekimi getirttiniz', ['Doktor çayını bile içemedi.', 'Başhekimin kafasına bir terlik düştü.', 'Kimse uyumadı, herkes mutlu.']], kiddoc: ['Doktor kazandı', ['Herkes yatağında. Şimdilik.', 'Terlikler toplandı, rövanş yakın.', 'Bir gözün açık uyumak da sayılmıyor.']] };
 const SAYI = { doc: [['calm', 'çocuk yatırdı'], ['fix', 'yeri topladı'], ['med', 'ilaç verdi'], ['rage', 'kez tepesi attı']], kid: [['prank', 'yaramazlık'], ['hit', 'isabet'], ['trap', 'tuzak'], ['free', 'kurtarma'], ['esc', 'kaçış'], ['spit', 'yutulmayan ilaç'], ['cry', 'ağlama']] };
 const istatistik = p => SAYI[p.kim === 'doc' ? 'doc' : 'kid'].filter(([k]) => p.st?.[k] > 0).slice(0, p.kim === 'doc' ? 2 : 3).map(([k, y]) => p.st[k] + ' ' + y).join(', ') || 'Bu gece pek usluydu';
 const kidMi = () => sonuc.me !== 'doc', kazandimMi = () => sonuc.win === (kidMi() ? 'kids' : 'doc');
 function sonucGeldi(r) {
   if (!r) return; if (ekranAd === 'oyun') macBitti(); rovans = false; const you = Net.room?.you, tek = !macOnline; sonuc = { ...r, slots: r.slots || (tek ? null : sonSlot) }; if (tek) sonuc.me = r.me || rol; else sonuc.me = r.me || (you ? 'k' + (you - 1) : 'doc'); if (sonuc.me === 'kid') sonuc.me = 'k0';
-  const kazandi = kazandimMi(), kid = kidMi(), [b, soz] = SOZ[(kid ? 'kid' : 'doc') + sonuc.win]; $('son-b').textContent = b; $('son-b').parentElement.classList.toggle('kotu', !kazandi); $('son-alt').textContent = sonuc.kilpayi || (tek && !kazandi && !kid && sonuc.tip ? 'İpucu: ' + sonuc.tip : sec(soz)); // önce ne kadar yaklaşıldığı: bir daha oynatan cümle
+  const kazandi = kazandimMi(), kid = kidMi(), [b, soz] = SOZ[(kid ? 'kid' : 'doc') + sonuc.win]; $('son-b').textContent = b; $('son-b').parentElement.classList.toggle('kotu', !kazandi); const neden = sonuc.win === 'kids' ? 'Kaos 100’e ulaştı, başhekim servise geldi. ' : 'Saat 08:00 oldu, kaos 100’e varmadı. '; $('son-alt').textContent = neden + (sonuc.kilpayi || (tek && !kazandi && !kid && sonuc.tip ? 'İpucu: ' + sonuc.tip : sec(soz))); // önce ne oldu, sonra ne kadar yaklaşıldığı: bir daha oynatan cümle
   $('son-yildiz').innerHTML = tek && !kid && kazandi ? [1, 2, 3].map(i => YILDIZ(i <= sonuc.stars)).join('') : '';
   if (tek && kazandi) { const e = enIyi(), k = (kid ? 'kid' : 'doc') + sonuc.night; e[k] = Math.max(e[k] || 0, kid ? 1 : sonuc.stars); depo.koy('nobet1', JSON.stringify(e)); }
   const y = sonuc.players.find(p => p.kim === sonuc.yildiz?.kim); $('son-kisi').hidden = !y; if (y) dolu($('son-kisi'), figur(y.kim === 'doc' ? 5 : y.ch, { buyuk: true }), h('div.met', null, h('small', null, 'Gecenin yıldızı'), h('strong', null, tek && y.kim === sonuc.me ? ben()?.name || y.name : y.name), h('span.un', null, `${sonuc.yildiz.unvan}: ${sonuc.yildiz.neden}`)));
@@ -493,17 +493,19 @@ const ikon = (ad, stil, renk, sinif = '') => { const e = yer(h('span.na-ikon' + 
 const surukle = av => { const git = (e, n) => { e.style.setProperty('--git', n); return e; }; // parmak nereye giderse karakter oraya
   return [h('span.na-yol', { style: 'left:22%;right:26%;bottom:17%' }), git(oy(av, 'mutlu', { left: '6%', bottom: '30%' }, '.kucuk.kay'), 'min(56cqh,48cqw)'), git(yer(h('span.na-parmak.kay', null, ic('el')), { left: '14%', bottom: '5%' }), '46cqw')]; };
 const NASIL = {
-  doc: [['Bas ve sürükle', 'Ekranın herhangi bir yerine bas, parmağını sürükle: doktor o yöne koşar. Çocuğa yaklaşınca Atıl; ıskalarsan sersemlersin.', () => surukle(5)],
+  doc: [['Amacın: sabaha dayan', 'Saat 08:00 olana kadar servisi sakin tut. Üstteki kaos çubuğu dolarsa başhekim gelir, kaybedersin.', () => [oy(5, 'saskin', { left: '14%' }), ikon('bashekim', { right: '20%', top: '26%' })]],
+    ['Bas ve sürükle', 'Ekranın herhangi bir yerine bas, parmağını sürükle: doktor o yöne koşar. Çocuğa yaklaşınca Atıl; ıskalarsan sersemlersin.', () => surukle(5)],
     ['Derdini çöz', 'Yakaladığın çocuk derdini söyler. Üç seçenekten ona iyi geleni seç, yatağına dönsün.', () => [oy(1, 'uyku', { left: '0', right: '0', margin: '0 auto', bottom: '37%' }, '.kucuk'), h('div.na-secenek', null, ['melatonin', 'sohbet', 'oyun'].map((a, i) => ikon(a, null, Simge.COL[a], i === 1 ? '.dogru' : '')))]],
-    ['Kaosu düşük tut', 'Açık yaramazlıkları kapat; önce en son açılanı, zincir kopsun. Elektrik giderse çocukları fenerinle ara.', () => [oy(5, 'kizgin', { left: '0', right: '0', margin: '0 auto' }), ikon('tv', { left: '9%', top: '16%' }), ikon('zil', { right: '9%', top: '16%' })]]],
-  kid: [['Bas ve sürükle', 'Ekranın herhangi bir yerine bas, parmağını sürükle: çocuk o yöne koşar. İşaretli yerde çıkan tuşa bas, kaos büyüsün.', () => surukle(2)],
+    ['Kaosu ne artırır?', 'Açık kalan yaramazlık, ağlayan çocuk ve yediğin terlik artırır. Yaramazlığı kapatmak ve çocuğu yatırmak düşürür.', () => [oy(5, 'kizgin', { left: '0', right: '0', margin: '0 auto' }), ikon('tv', { left: '9%', top: '16%' }), ikon('zil', { right: '9%', top: '16%' })]]],
+  kid: [['Amacınız: başhekimi getirtin', 'Üstteki kaos çubuğunu sabah 08:00 olmadan doldurun. Dolunca başhekim gelir, çocuklar kazanır.', () => [oy(3, 'mutlu', { left: '14%' }), ikon('bashekim', { right: '20%', top: '26%' })]],
+    ['Bas ve sürükle', 'Ekranın herhangi bir yerine bas, parmağını sürükle: çocuk o yöne koşar. İşaretli yerde çıkan tuşa bas, kaos büyüsün.', () => surukle(2)],
     ['Zincir yapın', 'Farklı çocuklar 7 saniye içinde farklı odalarda yaramazlık açarsa zincir olur, kaos katlanır.', () => [h('span.na-yol', { style: 'left:24%;right:24%;top:calc(14% + 28px)' }), ikon('tv', { left: '16%', top: '14%' }), ikon('kale', { right: '16%', top: '14%' }), oy(4, 'mutlu', { left: '5%' }, '.kucuk'), oy(3, 'mutlu', { right: '5%' }, '.kucuk')]],
     ['Doktordan kaç', 'Köşelerden dönerek kaç. Yakalanırsan çırpın; arkadaşın doktoru terlikle vurursa kurtulursun.', () => [oy(5, 'kizgin', { left: '4%' }), oy(0, 'saskin', { right: '6%' }, '.kucuk')]]],
 };
 let naRol = 'doc', naI = 0, naBitti = null;
-function nasil(r, zorla) { if (!zorla && depo.al('nb-nasil2-' + r)) return Promise.resolve(); naSon(); return new Promise(ok => { naRol = r; naI = 0; naBitti = ok; naCiz(); ac('s-nasil'); }); }
+function nasil(r, zorla) { if (!zorla && depo.al('nb-nasil3-' + r)) return Promise.resolve(); naSon(); return new Promise(ok => { naRol = r; naI = 0; naBitti = ok; naCiz(); ac('s-nasil'); }); }
 function naCiz() { const L = NASIL[naRol], [b, y, r] = L[naI], son = naI === L.length - 1; $('na-b').textContent = b; $('na-yazi').textContent = y; dolu($('na-resim'), r()); dolu($('na-nokta'), L.map((_, i) => h(i === naI ? 'i.su' : 'i'))); $('na-ileri').textContent = son ? 'Tamam' : 'Devam'; $('na-gec').style.visibility = son ? 'hidden' : ''; }
-function naSon() { const f = naBitti; if (!f) return; naBitti = null; depo.koy('nb-nasil2-' + naRol, '1'); f(); }
+function naSon() { const f = naBitti; if (!f) return; naBitti = null; depo.koy('nb-nasil3-' + naRol, '1'); f(); }
 $('na-gec').addEventListener('click', () => kapat('s-nasil')); $('na-ileri').addEventListener('click', () => { if (naI < NASIL[naRol].length - 1) { naI++; naCiz(); } else kapat('s-nasil'); });
 
 // --- sunucu durumu, sürüm ---
