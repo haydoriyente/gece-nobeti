@@ -53,7 +53,9 @@ function kamera(S, o, dt) {
   if (vit) { const t = D.t * .07; hx = 640 + sin(t) * 250; hz = 400 + sin(t * 1.7) * 60; if (o.izle) { hx = iz.x; hz = iz.y; } else if (iz) { hx = kar(hx, iz.x, .5); hz = kar(hz, iz.y, .4); } } else if (iz) { hx = iz.x; hz = iz.y; }
   D.gen = D.mod === o.mod ? izl(D.gen, o.gen || gen, 3, dt) : o.gen || gen; const g2 = D.gen / 2;
   const m = D.gen / (2 * Math.tan(FOV * PI / 360) * en), odak = H / (2 * Math.tan(FOV * PI / 360)), zem = y => { const u = (y - H / 2) / odak; return u * m / (sin(eg) + u * cos(eg)); }; // ekran satırı -> hedefe göre zemin z'si
-  if (!vit) { const pay = D.gen / W, x0 = 24 + g2 - BOS.sol * pay, x1 = 1256 - g2 + BOS.sag * pay, a = 52 - zem(BOS.ust), b = 708 - zem(H - BOS.alt); hz += zem(H / 2 - (BOS.ust - BOS.alt) / 2); hx = 640 + (hx - 640) * .95; hx = x0 < x1 ? kis(hx, x0, x1) : 640; hz = a < b ? kis(hz, a, b) : a + (b - a) * .35; } else if (!o.izle) { const q = min(g2, 600) * .8; hx = kis(hx, 30 + q, 1250 - q); hz = kis(hz, 260, 560); }
+  if (!vit) { const x0 = 24 + g2, x1 = 1256 - g2, a = 52 - zem(BOS.ust), b = 708 - zem(H - BOS.alt); hz += zem(H / 2 - (BOS.ust - BOS.alt) / 2); hx = 640 + (hx - 640) * .95; hx = x0 < x1 ? kis(hx, x0, x1) : 640; hz = a < b ? kis(hz, a, b) : a + (b - a) * .35;
+    if (iz) { const olc = (m - (iz.y - hz) * cos(eg)) / odak, X = W / 2 + (iz.x - hx) / olc, k = kis((iz.y - 390) / 110); hx += (max(0, X - (W - BOS.sag - 34)) * (BOS.sag > 0) - max(0, BOS.sol + 34 - X) * (BOS.sol > 0)) * olc * k; } // köşedeki oyuncu tuşların altına girecekse yalnız gerektiği kadar kay
+  } else if (!o.izle) { const q = min(g2, 600) * .8; hx = kis(hx, 30 + q, 1250 - q); hz = kis(hz, 260, 560); }
   if (D.mod !== o.mod) { D.bx = hx; D.bz = hz; D.mod = o.mod; } else { const k = o.sade ? 9 : 4.6; D.bx = izl(D.bx, hx, k, dt); D.bz = izl(D.bz, hz, k, dt); }
   const s = o.sade ? 0 : max(o.sars || 0, D.sars), sx = s ? sin(D.t * 71) * s * 9 : 0, sz = s ? sin(D.t * 57 + 1) * s * 7 : 0; D.sars = max(0, D.sars - dt * 1.8);
   D.kam.position.set(D.bx + sx, m * sin(eg), D.bz + sz + m * cos(eg)); D.kam.lookAt(D.bx + sx, 0, D.bz + sz); D.kam.updateMatrixWorld();

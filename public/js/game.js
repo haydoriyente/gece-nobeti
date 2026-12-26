@@ -58,7 +58,8 @@ const Oyun = (() => {
     // çentik payı: dönmüş sahnede sol kenar telefonun üstüdür
     const cs = getComputedStyle(document.documentElement), sa = n => parseFloat(cs.getPropertyValue('--sa' + n)) || 0, L = r ? sa('t') : sa('l'), R = r ? sa('b') : sa('r'), B = r ? sa('l') : sa('b'), T = r ? sa('r') : sa('t');
     view.pl = Math.max(14, L + 6); view.pr = Math.max(14, R + 6); view.pb = Math.max(14, B + 4); view.pt = Math.max(4, T + 2); engelT = 0; for (const k of ['pl', 'pr', 'pb', 'pt']) hud.style.setProperty('--' + k, view[k] / u + 'px');
-    if (sahneHal === 'var') Sahne.boyut(W, H, Math.min(2, devicePixelRatio || 1), { ust: play ? view.pt + 34 * u : 0, alt: 0, sol: 0, sag: 0 });
+    const tusPay = (role === 'kid' ? 178 : 110) * u; // köşeye giden oyuncu kendi tuşlarının altında kalmasın: kamera o yana biraz fazla kayar
+    if (sahneHal === 'var') Sahne.boyut(W, H, Math.min(2, devicePixelRatio || 1), { ust: play ? view.pt + 34 * u : 0, alt: 0, sol: play && yerSol ? tusPay : 0, sag: play && !yerSol ? tusPay : 0 });
   }
   addEventListener('resize', fit); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
 
@@ -158,7 +159,7 @@ const Oyun = (() => {
 
   // --- tuşlar: baş parmağın alıştığı yerleşim, ana eylem en altta ---
   let T = {}, yerSol = depo('nb-el') === 'sol';
-  function el(v) { if (v === 'sag' || v === 'sol') { yerSol = v === 'sol'; depo('nb-el', v); } hud.classList.toggle('sol', yerSol); engelT = 0; return yerSol ? 'sol' : 'sag'; }
+  function el(v) { if (v === 'sag' || v === 'sol') { yerSol = v === 'sol'; depo('nb-el', v); } hud.classList.toggle('sol', yerSol); engelT = 0; if (v) fit(); return yerSol ? 'sol' : 'sag'; }
   function buttons() {
     const k = S.kids[S.mi], tz = k && NobetSim.TRAPS[k.i], L = role === 'doc' ? [['atil', 'Atıl', 'dash', 'a']] : [['firlat', 'Fırlat', 'throw', 'a'], ['kos', k.i === 2 ? 'Sıçra' : 'Koş', 'dash', 'b'], [tz, TUZAK[tz], 'trap', 'c'], ['agla', 'Ağla', 'cry', 'd']];
     T = {}; tus.innerHTML = ''; hud.dataset.rol = role; for (const [ic, ad, key, cl] of L) { const b = document.createElement('button'); b.className = 't ' + cl; b.dataset.k = key; b.innerHTML = `<svg class="cd" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" pathLength="100"/></svg><em>${svg(ic)}<span>${ad}</span></em>`; tusYap(b, 'yon', () => basildi(key)); tus.append(b); T[key] = { el: b, cd: b.querySelector('circle'), v: -1 }; }
