@@ -9,7 +9,7 @@ for (let m = 0; m < 200; m++) {
   const S = Sim.online({ night: m % 3, seed: m + 1, doc: { human: true, name: 'D' }, kids: [0, 1, 2, 3, 4].sort(() => rnd() - .5).slice(0, 4).map((ch, n) => ({ ch, human: rnd() < .5, name: 'K' + n })) }); const kim = ['doc', 'k0', 'k1', 'k2', 'k3'], I = {}, gor = {}, E = {}; let g = 0;
   while (!S.over && g++ < 30 * 200) {
     for (const k of kim) if (!I[k] || rnd() < .06) { const a = rnd() * 6.28; I[k] = { mx: Math.cos(a), my: Math.sin(a), act: rnd() < .5 }; }
-    const inp = {}; for (const k of kim) inp[k] = { ...I[k], throw: rnd() < .05, dash: rnd() < .04, cry: rnd() < .01, trap: rnd() < .04, tap: rnd() < .2, pick: rnd() < .05 ? rnd() * 3 | 0 : null }; S.step(1 / 30, inp);
+    const inp = {}; for (const k of kim) inp[k] = { ...I[k], throw: rnd() < .05, dash: rnd() < .04, cry: rnd() < .01, trap: rnd() < .04, tap: rnd() < .2, pick: rnd() < .05 ? rnd() * 3 | 0 : null }; if (inp.doc) { const t = S.docTarget(); if (t) inp.doc.tut = S.kids.indexOf(t); } S.step(1 / 30, inp);
     for (const o of [S.doc, ...S.kids]) { assert.ok([o.x, o.y, o.fx, o.fy, o.v].every(Number.isFinite), 'NaN ' + o.id); assert.ok(o.x > 49.9 && o.x < 1230.1 && o.y > 125.9 && o.y < 674.1, 'sınır dışı'); if (!(o.calm > 0)) assert.ok(!WALLS.some(s => o.x > s.x && o.x < s.x + s.w && o.y > s.y && o.y < s.y + s.h), 'duvar içi'); }
     for (const e of S.events) E[e.type] = (E[e.type] || 0) + (e.type !== 'perde' || e.n === 3);
     const p = S.pack('doc'), tam = S.pack(); buyuk = Math.max(buyuk, JSON.stringify(tam).length);

@@ -111,15 +111,23 @@ const yer = ch => { const Y = (ch === 5 ? YER.doktor : YER.cocuk).map(a => a.sli
 
 // Ağ: ince (görünen) ve kaba (yalnız gölge) dizin aynı tamponda
 const DEPO = {};
+// Ağlar derlemede örülür (kar.bin): telefon yontmaz, yalnız okur. Dosya inmezse burada örülür.
+const DIZI = [['position', Float32Array, 3, 0], ['normal', Int8Array, 4, 1], ['skinIndex', Uint8Array, 4, 0], ['skinWeight', Uint8Array, 4, 1], ['bolge', Int8Array, 4, 1], ['yuz', Int16Array, 2, 1]];
+const kurGeo = (O, I, n0, ni) => { const g = new T.BufferGeometry(); DIZI.forEach(([n, , s, z], i) => g.setAttribute(n, new T.BufferAttribute(O[i], s, !!z))); g.setIndex(new T.BufferAttribute(I, 1)); g.setDrawRange(0, n0); g.userData = { ince: n0, kaba: ni - n0 }; g.boundingSphere = new T.Sphere(new T.Vector3(0, 1.2, 0), 2.2); g.boundingBox = new T.Box3(new T.Vector3(-1.5, -.5, -1.5), new T.Vector3(1.5, 3, 1.5)); return g; };
+export function paketle() { // -> ArrayBuffer; konumlar 1/8000 birim tam sayı
+  const P = []; for (let ch = 0; ch < 6; ch++) { const g = geometri(ch), nv = g.attributes.position.count, ni = g.index.count; P.push(new Uint8Array(new Uint32Array([nv, ni, g.userData.ince]).buffer)); const ek = a => { P.push(new Uint8Array(a.buffer, a.byteOffset, a.byteLength)); const k = -a.byteLength & 3; if (k) P.push(new Uint8Array(k)); }; for (const [n] of DIZI) { const a = g.attributes[n].array; ek(n === 'position' ? Int16Array.from(a, v => Math.round(v * 8000)) : a); } ek(Uint16Array.from(g.index.array)); }
+  const u = new Uint8Array(P.reduce((a, b) => a + b.length, 0)); let o = 0; for (const p of P) { u.set(p, o); o += p.length; } return u.buffer;
+}
+export function ac(buf) {
+  let o = 0; for (let ch = 0; ch < 6; ch++) { const [nv, ni, n0] = new Uint32Array(buf, o, 3); o += 12; const al = (S, n) => { const a = new S(buf, o, n); o += a.byteLength + (-a.byteLength & 3); return a; }; const O = DIZI.map(([n, S, s]) => n === 'position' ? Float32Array.from(al(Int16Array, nv * 3), v => v / 8000) : al(S, nv * s)); DEPO[ch + ':1'] = kurGeo(O, al(Uint16Array, ni), n0, ni); }
+}
 export function geometri(ch, ince = 1) {
   const ad = ch + ':' + ince; if (DEPO[ad]) return DEPO[ad];
   const L = ch === 5 ? doktorModel() : cocukModel(ch), A = []; const yap = (m, h) => m.hazir ? m : ore(m, h); for (const [m, h] of L) A.push(yap(m, h * ince)); const n1 = A.length; for (const [m, , h] of L) A.push(yap(m, h));
   let nv = 0, ni = 0, n0 = 0; A.forEach((a, i) => { nv += a.P.length / 3; ni += a.I.length; if (i < n1) n0 = ni; });
   const P = new Float32Array(nv * 3), N = new Int8Array(nv * 4), S = new Uint8Array(nv * 4), W = new Uint8Array(nv * 4), B = new Int8Array(nv * 4), Y = new Int16Array(nv * 2), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let o = 0, q = 0;
   for (const a of A) { const c = a.P.length / 3; P.set(a.P, o * 3); S.set(a.S, o * 4); W.set(a.W, o * 4); for (let i = 0; i < c; i++) { for (let j = 0; j < 3; j++) N[(o + i) * 4 + j] = Math.round(a.N[i * 3 + j] * 127); for (let j = 0; j < 4; j++) B[(o + i) * 4 + j] = Math.max(-127, Math.min(127, Math.round(a.C[i * 4 + j] / .25 * 127))); for (let j = 0; j < 2; j++) Y[(o + i) * 2 + j] = Math.max(-32767, Math.min(32767, Math.round(a.Y[i * 2 + j] * 32767))); } for (const i of a.I) I[q++] = i + o; o += c; }
-  const g = new T.BufferGeometry(); const at = (n, a, s, z) => g.setAttribute(n, new T.BufferAttribute(a, s, z));
-  at('position', P, 3); at('normal', N, 4, true); at('skinIndex', S, 4); at('skinWeight', W, 4, true); at('bolge', B, 4, true); at('yuz', Y, 2, true); g.setIndex(new T.BufferAttribute(I, 1));
-  g.setDrawRange(0, n0); g.userData = { ince: n0, kaba: ni - n0 }; g.boundingSphere = new T.Sphere(new T.Vector3(0, 1.2, 0), 2.2); g.boundingBox = new T.Box3(new T.Vector3(-1.5, -.5, -1.5), new T.Vector3(1.5, 3, 1.5)); return DEPO[ad] = g;
+return DEPO[ad] = kurGeo([P, N, S, W, B, Y], I, n0, ni);
 }
 export const FENER_UC = [-.30, -.66, .33]; // sağ dirseğe göre fenerin camı
 const V = new T.Vector3();

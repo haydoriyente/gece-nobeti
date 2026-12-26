@@ -1,5 +1,5 @@
 // Sunucunun bütün sınırları ve süreleri tek yerde. Süreler ms, "sn" ile bitenler saniye.
-export const SURUM = 2; // sayfa bunu /api/health ile karşılaştırır; uyumsuz protokol değişince artır
+export const SURUM = 3; // sayfa bunu /api/health ile karşılaştırır; uyumsuz protokol değişince artır
 export const BOLGE = 'eeur'; // Durable Object yeri: Türkiye'ye en yakın desteklenen bölge
 
 export const AYAR = {

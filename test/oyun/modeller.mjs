@@ -91,4 +91,4 @@ export function mac({ night = 0, seed = 1, C, D, chs = [0, 1, 2, 3], her, cfg })
 }
 // Tek kişilik gece: rol 'doc' | 'kid'
 export function tek({ night = 0, seed = 1, rol = 'doc', P, ch = 0, her }) { const S = new Sim(night, rol, seed, { ch }); tohum(seed * 13 + 1); const x = rol === 'doc' ? new Doktor(P) : new Cocuk('k0', P); return oyna(S, () => x.adim(S, 1 / 30), her); }
-function oyna(S, girdi, her) { let g = 0; while (!S.over && g++ < 30 * 900) { S.step(1 / 30, girdi()); if (her) her(S); S.clearEvents(); } return S; }
+function oyna(S, girdi, her) { let g = 0; while (!S.over && g++ < 30 * 900) { const G = girdi(); if (G.doc && S.online && S.doc.human) { const t = S.docTarget(); if (t) G.doc = { ...G.doc, tut: S.kids.indexOf(t) }; } S.step(1 / 30, G); if (her) her(S); S.clearEvents(); } return S; }

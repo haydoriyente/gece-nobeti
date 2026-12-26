@@ -11,7 +11,7 @@
     "dev": "wrangler dev --local",
     "deploy": "wrangler deploy",
     "test": "node --test --test-concurrency=1 --test-timeout=300000 \"test/server/*.test.mjs\"",
-    "sahne": "esbuild src/sahne/index.js --bundle --minify --format=iife --target=es2020 --legal-comments=eof --outfile=public/js/sahne.js"
+    "sahne": "esbuild src/sahne/paket.js --bundle --platform=node --format=esm --log-level=warning --banner:js=\"import '../../public/js/sim.js'; globalThis.window = globalThis;\" --outfile=node_modules/.cache/paket.mjs && node node_modules/.cache/paket.mjs && esbuild src/sahne/index.js --bundle --minify --format=iife --target=es2020 --legal-comments=eof --outfile=public/js/sahne.js"
   },
   "devDependencies": {
     "wrangler": "4.177.0",

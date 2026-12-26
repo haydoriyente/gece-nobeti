@@ -20,6 +20,8 @@ async def main():
             pg = await b.new_page(); pg.on('pageerror', lambda e: print('HATA', e))
             await pg.set_content('<canvas></canvas>'); await pg.add_script_tag(path=os.path.join(KOK, 'public/js/sim.js')); await pg.add_script_tag(path=js); await pg.wait_for_function('window.hazir')
             async def al(ifade): return Image.open(io.BytesIO(base64.b64decode((await pg.evaluate(ifade)).split(',')[1]))).convert('RGBA')
+            print('ofke', kaydet((await al('ofke(1800)')).resize((900, 900), Image.LANCZOS), 'ofke.webp', 80), 'KB')
+            if '--ofke' in sys.argv: await b.close(); return
             for i in range(6):
                 for m in AD:
                     if '--taslak' in sys.argv and m not in ('mutlu',): continue

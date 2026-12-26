@@ -6,8 +6,7 @@ if (window.NOBET?.gidiyor) return;
 const $ = id => document.getElementById(id), kok = document.body;
 const { NAMES, PERKS, NIGHTS, TRAPS } = NobetSim, IFADE = NobetNet.EMOTES;
 const TUZAK = { araba: 'oyuncak araba', sabun: 'sabun', ordek: 'ördek' };
-const UYKUSUZ = ['Uykum yok ki!', 'Bir su daha!', 'Ben yapmadım!', 'Yakalayamazsın!', 'Sabah oldu mu?', 'Son bir oyun!', 'O başlattı!'];
-const NOBETCI = ['Bana bir çay…', 'Epikriz bitti mi?', 'Herkes yatağaaa!', 'Bu gece sakin geçer.', 'Kim bastı o zile?'];
+const OFKELI = ['YATAAAĞAAA!', 'Kim kaydırdı bu sabunu?!', 'Saat kaç, haberiniz var mı?!', 'Epikriz bekliyor!', 'O terlik kimin?!'];
 const sec = a => a[Math.random() * a.length | 0], dokunmatik = matchMedia('(pointer:coarse)').matches;
 const depo = { al(k) { try { return localStorage.getItem(k); } catch { return null; } }, koy(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 
@@ -29,6 +28,7 @@ function kar(av, hal = 'mutlu', buyuk) { // görsel inmezse önce küçüğü, o
 }
 const dr = av => av === 5 ? '.dr' : ''; // doktor çocuklardan bir baş uzun, kadrajı ayrı
 const figur = (av, { hal, sinif = '', buyuk } = {}) => h('span.figur' + dr(av) + sinif, null, kar(av, hal, buyuk)); // ayakta duran karakter; .isikta: zemini aydınlık, .los: karanlıkta
+const ofkeli = () => { const r = new Image(); r.src = Simge.gorsel('kar/ofke.webp'); r.className = 'kar'; r.alt = ''; r.draggable = false; r.width = r.height = 900; r.onerror = () => { r.onerror = null; r.src = Simge.kar(5, 'kizgin'); }; return h('span.figur.ofkeli', null, r); }; // açılışın kahramanı
 const yuz = (av, hal) => h('span.yuz' + dr(av), null, kar(av, hal)); // yuvarlak küçük portre
 const artiDisk = () => h('span.arti-disk', { 'aria-hidden': 'true' }, ic('arti'));
 
@@ -67,6 +67,7 @@ function ekran(ad) {
   for (const e of $('ekranlar').children) e.hidden = e.id !== 'e-' + ad;
   $('oyun').hidden = ad !== 'oyun'; ifadeKapat();
   const e = $('e-' + ad), b = e?.querySelector('h1'); if (e) e.scrollTop = 0; if (b) { b.tabIndex = -1; b.focus({ preventScroll: true }); }
+  if (['ana', 'tek', 'lobi'].includes(ad)) Oyun.hazirla();
   if (ad === 'ana') { anaCiz(); if (yeniSurum) surumSerit(); } gecmis(); if (dusmus) setTimeout(oturumBak, 300);
 }
 
@@ -181,11 +182,14 @@ async function adKaydet(id, not, av) {
 let hosAv = Math.random() * 5 | 0;
 function hosAc(b = Net.last) {
   const hd = window.NOBET?.hedef, cikmis = !hd && !!Net.last?.id && !Net.me; if (b) { hosAv = b.av; $('hos-ad').value = b.name; }
-  const ciz = () => dolu($('hos-yatak'), figur(hosAv, { buyuk: true })); avatarSira($('hos-av'), hosAv, i => { hosAv = i; ciz(); }); ciz();
+  dolu($('hos-yatak'), ofkeli()); avatarSira($('hos-av'), hosAv, i => { hosAv = i; });
   $('hos-cagri').hidden = !hd && !cikmis; $('hos-cagri').textContent = cikmis ? 'Bu telefonda oturumun kapanmış. Hesabına dönmek için aşağıdan Hesabım var de.' : hd?.tur === 'o' ? 'Seni nöbete bekliyorlar.' : 'Arkadaşın seni listesine ekliyor.';
   $('hos-basla').textContent = hd?.tur === 'o' ? 'Odaya gir' : 'Başla'; $('hos-kod').hidden = Net.state === 'yok'; notYaz('hos-not', '2-12 karakter. Gerçek adın gerekmez.'); hepsiniKapat(); ekran('hos');
 }
-$('hos-form').addEventListener('submit', e => { e.preventDefault(); calis($('hos-basla'), async () => { await Promise.race([Net.ready, new Promise(r => setTimeout(r, 6000))]); if (!await adKaydet('hos-ad', 'hos-not', hosAv)) return; document.activeElement?.blur(); if (!await hedefeGit()) ekran('ana'); }); });
+$('hos-form').addEventListener('submit', e => { e.preventDefault(); calis($('hos-basla'), async () => { if (navigator.cookieEnabled === false) return notYaz('hos-not', 'Tarayıcın çerezleri engelliyor. Ayarlardan izin ver ya da linki Safari veya Chrome ile aç.', true); notYaz('hos-not', 'Giriliyor…'); await Promise.race([Net.ready, new Promise(r => setTimeout(r, 6000))]); if (!await adKaydet('hos-ad', 'hos-not', hosAv)) return; document.activeElement?.blur(); if (!await hedefeGit()) ekran('ana'); }); });
+// Giriş sayfasında bir şey ters giderse oyuncu nedenini görsün, bize de söyleyebilsin
+const aksilik = m => { if (ekranAd === 'hos' && m) notYaz('hos-not', 'Bir sorun çıktı, sayfayı yenile. Kod: ' + String(m).slice(0, 90), true); };
+addEventListener('error', e => aksilik(e.message)); addEventListener('unhandledrejection', e => aksilik(e.reason?.err || e.reason?.message));
 function girisAc(not = 'Eski telefonunda Ayarlar bölümünde yazıyor.') { const k = Net.oldRecovery; $('gi-kod').value = k || ''; $('gi-kod').removeAttribute('aria-invalid'); notYaz('gi-not', k ? 'Bu telefonda duran önceki hesabının kodu. Başka kodun varsa onu yaz.' : not); ac('s-giris', 'gi-kod'); }
 $('hos-kod').addEventListener('click', () => girisAc());
 $('gi-form').addEventListener('submit', e => { e.preventDefault(); const k = $('gi-kod').value.trim(); if (!k) return $('gi-kod').focus(); calis($('gi-form').lastElementChild, async () => {
@@ -211,7 +215,7 @@ const secilen = new Set(), DURUM = ['Uyuyor', 'Uyanık', 'Maçta'], DURUM_UZUN =
 const adSira = (a, b) => a.name.localeCompare(b.name, 'tr'), sirali = l => [...l].sort((a, b) => (b.on === 1) - (a.on === 1) || (b.on === 2) - (a.on === 2) || adSira(a, b));
 function anaCiz() {
   const b = ben(), f = Net.friends; if (!b) return; const s = b.av + '|' + b.name;
-  if ($('ana-ben')._s !== s) { $('ana-ben')._s = s; dolu($('ana-ben'), yuz(b.av), h('span', null, b.name)); dolu($('ana-yatak'), figur(b.av, { buyuk: true })); $('ana-yatak').setAttribute('aria-label', 'Karakterin, dokununca konuşur'); }
+  if ($('ana-ben')._s !== s) { $('ana-ben')._s = s; dolu($('ana-ben'), yuz(b.av), h('span', null, b.name)); dolu($('ana-yatak'), ofkeli()); $('ana-yatak').setAttribute('aria-label', 'Tepesi atmış doktor, dokununca bağırır'); }
   for (const id of secilen) if (!f.list.some(a => a.id === id && a.on === 1)) secilen.delete(id);
   if (Net.elsewhere) secilen.clear(); const on = Net.elsewhere ? 0 : f.list.filter(a => a.on === 1).length, n = secilen.size, r = f.istek.length; dolu($('ark-b'), 'Arkadaşların', on > 0 && h('small', null, n ? '' : on > 1 ? on + ' kişi uyanık, dokun ve seç' : '1 kişi uyanık, dokun ve seç'));
   tazele($('ana-serit'), Net.elsewhere ? [{ id: 'bos' }] : [{ id: '+' }, ...sirali(f.list), ...(f.list.length ? [] : [{ id: 'bos' }])], a => a.id, a => a.id === 'bos' ? [Net.state, !!Net.me, Net.elsewhere] : [a.name, a.av, a.on, secilen.has(a.id)], a => a.id === '+' ? ekleYatak() : a.id === 'bos' ? bosSerit() : arkYatak(a));
@@ -232,7 +236,7 @@ function arkYatak(a) {
   return h('div', { role: 'listitem' }, b);
 }
 let balonZ = 0;
-$('ana-yatak').addEventListener('click', () => { const k = $('ana-balon'); k.textContent = sec(ben()?.av === 5 ? NOBETCI : UYKUSUZ); k.classList.add('var'); clearTimeout(balonZ); const f = $('ana-yatak').firstChild; f.classList.remove('zipla'); f.offsetWidth; f.classList.add('zipla'); balonZ = setTimeout(() => k.classList.remove('var'), 2200); });
+$('ana-yatak').addEventListener('click', () => { const k = $('ana-balon'); k.textContent = sec(OFKELI); k.classList.add('var'); clearTimeout(balonZ); const f = $('ana-yatak').firstChild; f.classList.remove('zipla'); f.offsetWidth; f.classList.add('zipla'); balonZ = setTimeout(() => k.classList.remove('var'), 2200); });
 async function odaKur(t, { cagrilan = [], gonder = false } = {}) {
   await calis(t, async () => {
     if (!await cevrimici()) return; let kod; try { kod = await Net.createRoom(Math.min(2, +depo.al('nb-gece') || 0)); } catch (e) { return tost(hataYazi(e)); }
@@ -319,7 +323,7 @@ async function odayaGir(kod, yenileme) {
 }
 async function odaHata(neden, kod) {
   if (neden === 'uye') { await Net.retry(); dusmus = null; if (Net.state === 'var' && !Net.me) { if (await hesabaDon(true)) odayaGir(kod); return; } }
-  if (['yukle', 'lobi', 'oyun'].includes(ekranAd)) ekran('ana'); const YENI = ['Yeni oda kur', 'yeni'], [b, y, ...t] = {
+  if (['yukle', 'hos', 'lobi', 'oyun'].includes(ekranAd)) ekran('ana'); const YENI = ['Yeni oda kur', 'yeni'], [b, y, ...t] = {
     dolu: ['Bu oda dolu', 'Bütün yataklar kapılmış. Kendi odanı kurup arkadaşlarını çağırabilirsin.', YENI], yok: ['Böyle bir oda yok', 'Oda kapanmış ya da kodda bir harf kaymış olabilir.', YENI, ['Kodu yeniden yaz', 'kod', KREM]], kapandi: ['Oda kapandı', 'Uzun süre kimse kalmayınca oda kendiliğinden kapanır.', YENI],
     atildin: ['Odadan çıkarıldın', 'Oda sahibi yerini boşalttı. Kendi odanı kurabilirsin.', YENI], baska: ['Oyun başka yerde açık', 'Başka bir sekmede ya da telefonda odaya girdin. Buradan devam etmek ister misin?', ['Buradan devam et', 'tekrar']], cok: ['Çok hızlı girip çıktın', 'Birkaç saniye bekleyip tekrar dene.', ['Tekrar dene', 'tekrar']], uye: ['Seni tanıyamadık', 'Sayfayı yenileyip tekrar dene.', ['Yenile', 'yenile']],
   }[neden] || ['Odaya bağlanılamadı', 'Bağlantın zayıf olabilir. Bir daha deneyelim.', ['Tekrar dene', 'tekrar']];
