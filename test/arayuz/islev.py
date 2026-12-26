@@ -4,7 +4,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import ortak
 from ortak import *
 from playwright.async_api import async_playwright
-NY = "localStorage.setItem('nb-nasil-doc','1');localStorage.setItem('nb-nasil-kid','1');"; UYE = NY + "if(!localStorage.getItem('nb-ben'))localStorage.setItem('nb-ben',JSON.stringify({id:'HAYDAR7',name:'Haydar',av:0}));"
+NY = "localStorage.setItem('nb-nasil2-doc','1');localStorage.setItem('nb-nasil2-kid','1');"; UYE = NY + "if(!localStorage.getItem('nb-ben'))localStorage.setItem('nb-ben',JSON.stringify({id:'HAYDAR7',name:'Haydar',av:0}));"
 ek = lambda ad: f"Ekran.ad === '{ad}'"; TEL = (390, 844); sorun = []
 async def dene(b, url, ad, is_, ayar=None, yol='', once=UYE, boy=TEL, **ek_):
     p = await sayfa(b, url, boy, ayar, yol, once=once, **ek_)
@@ -19,7 +19,7 @@ async def main():
         async def sunucusuz(p):
             await olana(p, ek('hos')); assert await p.is_hidden('#hos-kod'); await p.click('#hos-basla'); assert 'En az 2' in await p.inner_text('#hos-not'); await p.fill('#hos-ad', '<b>x'); await p.click('#hos-basla'); assert await p.get_attribute('#hos-ad', 'aria-invalid') == 'true'
             await p.fill('#hos-ad', '  Çay  Ocağı '); await p.click('#hos-basla'); await olana(p, ek('ana')); assert await p.inner_text('#ana-ben') == 'Çay Ocağı'
-            await p.click('#ana-gonder'); assert 'henüz bağlı değil' in await p.inner_text('#on-yazi'); await p.click('#on-tuslar .tus'); await olana(p, ek('tek')); await p.click('.gece >> nth=1'); assert await p.inner_text('#na-b') == 'Yakala'
+            await p.click('#ana-gonder'); assert 'henüz bağlı değil' in await p.inner_text('#on-yazi'); await p.click('#on-tuslar .tus'); await olana(p, ek('tek')); await p.click('.gece >> nth=1'); assert await p.inner_text('#na-b') == 'Bas ve sürükle'
             await p.click('#na-ileri'); await p.click('#na-ileri'); await p.click('#na-ileri'); await olana(p, ek('oyun')); assert await p.evaluate("Oyun.mode === 'oyna' && !document.getElementById('oyun').hidden")
             await p.evaluate("() => { const S = Oyun.S; S.over = 'doc'; S.stars = 2; S.ev('over', { win: 'doc' }); }"); await olana(p, ek('son'), 8); assert await p.evaluate("JSON.parse(localStorage.getItem('nobet1')).doc1") == 2; assert await p.evaluate("document.getElementById('oyun').hidden"); await p.click('#son-tuslar .ana'); await olana(p, ek('oyun')); assert await p.evaluate('Oyun.S.night') == 2
             await p.evaluate("Oyun.stop(); Oyun.onExit()"); await olana(p, ek('tek')); await p.reload(); await olana(p, ek('ana')); assert await p.inner_text('#ana-ben') == 'Çay Ocağı'
@@ -37,7 +37,7 @@ async def main():
         await dene(b, url, 'telefon uyanınca ölü soket yenilenir', uyuyan)
         XSS = '<img src=x onerror=window.x=1>'
         async def xss(p):
-            await olana(p, 'Net.friends.list.length === 1'); await p.evaluate("(n) => __m.davet({id:'AYSE234',name:n,av:1})", XSS); await p.wait_for_selector('#cagri:not([hidden])'); await p.click('#ca-hayir'); assert await p.evaluate("__m.giden.some(m => m.t === 'davetret')"); await p.click('#ana-ark'); await p.click('#s-ark .diger >> nth=0'); await p.wait_for_timeout(200); await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await lobi(p); await p.evaluate("(n) => __m.katil({id:'YABANC2',name:n,av:1},2,1)", XSS); await p.wait_for_timeout(200); assert await p.evaluate('window.x') is None and await p.locator('#ekranlar img:not([src="img/logo.svg"]), #katman img, #cagri img').count() == 0
+            await olana(p, 'Net.friends.list.length === 1'); await p.evaluate("(n) => __m.davet({id:'AYSE234',name:n,av:1})", XSS); await p.wait_for_selector('#cagri:not([hidden])'); await p.click('#ca-hayir'); assert await p.evaluate("__m.giden.some(m => m.t === 'davetret')"); await p.click('#ana-ark'); await p.click('#s-ark .diger >> nth=0'); await p.wait_for_timeout(200); await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await lobi(p); await p.evaluate("(n) => __m.katil({id:'YABANC2',name:n,av:1},2,1)", XSS); await p.wait_for_timeout(200); assert await p.evaluate('window.x') is None and await p.locator('#ekranlar img:not([src^="img/"]):not([src^="data:image/svg"]), #katman img:not([src^="img/"]):not([src^="data:image/svg"]), #cagri img:not([src^="img/"]):not([src^="data:image/svg"])').count() == 0
         await dene(b, url, 'başkasının adı HTML olarak basılmaz', xss, dict(list=[dict(id='AYSE234', name=XSS, av=1, on=0)], istek=[dict(id='ZEYNEP2', name=XSS, av=1)]))
         async def geri(p): await olana(p, ek('ana')); await p.click('#ana-ayar'); await p.click('#ay-profil'); await p.go_back(); assert await p.is_hidden('#s-profil') and await p.is_visible('#s-ayar'); await p.go_back(); assert await p.is_hidden('#s-ayar'); await p.click('#ana-tek'); await p.go_back(); await olana(p, ek('ana')); await lobi(p); await p.go_back(); await olana(p, ek('ana')); assert await p.evaluate('Net.room') is None
         await dene(b, url, 'Android geri tuşu', geri)
@@ -90,7 +90,7 @@ async def main():
         await dene(b, url, 'odadayken oturum düşer, dönünce odaya girer', odada, once=KODLU)
         async def macta(p): await olana(p, 'Net.me'); await p.click('#ana-tek'); await p.click('.gece >> nth=0'); await olana(p, ek('oyun')); await p.evaluate("__m.cikar()"); await p.wait_for_timeout(500); assert await p.is_hidden('#s-onay') and await p.evaluate("Oyun.mode === 'oyna'"); await p.evaluate("Oyun.stop(); Oyun.onExit()"); await p.wait_for_selector(soru); assert 'oturumun kapandı' in await baslik(p)
         await dene(b, url, 'maç sürerken oturum düşerse maç bölünmez', macta, once=KODLU)
-        async def ayarda(p): await olana(p, 'Net.me'); await p.evaluate("__m.A.oluKod = ['K2M9PQRTXYZ34']; __m.A.me = null"); await p.click('#ana-ayar'); await p.wait_for_selector(soru); assert 'eskimiş' in await baslik(p) and await p.is_hidden('#s-kurtar')
+        async def ayarda(p): await olana(p, 'Net.me && __m.sosyal && __m.sosyal.readyState === 1'); await p.evaluate("__m.A.oluKod = ['K2M9PQRTXYZ34']; __m.A.me = null"); await p.click('#ana-ayar'); await p.click('#ay-kurtar'); await p.wait_for_selector(soru); t = await baslik(p); assert ('eskimiş' in t or 'oturumun kapandı' in t) and await p.is_hidden('#s-kurtar')
         await dene(b, url, 'ayarlar ölü kodu geçerli diye göstermez', ayarda, once=KODLU)
         async def etiket(p):
             await olana(p, 'Net.me'); await p.click('#ana-ayar'); await p.click('#ay-kurtar'); await olana(p, "document.getElementById('ku-kod').textContent.startsWith('HAYDA')"); assert 'hesabını bu kodla' in await p.inner_text('#ku-yazi'); await p.evaluate("__m.A.hata = { recovery: { err: 'ag' } }"); await p.click('#ku-yeni'); await p.click('#on-tuslar .tus'); await olana(p, "document.getElementById('ku-yazi').textContent.includes('çalışmayabilir')"); assert await p.is_hidden('#ku-kopya')
@@ -111,7 +111,7 @@ async def main():
         g = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Kok); threading.Thread(target=g.serve_forever, daemon=True).start(); gurl = f'http://127.0.0.1:{g.server_port}/{KOK.name}/'
         c = await b.new_context(viewport=dict(width=844, height=390)); p = await c.new_page(); p.set_default_timeout(5000); await c.route('**/fonts.g*/**', lambda r: r.abort()); await p.goto(gurl); await p.wait_for_url('**/public/'); await olana(p, ek('hos')); await p.fill('#hos-ad', 'Pages'); await p.click('#hos-basla'); await olana(p, ek('ana')); assert await p.evaluate('Net.state') == 'yok'; print('tamam  GitHub Pages alt klasörü'); await c.close()
         # config.server doluysa ziyaretçi hedefiyle birlikte yönlenir (testte yerel adres kuralı kapatılır)
-        c = await b.new_context(); p = await c.new_page(); cfg = (PUB / 'config.js').read_text().replace("server: ''", "server: 'https://oyun.test'").replace('if (yerel ||', 'if ('); await c.route('**/config.js*', lambda r: r.fulfill(body=cfg, content_type='text/javascript')); gitti = []
+        c = await b.new_context(); p = await c.new_page(); cfg = re.sub(r"server: '[^']*'", "server: 'https://oyun.test'", (PUB / 'config.js').read_text(), count=1).replace('if (yerel ||', 'if ('); await c.route('**/config.js*', lambda r: r.fulfill(body=cfg, content_type='text/javascript')); gitti = []
         async def yakala(r): gitti.append(r.request.url); await r.fulfill(body='tamam', content_type='text/html')
         await c.route('https://oyun.test/**', yakala); await c.route('**/fonts.g*/**', lambda r: r.abort()); await p.goto(gurl + 'public/?o=k7m2p'); await p.wait_for_timeout(500); assert gitti and gitti[0] == 'https://oyun.test/o/K7M2P', gitti; print('tamam  sunucuya yönlendirme', gitti[0]); await c.close(); g.shutdown()
         await b.close()

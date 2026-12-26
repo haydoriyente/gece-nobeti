@@ -1,49 +1,47 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
-<title>Gece nöbeti</title>
+<title>MANIGHT</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Bir doktor, dört uykusuz çocuk. Arkadaşlarınla telefondan oynanan ücretsiz parti oyunu.">
-<meta name="theme-color" content="#2b1b47">
+<meta name="description" content="Bir doktor, dört uykusuz çocuk, uzun bir gece. Arkadaşlarınla telefondan oynanan ücretsiz parti oyunu.">
+<meta name="theme-color" content="#0e1126">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Gece nöbeti">
+<meta property="og:site_name" content="MANIGHT">
 <meta property="og:locale" content="tr_TR">
-<meta property="og:title" content="Gece nöbeti">
-<meta property="og:description" content="Bir doktor, dört uykusuz çocuk. Yatağın hazır, uyumaya gelme.">
-<meta property="og:image" content="https://haydoriyente.github.io/gece-nobeti/public/img/og.png">
+<meta property="og:title" content="MANIGHT">
+<meta property="og:description" content="Bir doktor, dört uykusuz çocuk, uzun bir gece. Yatağın hazır, uyumaya gelme.">
+<meta property="og:image" content="https://gece-nobeti.muskufgames.workers.dev/img/og.jpg?v=15">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Gece servisinde çocukların peşinden koşan doktor">
+<meta property="og:image:alt" content="MANIGHT, manic night: açık kapıdan ışık sızan karanlık bir servis ve uyumayan çocuklar">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Gece nöbeti">
+<meta name="apple-mobile-web-app-title" content="MANIGHT">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="preload" href="font/baloo2.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/yazi.css?v=14">
-<link rel="stylesheet" href="css/style.css?v=14">
-<link rel="stylesheet" href="css/hud.css?v=14">
+<link rel="manifest" href="manifest.webmanifest?v=15">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png?v=15">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=15">
+<link rel="preload" href="font/dela.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="font/atkinson.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/yazi.css?v=15">
+<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/hud.css?v=15">
 </head>
 <body data-ekran="yukle">
 
-<!-- Arka plan: gece servisinin duvarı ve zemini. Bütün menülerin arkasında durur. -->
-<div id="fon" aria-hidden="true"><div class="zemin"></div></div>
-
 <main id="ekranlar">
-  <section class="ekran" id="e-yukle"><div class="yukle-ic"><div class="logo"><img src="img/logo.svg" width="815" height="168" alt="Gece nöbeti"></div><p>Işıklar kısılıyor…</p></div></section>
+  <section class="ekran" id="e-yukle"><div class="logo"><svg class="isik" viewBox="0 0 690 146" aria-hidden="true"><defs><linearGradient id="i0" gradientUnits="userSpaceOnUse" x1="0" y1="140" x2="0" y2="1150"><stop offset="0" stop-color="#ffc56b"/><stop offset=".08" stop-color="#d9a573"/><stop offset=".2" stop-color="#96758a"/><stop offset=".38" stop-color="#5b5080"/><stop offset=".62" stop-color="#373663"/><stop offset="1" stop-color="#0e1126"/></linearGradient></defs><path fill="url(#i0)" d="M290 137H400L1194 1150H-504Z"/></svg><img src="img/logo.svg?v=15" width="690" height="146" alt="MANIGHT, manic night"></div><p>Işıklar kısılıyor</p></section>
 
   <!-- İlk giriş -->
   <section class="ekran" id="e-hos" hidden aria-labelledby="hos-b">
-    <div class="hos-kahraman"><h1 class="logo" id="hos-b"><img src="img/logo.svg" width="815" height="168" alt="Gece nöbeti"></h1><div class="oda"><svg class="pencere" viewBox="0 0 240 170"><g stroke="#2a1538" stroke-width="5" stroke-linejoin="round"><rect width="228" height="160" rx="10" fill="#fff3dc"/><rect x="11" y="11" width="206" height="138" rx="4" fill="#15265c"/></g><circle cx="168" cy="50" r="24" fill="#ffe9a8"/><circle cx="178" cy="43" r="21" fill="#15265c"/><g fill="#fff"><circle cx="34" cy="32" r="2.500"/><circle cx="72" cy="58" r="1.800"/><circle cx="92" cy="26" r="2.200"/><circle cx="134" cy="84" r="1.800"/><circle cx="46" cy="92" r="2"/><circle cx="198" cy="96" r="2.200"/><circle cx="128" cy="34" r="1.600"/></g><path fill="#0f1c47" d="M13 147v-19l15-10 16 8 14-14 20 12 18-6 18 14 22-12 16 10 20-14 22 12 24-8v30z"/><path fill="#fff3dc" d="M110 13h8v134h-8zM13 76h202v8H13z"/><rect x="-8" y="152" width="244" height="16" rx="7" fill="#fff3dc" stroke="#2a1538" stroke-width="5"/><path fill="#e2c793" d="M-4 161h236v2a3 3 0 01-3 3H-1a3 3 0 01-3-3z"/></svg><div id="hos-yatak" class="kahraman"></div></div></div>
+    <div class="sahnelik"><h1 class="logo" id="hos-b"><svg class="isik" viewBox="0 0 690 146" aria-hidden="true"><defs><linearGradient id="i1" gradientUnits="userSpaceOnUse" x1="0" y1="140" x2="0" y2="1150"><stop offset="0" stop-color="#ffc56b"/><stop offset=".08" stop-color="#d9a573"/><stop offset=".2" stop-color="#96758a"/><stop offset=".38" stop-color="#5b5080"/><stop offset=".62" stop-color="#373663"/><stop offset="1" stop-color="#0e1126"/></linearGradient></defs><path fill="url(#i1)" d="M290 137H400L1194 1150H-504Z"/></svg><img src="img/logo.svg?v=15" width="690" height="146" alt="MANIGHT, manic night"></h1><div id="hos-yatak" class="kahraman"></div></div>
     <form id="hos-form" class="hos-form" novalidate autocomplete="off">
       <p id="hos-cagri" class="cagri" hidden></p>
       <label class="alan"><span>Takma adın</span><input id="hos-ad" type="text" maxlength="12" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Örn. Terlikçi" aria-describedby="hos-not"></label>
-      <p id="hos-not" class="not">2-12 harf. Gerçek adın olması gerekmiyor.</p>
-      <fieldset class="avatarlar"><legend>Karakterin</legend><div class="avatar-sira" id="hos-av" role="radiogroup" aria-label="Karakterin"></div></fieldset>
+      <p id="hos-not" class="not">2-12 karakter. Gerçek adın gerekmez.</p>
+      <div class="avatar-sira" id="hos-av" role="radiogroup" aria-label="Karakterin"></div>
       <button class="tus buyuk" id="hos-basla" type="submit">Başla</button>
       <button class="yazi-tus" id="hos-kod" type="button">Hesabım var</button>
     </form>
@@ -53,13 +51,13 @@
   <section class="ekran" id="e-ana" hidden aria-labelledby="ana-b">
     <header class="ust"><button class="ben" id="ana-ben" aria-label="Adını ve karakterini değiştir"></button><span class="bos"></span>
       <button class="kare" id="ana-ark" aria-label="Arkadaşlar"></button><button class="kare" id="ana-ayar" aria-label="Ayarlar"></button></header>
-    <div class="ana-kahraman"><h1 class="logo" id="ana-b"><img src="img/logo.svg" width="815" height="168" alt="Gece nöbeti"></h1><div class="oda"><button class="kahraman" id="ana-yatak"></button><p class="balon" id="ana-balon"></p></div></div>
+    <div class="sahnelik"><h1 class="logo" id="ana-b"><svg class="isik" viewBox="0 0 690 146" aria-hidden="true"><defs><linearGradient id="i2" gradientUnits="userSpaceOnUse" x1="0" y1="140" x2="0" y2="1150"><stop offset="0" stop-color="#ffc56b"/><stop offset=".08" stop-color="#d9a573"/><stop offset=".2" stop-color="#96758a"/><stop offset=".38" stop-color="#5b5080"/><stop offset=".62" stop-color="#373663"/><stop offset="1" stop-color="#0e1126"/></linearGradient></defs><path fill="url(#i2)" d="M290 137H400L1194 1150H-504Z"/></svg><img src="img/logo.svg?v=15" width="690" height="146" alt="MANIGHT, manic night"></h1><button class="kahraman" id="ana-yatak"></button><p class="balon" id="ana-balon"></p></div>
     <div class="ana-alt">
       <div class="ark-bolum"><h2 id="ark-b">Arkadaşların</h2><div class="yataklar" id="ana-serit" role="list" aria-labelledby="ark-b"></div></div>
       <div class="ana-tuslar">
         <button class="tus dev" id="ana-basla"><span>Oyuna başla</span><small id="ana-alt-yazi"></small></button>
-        <button class="tus deniz" id="ana-gonder"></button>
-        <button class="tus mor" id="ana-tek">Tek başına</button>
+        <button class="tus ikinci" id="ana-gonder"></button>
+        <button class="tus ikinci" id="ana-tek">Tek başına</button>
         <button class="yazi-tus" id="ana-kod">Kodla katıl</button>
       </div>
     </div>
@@ -67,7 +65,7 @@
 
   <!-- Tek başına -->
   <section class="ekran" id="e-tek" hidden aria-labelledby="tek-b">
-    <header class="ust"><button class="kare geri" aria-label="Geri"></button><h1 id="tek-b">Tek başına</h1><span class="kare gizli"></span></header>
+    <header class="ust"><button class="kare geri" aria-label="Geri"></button><h1 id="tek-b">Tek başına</h1></header>
     <div class="tek-ic">
       <div class="roller" id="tek-rol" role="radiogroup" aria-label="Rolün"></div>
       <div class="tek-kar" id="tek-kar"></div>
@@ -80,7 +78,7 @@
   <section class="ekran" id="e-lobi" hidden aria-labelledby="lobi-b">
     <header class="ust"><button class="kare" id="lobi-cik" aria-label="Odadan çık"></button>
       <h1 class="oda-kod" id="lobi-b"><small>Oda</small> <span id="lobi-kod"></span></h1>
-      <button class="tus deniz ufak" id="lobi-paylas"></button></header>
+      <button class="tus ikinci ufak" id="lobi-paylas"></button></header>
     <div class="servis" id="lobi-servis"></div>
     <footer class="lobi-alt">
       <button class="ozellik" id="lobi-kar"></button>
@@ -96,6 +94,7 @@
       <div class="son-ust"><h1 id="son-b"></h1><p id="son-alt"></p><div class="yildizlar" id="son-yildiz"></div></div>
       <div class="son-yildizi" id="son-kisi"></div>
       <ol class="son-liste" id="son-liste"></ol>
+      <div class="son-an" id="son-an" hidden></div>
       <button class="son-kod" id="son-kod" hidden></button>
     </div>
     <footer class="son-tuslar" id="son-tuslar"></footer>
@@ -106,57 +105,62 @@
 
 <div id="katman">
   <div class="perde" id="s-profil" hidden><section class="sayfa" role="dialog" aria-modal="true" aria-labelledby="pr-b"><button class="kapat"></button><h2 id="pr-b">Adın ve karakterin</h2>
-    <form id="pr-form" novalidate autocomplete="off"><label class="alan"><span>Takma adın</span><input id="pr-ad" type="text" maxlength="12" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="pr-not"></label><p id="pr-not" class="not">2-12 harf.</p>
+    <form id="pr-form" novalidate autocomplete="off"><label class="alan"><span>Takma adın</span><input id="pr-ad" type="text" maxlength="12" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="pr-not"></label><p id="pr-not" class="not">2-12 karakter.</p>
     <div class="avatar-sira" id="pr-av" role="radiogroup" aria-label="Karakterin"></div><button class="tus genis" type="submit">Kaydet</button></form></section></div>
 
   <div class="perde" id="s-ark" hidden><section class="sayfa uzun" role="dialog" aria-modal="true" aria-labelledby="ar-b"><button class="kapat"></button><h2 id="ar-b">Arkadaşlar</h2>
     <div id="ar-istek" class="blok" hidden><h3>Seni ekleyenler</h3><ul class="kisiler" id="ar-istekler"></ul></div>
-    <form id="ar-form" class="satir-form" novalidate autocomplete="off"><label class="alan"><span>Arkadaş ekle</span><input id="ar-kod" type="text" maxlength="120" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="Kodu ya da linki yapıştır" aria-describedby="ar-not"></label><button class="tus" type="submit">Ekle</button></form><p class="not" id="ar-not" role="status"></p>
-    <div class="benim-kod"><div><span>Senin kodun</span><strong id="ar-benim"></strong></div><button class="tus deniz ufak" id="ar-paylas"></button></div>
+    <form id="ar-form" class="satir-form" novalidate autocomplete="off"><label class="alan"><span>Arkadaş ekle</span><input id="ar-kod" type="text" maxlength="120" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="Kod ya da link" aria-describedby="ar-not"></label><button class="tus ikinci" type="submit">Ekle</button></form><p class="not" id="ar-not" role="status"></p>
+    <div class="benim-kod"><div><span>Senin kodun</span><strong id="ar-benim"></strong></div><button class="tus ikinci ufak" id="ar-paylas"></button></div>
     <h3 id="ar-say"></h3><ul class="kisiler" id="ar-liste"></ul></section></div>
 
   <div class="perde" id="s-kisi" hidden><section class="sayfa dar" role="dialog" aria-modal="true" aria-labelledby="ki-b"><button class="kapat"></button><div class="kisi-ust"><div id="ki-yatak" class="kisi-yatak"></div><h2 id="ki-b"></h2><p id="ki-durum"></p></div><div class="dizi" id="ki-tuslar"></div></section></div>
 
   <div class="perde" id="s-davet" hidden><section class="sayfa uzun" role="dialog" aria-modal="true" aria-labelledby="da-b"><button class="kapat"></button><h2 id="da-b">Boş yatağa çağır</h2>
-    <div class="paylas"><p class="kod-goster" id="da-kod"></p><div class="paylas-tus"><button class="tus deniz" id="da-paylas"></button><a class="tus yesil" id="da-wa" target="_blank" rel="noopener"></a><button class="tus krem" id="da-kopya"></button></div></div>
+    <div class="paylas"><p class="kod-goster" id="da-kod"></p><div class="paylas-tus"><button class="tus" id="da-paylas"></button><a class="tus ikinci" id="da-wa" target="_blank" rel="noopener"></a><button class="tus ikinci" id="da-kopya"></button></div></div>
     <h3 id="da-say"></h3><ul class="kisiler" id="da-liste"></ul></section></div>
 
   <div class="perde" id="s-kod" hidden><section class="sayfa dar" role="dialog" aria-modal="true" aria-labelledby="ko-b"><button class="kapat"></button><h2 id="ko-b">Kodla katıl</h2>
     <form id="ko-form" novalidate autocomplete="off"><label class="alan"><span>Oda kodu</span><input id="ko-kod" class="kod-alan" type="text" maxlength="60" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="Örn. K7M2P" aria-describedby="ko-not"></label><p class="not" id="ko-not" role="status">Odayı kuran arkadaşının ekranında yazıyor.</p><button class="tus genis" type="submit">Odaya gir</button></form></section></div>
 
-  <div class="perde" id="s-karakter" hidden><section class="sayfa" role="dialog" aria-modal="true" aria-labelledby="ka-b"><button class="kapat"></button><h2 id="ka-b">Karakterini seç</h2><div class="karakterler" id="ka-liste" role="radiogroup" aria-labelledby="ka-b"></div></section></div>
+  <div class="perde" id="s-karakter" hidden><section class="sayfa uzun" role="dialog" aria-modal="true" aria-labelledby="ka-b"><button class="kapat"></button><h2 id="ka-b">Karakterini seç</h2><div class="karakterler" id="ka-liste" role="radiogroup" aria-labelledby="ka-b"></div></section></div>
 
   <div class="perde" id="s-ayar" hidden><section class="sayfa uzun" role="dialog" aria-modal="true" aria-labelledby="ay-b"><button class="kapat"></button><h2 id="ay-b">Ayarlar</h2>
+    <div class="ayarlar">
     <label class="ayar"><span>Müzik</span><input type="range" id="ay-muzik" min="0" max="100" step="5"></label>
     <label class="ayar"><span>Efektler</span><input type="range" id="ay-efekt" min="0" max="100" step="5"></label>
     <label class="ayar"><span>Titreşim</span><input type="checkbox" role="switch" class="anahtar" id="ay-titre"></label>
-    <div class="dizi"><button class="satir" id="ay-profil"></button><button class="satir" id="ay-nasil"></button><button class="satir uye" id="ay-kurtar"></button><button class="satir uye" id="ay-cikis"></button><button class="satir uye tehlike" id="ay-sil"></button></div>
+    <div class="ayar" id="ay-el" hidden><span id="ay-el-ad">Tuşlar</span><div class="gece-sec" role="radiogroup" aria-labelledby="ay-el-ad"><button type="button" role="radio" data-el="sol">Solda</button><button type="button" role="radio" data-el="sag">Sağda</button></div></div>
+    </div>
+    <div class="dizi satirlar"><button class="satir" id="ay-profil"></button><button class="satir" id="ay-nasil"></button><button class="satir uye" id="ay-kurtar"></button><button class="satir uye" id="ay-cikis"></button><button class="satir uye tehlike" id="ay-sil"></button></div>
     <p class="kunye"><a href="gizlilik.html" target="_blank" rel="noopener">Gizlilik</a><span>Kişiler ve olaylar kurgudur.</span></p></section></div>
 
   <div class="perde" id="s-kurtar" hidden><section class="sayfa dar" role="dialog" aria-modal="true" aria-labelledby="ku-b"><button class="kapat"></button><h2 id="ku-b">Kurtarma kodun</h2>
     <p id="ku-yazi">Telefon değiştirirsen ya da tarayıcı verilerin silinirse hesabını bu kodla geri alırsın. Kendine gönder, kimseyle paylaşma.</p><p class="kod-goster kucuk" id="ku-kod"></p>
-    <div class="dizi"><button class="tus deniz genis" id="ku-kopya"></button><button class="yazi-tus" id="ku-yeni" type="button">Yeni kod oluştur</button><button class="yazi-tus" id="ku-eski" type="button" hidden></button></div></section></div>
+    <div class="dizi"><button class="tus genis" id="ku-kopya"></button><button class="yazi-tus" id="ku-yeni" type="button">Yeni kod oluştur</button><button class="yazi-tus" id="ku-eski" type="button" hidden></button></div></section></div>
 
   <div class="perde" id="s-giris" hidden><section class="sayfa dar" role="dialog" aria-modal="true" aria-labelledby="gi-b"><button class="kapat"></button><h2 id="gi-b">Hesabını geri al</h2>
     <form id="gi-form" novalidate autocomplete="off"><label class="alan"><span>Kurtarma kodu</span><input id="gi-kod" class="kod-alan" type="text" maxlength="60" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-describedby="gi-not"></label><p class="not" id="gi-not" role="status">Eski telefonunda Ayarlar bölümünde yazıyor.</p><button class="tus genis" type="submit">Hesabımı getir</button></form></section></div>
 
-  <div class="perde" id="s-nasil" hidden><section class="sayfa nasil" role="dialog" aria-modal="true" aria-labelledby="na-b"><div class="na-resim" id="na-resim" aria-hidden="true"></div><h2 id="na-b"></h2><p id="na-yazi"></p><div class="na-nokta" id="na-nokta" aria-hidden="true"></div><div class="na-tus"><button class="yazi-tus" id="na-gec" type="button">Geç</button><button class="tus" id="na-ileri" type="button"></button></div></section></div>
+  <div class="perde" id="s-nasil" hidden><section class="sayfa nasil" role="dialog" aria-modal="true" aria-labelledby="na-b"><div class="na-resim" id="na-resim" aria-hidden="true"></div><h2 id="na-b"></h2><p id="na-yazi"></p><div class="na-tus"><button class="yazi-tus" id="na-gec" type="button">Geç</button><div class="na-nokta" id="na-nokta" aria-hidden="true"></div><button class="tus" id="na-ileri" type="button"></button></div></section></div>
 
   <div class="perde" id="s-onay" hidden><section class="sayfa dar" role="alertdialog" aria-modal="true" aria-labelledby="on-b" aria-describedby="on-yazi"><h2 id="on-b"></h2><p id="on-yazi"></p><div class="dizi" id="on-tuslar"></div></section></div>
 </div>
 
-<div id="say" hidden><div class="say-ic"><p id="say-rol"></p><strong id="say-n" role="timer" aria-live="assertive"></strong><p class="cevir" id="say-cevir"></p></div></div>
+<div id="say" hidden><p id="say-rol"></p><div class="say-kapi"><strong id="say-n" role="timer" aria-live="assertive"></strong></div><p class="cevir" id="say-cevir"></p></div>
 <div id="serit" role="status" hidden></div>
-<div id="cagri" role="alertdialog" aria-labelledby="ca-ad" aria-describedby="ca-yazi" hidden><div id="ca-resim"></div><div class="ca-orta"><strong id="ca-ad"></strong><span id="ca-yazi">Seni nöbete çağırıyor</span></div><div class="ca-tus"><button class="tus ufak" id="ca-evet">Katıl</button><button class="tus krem ufak" id="ca-hayir">Şimdi değil</button></div><div class="ca-sure" aria-hidden="true"><i id="ca-cubuk"></i></div></div>
+<div id="cagri" role="alertdialog" aria-labelledby="ca-ad" aria-describedby="ca-yazi" hidden><div id="ca-resim"></div><div class="ca-orta"><strong id="ca-ad"></strong><span id="ca-yazi">Seni nöbete çağırıyor</span></div><div class="ca-tus"><button class="tus" id="ca-evet">Katıl</button><button class="tus ikinci" id="ca-hayir">Şimdi değil</button></div><div class="ca-sure" aria-hidden="true"><i id="ca-cubuk"></i></div></div>
 <div id="tost" role="status" aria-live="polite"></div>
 <noscript><p class="noscript">Oyun için tarayıcında JavaScript açık olmalı.</p></noscript>
 
-<script src="config.js?v=14"></script>
-<script src="js/sim.js?v=14"></script>
-<script src="js/netcode.js?v=14"></script>
-<script src="js/audio.js?v=14"></script>
-<script src="js/draw.js?v=14"></script>
-<script src="js/net.js?v=14"></script>
-<script src="js/game.js?v=14"></script>
-<script src="js/ui.js?v=14"></script>
+<script src="config.js?v=15"></script>
+<script src="js/sim.js?v=15"></script>
+<script src="js/netcode.js?v=15"></script>
+<script src="js/audio.js?v=15"></script>
+<script src="js/simge.js?v=15"></script>
+<script src="js/net.js?v=15"></script>
+<script src="js/ust.js?v=15"></script>
+<script src="js/game.js?v=15"></script>
+<script src="js/ui.js?v=15"></script>
+<script src="js/sahne.js?v=15" async></script>
 </body></html>

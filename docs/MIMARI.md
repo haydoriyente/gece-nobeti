@@ -1,4 +1,4 @@
-# Gece nöbeti: mimari sözleşme
+# MANIGHT: mimari sözleşme
 
 Bu dosya bağlayıcıdır. Bir arayüzü değiştirmek gerekiyorsa önce burada değiştir, sahibine haber ver.
 
@@ -13,19 +13,17 @@ Bu dosya bağlayıcıdır. Bir arayüzü değiştirmek gerekiyorsa önce burada 
 
 | Yol | İş | Sahip |
 |---|---|---|
-| `public/js/sim.js` | Kurallar, botlar (sunucu ve tarayıcı ortak) | YÖNETİCİ |
-| `public/js/netcode.js` | Girdi kuyruğu, paket, tahmin, ara değer (ortak) | YÖNETİCİ |
-| `public/js/game.js`, `public/css/hud.css` | Oyun döngüsü, dokunma, maç içi göstergeler | YÖNETİCİ |
-| `server/`, `wrangler.jsonc`, `package.json`, `test/server/` | Sunucu | SUNUCU |
-| `public/index.html`, `public/css/style.css`, `public/js/net.js`, `public/js/ui.js`, `public/gizlilik.html`, `public/manifest.webmanifest`, `public/config.js`, kök `index.html` | Ekranlar, bağlantı | ARAYÜZ |
-| `public/js/draw.js`, `public/img/` | Çizim, simge, logo, paylaşım görseli | GÖRSEL |
-| `public/js/audio.js` | Müzik, efekt, titreşim | SES |
+| `public/js/sim.js`, `public/js/netcode.js`, `public/js/audio.js`, `test/oyun/`, `docs/DINAMIK.md` | Kurallar, botlar, tahmin, olay sesleri | DİNAMİK |
+| `public/js/game.js`, `public/js/ust.js`, `public/css/hud.css`, `test/arayuz/dokunma.py` | Döngü, dokunma, maç içi göstergeler, oyun hissi | KONTROL |
+| `src/sahne/`, `public/js/sahne.js` (derlenmiş), `public/img/kar/`, `test/gorsel/` | 3B sahne, karakterler, ışık, kamera, karakter görselleri | SANAT |
+| `public/index.html`, `public/css/style.css`, `public/css/yazi.css`, `public/font/`, `public/js/ui.js`, `public/js/net.js`, `public/js/simge.js`, `public/gizlilik.html`, `public/manifest.webmanifest`, `public/img/` (kar hariç), kök `index.html`, `README.md` | Marka, ekranlar, simge takımı | MARKA |
+| `server/`, `wrangler.jsonc`, `package.json`, `test/server/`, `docs/SANAT.md`, `docs/MIMARI.md` | Sunucu, sözleşmeler | YÖNETİCİ |
 
-Kurallar: Yalnızca kendi dosyalarını değiştir. `git` komutuyla commit/push yapma, YÖNETİCİ yapar. Derleme adımı, çatı (React vb.) yok; düz script. Yorumlar kısa ve Türkçe. Geçici dosyaları depo dışına (`/home/claude/tmp-<ad>/`) koy.
+Kurallar: Yalnızca kendi dosyalarını değiştir. `git` komutuyla commit/push yapma, YÖNETİCİ yapar. Çatı (React vb.) yok; düz script. Tek derleme adımı 3B sahnedir: `npm run sahne` komutu `src/sahne/` klasörünü esbuild ile `public/js/sahne.js` dosyasına paketler ve sonuç depoya konur (sunucu derlemez). Yorumlar kısa ve Türkçe. Geçici dosyaları depo dışına (`/home/claude/tmp-<ad>/`) koy.
 
 `public/` iki yerde çalışır: Cloudflare Worker kökü (`https://x.workers.dev/`) ve GitHub Pages alt klasörü (`/gece-nobeti/public/`). Bu yüzden bütün yollar GÖRELİ. Kök `index.html` yalnızca `public/` klasörüne yönlendirir.
 
-Script sırası (`index.html`): `config.js, js/sim.js, js/netcode.js, js/audio.js, js/draw.js, js/net.js, js/game.js, js/ui.js`. Sürüm eki `?v=N` hepsinde aynı.
+Script sırası (`index.html`): `config.js, js/sim.js, js/netcode.js, js/audio.js, js/simge.js, js/net.js, js/ust.js, js/game.js, js/ui.js`; `js/sahne.js` `async` yüklenir, menü onu beklemez. Sürüm eki `?v=N` hepsinde aynı.
 
 ## 3. Karakterler ve roller
 
@@ -109,14 +107,27 @@ Olay yayıcı: `Net.on(tür, fn)`, `Net.off`. `Net.ready` (Promise<boolean>: sun
 `register, recover, profile, newRecovery, logout, remove` (Promise), `social(msg)`, `createRoom(night)`, `join(code)`, `leave()`, `send(msg)` (oda soketi). Kopunca artan aralıkla yeniden bağlanır. `Net.rtt` (ms). Oda soketinden gelen her mesaj `Net.on(msg.t)` ile yayılır.
 
 ### `Oyun` (game.js)
-`Oyun.solo({role:'doc'|'kid', night, ch})`, `Oyun.online(baslaMesaji)`, `Oyun.attract(bool)` (menü arkasında bot maçı), `Oyun.stop()`, `Oyun.result` geri çağrıları: `Oyun.onEnd = sonuc => {}`, `Oyun.onExit = () => {}` (oyuncu maçtan çıktı). Oyun ekranı kendi `#oyun` öğesini doldurur, dik telefonda kendini 90° çevirir. Menüler dönmez, dik ve yatay ekrana uyum sağlar.
+`Oyun.solo({role:'doc'|'kid', night, ch})`, `Oyun.online(baslaMesaji)`, `Oyun.attract(bool)` (menü arkasında bot maçı), `Oyun.el('sag'|'sol')` (tuşların yeri; değersiz çağrı okur, `nb-el` anahtarında saklanır), `Oyun.stop()`, `Oyun.result` geri çağrıları: `Oyun.onEnd = sonuc => {}`, `Oyun.onExit = () => {}` (oyuncu maçtan çıktı). Oyun ekranı kendi `#oyun` öğesini doldurur, dik telefonda kendini 90° çevirir. Menüler dönmez, dik ve yatay ekrana uyum sağlar.
 
 `sonuc = {win:'doc'|'kids', me:'doc'|'k0'.., online:bool, night, stars, score, chaos, players:[{kim, ch, name, human, st:{...}, puan}], yildiz:{kim, unvan, neden}, tip}`
 
-### `Ciz` (draw.js)
-- `Ciz.frame(ctx, S, view, time, parts, bubbles)`: S'yi okur, değiştirmez.
-- `Ciz.svg(ad)` satır içi SVG; adlar: `melatonin nefes aile oyun sohbet cizelge resim ilac firlat kos agla atil tamam tuzak cirpin araba sabun ordek arti paylas arkadas ayar ses sessiz duraklat cikis tac kopyala bot doktor kalem geri`
-- `Ciz.COL` tedavi renkleri. `Ciz.portrait(canvas, av, {mood:'mutlu'|'saskin'|'uyku'|'kizgin', bg})` avatar çizer.
+### `Simge` (simge.js, MARKA)
+- `Simge.svg(ad)` satır içi SVG; adlar: `melatonin nefes aile oyun sohbet cizelge resim ilac firlat kos agla atil tamam tuzak cirpin araba sabun ordek arti paylas arkadas ayar ses sessiz duraklat cikis tac kopyala bot doktor kalem geri` ve yaramazlık simgeleri `zil duvar oyuncak sebil yatak tv kasik kale telefon cay`.
+- `Simge.COL` tedavi renkleri. `Simge.kar(av, mood)` karakter görselinin göreli yolu: `img/kar/{0-5}-{mutlu|saskin|uyku|kizgin}.webp` (şeffaf, 320×320, SANAT üretir).
+
+### `Sahne` (sahne.js, SANAT)
+Dünyayı çizer; yazı, balon, ok, ad ÇİZMEZ. S'yi okur, değiştirmez. Dünya birimi sim ile aynıdır (0-1280 × 0-720).
+- `Sahne.baslat(canvas)` → `true|false` (WebGL yoksa `false`; KONTROL bunu nazik bir iletiyle gösterir). Tekrar çağrılabilir, bağlam kaybını kendi toparlar.
+- `Sahne.boyut(w, h, dpr, {ust,alt,sol,sag})`: css piksel; son bölüm göstergelerin kapladığı kenar payı. Dik tutulan telefonda sahne css ile 90° döndürülür; `Sahne` bunu bilmez.
+- `Sahne.kare(S, {dt, clock, role:'doc'|'kid'|null, me, izle:{x,y}|null, sars:0-1, mod:'oyna'|'vitrin', sade:bool})`: bir kare çizer. `izle` kameranın izlediği nokta, `sade` azaltılmış hareket.
+- `Sahne.ekran(x, y, yukseklik)` → `{x, y, icinde}`: dünya noktasının css piksel karşılığı (balon, ad, ok için). `yukseklik` sim birimi (karakter boyu yaklaşık 75).
+- `Sahne.olay(e)`: sim olayını (`catch, hit, slip, duck, prank, fix, dash, lunge, miss, dodge, calm, land, rage...`) efekte çevirir.
+- `Sahne.isitma()`: gölgelendiricileri menüdeyken hazırlar; ilk maç takılmaz.
+- `Sahne.bilgi()` → `{cagri, ucgen, ms, kalite}`.
+
+### `Ust` (ust.js, KONTROL)
+`Ust.kur, soyle, yazi, kare, sil`. Çakışma önceliği: eylem simgesi > balon > ekran dışı oku.
+`#ust` 2B tuvali ya da HTML katmanı: konuşma balonları, adlar, "sen" işareti, hedef oku, ilerleme halkası, ekran dışı okları, `PAT!` yazıları.
 
 `S` alanları (sim ile aynı): `t, cfg.dur, human('doc'|'kid'|null), mi (kendi çocuğunun kids dizini), chaos, flash, doc{x,y,fx,fy,v,stun,slow,tea,tray,nerve,rage,lungeT,slipT,pick,ch,actT,actDur,hurt}, kids[{i(karakter),name,human,x,y,fx,fy,v,calm,held,stun,hid,tired,dodgeT,dashT,slipT,decoy,med,cheek,cry,throwCd,bot,wrig}], spots[{id,x,y,on,prog,who,two,cd}], shots[{x,y,r,kind}], traps[{id,kind,x,y,by,arm}], phone{ring}, tea{ready}, med{on}`.
 `parts`: `{x,y,vx,vy,life,s,c,text?,kind?,r?}`, `bubbles`: `{o:{x,y}, text, life}`.
@@ -135,7 +146,21 @@ Olay yayıcı: `Net.on(tür, fn)`, `Net.off`. `Net.ready` (Promise<boolean>: sun
 
 ## 10. Kalite çıtası
 
-- iPhone SE (2020) ve orta seviye Android'de 60 kare/sn. İlk açılış 4G'de 2 sn altı, toplam indirme 600 KB altı.
+- iPhone SE (2020) ve orta seviye Android'de 60 kare/sn. İlk açılış 4G'de 2 sn altı, toplam indirme 900 KB altı (sahne.js sıkıştırılmış 230 KB altı).
 - Dokunma hedefi en az 44 px. Yazı en az 13 px (oyunda gerçek ekranda da). `prefers-reduced-motion` desteklenir.
 - Metinler kısa, düz, doğal Türkçe. Emoji simge olarak kullanılmaz.
 - Bitti demeden önce gerçekten çalıştırılıp ekran görüntüsüyle bakılmış olmalı.
+
+## 10b. Dokunma kuralları
+
+- Düğme olmayan her nokta yönlendirme koludur. Ölü bölge 7, tam hız 24 css piksel; ölçüler sahne ölçeğine bağlı değildir.
+- Son sürükleyen parmak kazanır, o kalkınca önceki sürer. Kart ya da mola açılınca basılı parmak unutulmaz.
+- Düğmeden başlayan 18 pikselden uzun sürükleme yöne döner. Yakalanınca ekranın her yeri çırpınma tuşudur.
+- Arayüz testleri çizmeyen bir sahne vekiliyle koşar; `sayfa(..., sahne=True)` gerçek sahneyi yükler.
+
+## 11. MANIGHT dönüşümünde değişmeyenler
+
+- Çerez, üye, arkadaş, oda ve davet düzeni aynen kalır; var olan üyeler kaybolmaz. localStorage anahtarları değişmez.
+- İçerik yasakları (bölüm 1) sürer. Tek istisna oyunun adı: "MANIGHT" ve altındaki "manic night". Oyun metninde "mani", "manik" ya da başka tanı sözcüğü geçmez.
+- Sim değişikliği paket biçimini bozarsa `server/ayar.js` `SURUM` artırılır (YÖNETİCİ yapar, haber ver).
+- Her an çalışır halde bırak: yarım değişiklikle dosya bırakma. YÖNETİCİ ara kayıt alır.

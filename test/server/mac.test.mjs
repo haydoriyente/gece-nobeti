@@ -28,8 +28,15 @@ test('anlık durum paketi: biçim, ack ilerler, saat akar', async () => {
   const [, a, b] = await kur('P1', 'P2'); const p = []; b.oh.her = m => m.t === 's' && p.push(m); await basla(a, b); await olana(() => p.length > 60); const [x, y] = [p[10], p.at(-1)]; for (const f of ['T', 'c', 'sc', 'd', 'k', 'sp', 'sh', 'tr', 'm', 'ack']) assert.ok(f in x, f); assert.ok(y.T > x.T); assert.ok(y.ack > x.ack); assert.equal(x.k.length, 4); for (let i = 1; i < p.length; i++) assert.ok(p[i].T >= p[i - 1].T); cik(a, b);
 });
 
+test('karanlıkta gizli çocuğun yeri doktora gitmez, çocuklara gider', { timeout: 60000 }, async () => {
+  const [kod, a, b] = await kur('F1', 'F2'), D = new Map(), C = new Map(); a.oh.her = m => m.t === 's' && D.set(m.T, m); b.oh.her = m => m.t === 's' && C.set(m.T, m); await basla(a, b); await s.nesne('ODA', kod, '_karanlik'); await Promise.all([a.oh.bekle('son', 40000), b.oh.bekle('son', 40000)]);
+  let gizli = 0, fark = 0, acik = 0; const son = m => m.at(-1); // paketin son alanı: gizli
+  for (const [T, d] of D) { const c = C.get(T); if (!c) continue; if (!(d.dk > .5)) { assert.deepEqual(d.k, c.k); acik++; continue; } d.k.forEach((k, n) => { if (!son(c.k[n])) return; gizli++; assert.equal(k[4], 0, 'hız gizli'); if (k[0] !== c.k[n][0] || k[1] !== c.k[n][1]) fark++; }); }
+  assert.ok(acik > 50); assert.ok(gizli > 5, 'karanlık yaşandı: ' + gizli); assert.ok(fark > 0, 'gerçek yer gönderilmedi'); cik(a, b);
+});
+
 test('kopan oyuncuyu bot sürer, dönünce geri alır; süre geçince yeri boşalır', async () => {
-  const [kod, a, b, c] = await kur('K1', 'K2', 'K3'); const p = []; a.oh.her = m => m.t === 's' && p.push(m); await basla(a, b, c); const i = yer(a.oh.oda, b), insan = () => p.at(-1).k[i - 1].at(-1); await olana(() => p.length > 5); assert.equal(insan(), 1);
+  const [kod, a, b, c] = await kur('K1', 'K2', 'K3'); const p = []; a.oh.her = m => m.t === 's' && p.push(m); await basla(a, b, c); const i = yer(a.oh.oda, b), insan = () => p.at(-1).k[i - 1][28]; await olana(() => p.length > 5); assert.equal(insan(), 1);
   b.oh.kes(); await a.oh.bekle(m => m.t === 'oda' && m.slots[i].p?.on === 0); await olana(() => insan() === 0); await b.odaya(kod); const m = await b.oh.bekle('basla'); assert.equal(m.you, KIM[i]); assert.ok(m.tick > 0); assert.equal(m.init.kids[i - 1].name, 'K2'); await olana(() => insan() === 1); assert.equal(a.oh.oda.slots[i].p.on, 1);
   await b.oh.bekle(m => m.t === 'oda' && m.st !== 'lobi').catch(() => {}); oyna(b); clearInterval(c.surer); const j = yer(a.oh.oda, c); c.oh.kes(); await a.oh.bekle(m => m.t === 'oda' && m.slots[j].p === null, 5000).catch(e => { if (a.oh.oda.st === 'oyun') throw e; }); cik(a, b);
 });

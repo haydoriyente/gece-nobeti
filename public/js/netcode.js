@@ -1,7 +1,7 @@
 // Ağ katmanının oyuna dokunan kısmı. Sunucu InputQueue'yu, telefon Client'ı kullanır.
 // Telefon kendi hareketini beklemeden çizer (tahmin), sunucudan gelen gerçek konuma göre düzeltir.
 (function (root) {
-const { Sim } = root.NobetSim;
+const { Sim, GIZLI } = root.NobetSim;
 const TICK = 1 / 30, SNAP = 2, DIRS = 32;
 // f bitleri: tek seferlik eylemler o tike aittir, ACT basılı tutulduğu sürece durur
 const F = { act: 1, throw: 2, dash: 4, cry: 8, trap: 16, tap: 32, pick: 64 }; // pick: 64, 128, 192 = 1., 2., 3. seçenek
@@ -50,7 +50,7 @@ class Client {
     if (d !== s.d || a !== s.a || f & ~1 || this.tick - s.k >= 30) { this.send({ t: 'i', k: this.tick, d, f }); s.d = d; s.a = a; s.k = this.tick; }
     const inp = toInput(d, f); this.hist.push({ k: this.tick, inp }); if (this.hist.length > 90) this.hist.shift();
     const o = this.own, out = o.calm > 0 ? null : this.A.body(o, inp, TICK); this.p0 = this.p1; this.p1 = { x: o.x, y: o.y };
-    if (f & F.throw) this.thr = o.throwCd > 0 ? 0 : 2; this.thr = Math.max(0, this.thr - TICK);
+    if (f & F.throw) this.thr = o.throwCd > .1 ? 0 : 2; this.thr = Math.max(0, this.thr - TICK);
     return out; // 'dash' | 'lunge' | 'dodge' → sesi hemen çalınır
   }
   recv(p, now) { // now: saniye
@@ -73,12 +73,12 @@ class Client {
     if (this.cur !== Q[0]) { this.cur = Q[0]; out.push(...S.apply(Q[0])); this.snapPos(); }
     const a = Q[0], b = Q[1], u = b ? Math.max(0, Math.min(1, (T - a.T) / (b.T - a.T || 1))) : 0;
     const mix = (o, A, B) => { let x = A[0] / 10, y = A[1] / 10; if (B) { const bx = B[0] / 10, by = B[1] / 10; if (Math.hypot(bx - x, by - y) < 130) { x = lerp(x, bx, u); y = lerp(y, by, u); } else if (u > .5) { x = bx; y = by; } } o.x = x; o.y = y; };
-    mix(S.doc, a.d, b && b.d); S.kids.forEach((k, n) => mix(k, a.k[n], b && b.k[n]));
+    mix(S.doc, a.d, b && b.d); S.kids.forEach((k, n) => { const A = a.k[n], B = b && b.k[n]; mix(k, A, B && !A[GIZLI] === !B[GIZLI] ? B : null); }); // karanlıkta kaybolan ve beliren çocuk kaymaz, yerinde değişir
     if (b) for (const q of S.shots) { const m = b.sh.find(z => z[0] === q.id), z = a.sh.find(z => z[0] === q.id); if (m && z) { q.x = lerp(z[1], m[1], u); q.y = lerp(z[2], m[2], u); q.r = lerp(z[3], m[3], u); } }
     if (b) S.t = lerp(a.T, b.T, u);
     // kendi karakteri: tahmin edilen şimdi
     const own = this.own, mine = S.who(this.you), D = Math.exp(-dt * 13); this.err.x *= D; this.err.y *= D; this.fix *= .995;
-    for (const f of ['fx', 'fy', 'v', 'stun', 'slow', 'tea', 'lungeT', 'lungeCd', 'slipT', 'dashT', 'dashCd', 'dodgeT', 'tired', 'busy']) if (own[f] !== undefined) mine[f] = own[f];
+    for (const f of ['fx', 'fy', 'v', 'stun', 'slow', 'tea', 'lungeT', 'lungeCd', 'slipT', 'dashT', 'dashCd', 'dodgeT', 'tired', 'hizT', 'ustu', 'busy']) if (own[f] !== undefined) mine[f] = own[f];
     if (!(own.calm > 0) && !(mine.calm > 0)) { mine.x = lerp(this.p0.x, this.p1.x, alpha) + this.err.x; mine.y = lerp(this.p0.y, this.p1.y, alpha) + this.err.y; }
     if (this.you !== 'doc') { mine.throwCd = Math.max(own.throwCd, this.thr); mine.held = own.held; mine.wrig = own.wrig; mine.calm = own.calm; }
     else { const k = q => S.kids[this.A.kids.indexOf(q.k)], A = this.A.doc; S.doc.pick = A.pick && { ...A.pick, k: k(A.pick) }; S.doc.ch = A.ch && { ...A.ch, k: k(A.ch) }; S.doc.nerve = A.nerve; }

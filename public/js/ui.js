@@ -5,7 +5,6 @@
 if (window.NOBET?.gidiyor) return;
 const $ = id => document.getElementById(id), kok = document.body;
 const { NAMES, PERKS, NIGHTS, TRAPS } = NobetSim, IFADE = NobetNet.EMOTES;
-const RENK = [['#ff8a4c', '#ffd08a'], ['#ff8fb4', '#ffd9e6'], ['#45b7e8', '#c8f0ff'], ['#7ccb5a', '#e2f7c4'], ['#a47be8', '#e6d6ff'], ['#4fd0c5', '#c9f3ee']];
 const TUZAK = { araba: 'oyuncak araba', sabun: 'sabun', ordek: 'ördek' };
 const UYKUSUZ = ['Uykum yok ki!', 'Bir su daha!', 'Ben yapmadım!', 'Yakalayamazsın!', 'Sabah oldu mu?', 'Son bir oyun!', 'O başlattı!'];
 const NOBETCI = ['Bana bir çay…', 'Epikriz bitti mi?', 'Herkes yatağaaa!', 'Bu gece sakin geçer.', 'Kim bastı o zile?'];
@@ -21,33 +20,16 @@ function h(etiket, oz, ...ic) {
 }
 const dolu = (el, ...ic) => { el.replaceChildren(...ic.flat().filter(c => c != null && c !== false)); return el; };
 const tus = (sinif, ad, tik, oz) => h('button.' + sinif.replace(/ /g, '.'), { type: 'button', tik, ...oz }, ad);
-// Ortak takımda (Ciz.svg) olmayan simgeler
-const EK = {
-  kapat: 'M6 6l12 12M18 6L6 18', yildiz: 'M12 2.500l2.900 6.200 6.800.8-5 4.600 1.400 6.700-6.100-3.400-6.100 3.400 1.400-6.700-5-4.600 6.800-.8z', diger: 'M5 12h.01M12 12h.01M19 12h.01', cop: 'M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13',
-  cevir: 'M4 14V5a2 2 0 012-2h5a2 2 0 012 2v3M4 14v3a2 2 0 002 2h2M11 12h8a2 2 0 012 2v5a2 2 0 01-2 2h-8a2 2 0 01-2-2v-5a2 2 0 012-2zM17 4c2 .3 3 1.500 3 4M18.500 6.500L20 8l1.500-1.500', anahtar: 'M15 3a6 6 0 11-3.600 10.800L9 16.200H7v2H5v2H3v-3l6.600-6.600A6 6 0 0115 3zM16.500 7.500h.01', soru: 'M8.500 8.500a3.500 3.500 0 116 2.500c-1.200 1-2.500 1.700-2.500 3.500M12 19h.01',
-};
-function svg(ad) {
-  if (EK[ad]) return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="${EK[ad]}"/></svg>`;
-  try { return Ciz.svg(ad) || ''; } catch { return ''; }
-}
-const ic = ad => { const s = h('span.ic', { 'aria-hidden': 'true' }); s.innerHTML = svg(ad); return s; };
+const ic = ad => { const s = h('span.ic', { 'aria-hidden': 'true' }); s.innerHTML = Simge.svg(ad); return s; };
 
-// --- karakter, yatak, masa ---
-const boya = (e, av) => { const [p, p2] = RENK[av] || RENK[0]; e.style.setProperty('--p', p); e.style.setProperty('--p2', p2); return e; };
-function portre(av, mood = 'mutlu', boy = 96, bg = null, en = boy) { // bg: undefined verilirse çizimin kendi zemini
-  const c = h('canvas', { 'aria-hidden': 'true' }); c.width = en; c.height = boy; // çizim, ekran yoğunluğuna kendi büyütür
-  try { Ciz.portrait(c, av, { mood, bg }); } catch (e) { console.warn(e); } return c;
+// --- karakterler: hazır görseller, çerçevesiz ---
+function kar(av, hal = 'mutlu', buyuk) { // görsel inmezse önce küçüğü, o da yoksa sade siluet
+  const g = h('img.kar', { alt: '', width: 320, height: 320, draggable: false, decoding: 'async' }), sira = [Simge.kar(av, hal), Simge.yedek(av, hal)]; if (buyuk) sira.unshift(sira[0].replace('.webp', '@2x.webp'));
+  g.onerror = () => { const s = sira.shift(); if (s) g.src = s; else g.onerror = null; }; g.src = sira.shift(); return g;
 }
-const FON = ['#ffd08a', '#ffc4d8', '#a5e0fa', '#c5ea9f', '#d3bcfa', '#bdf0ea'];
-const yuz = (av, mood, boy = 52) => boya(h('span.yuz', null, portre(av, mood, boy, FON[av])), av);
-const ARKA = '<svg viewBox="0 0 160 136"><g stroke="#2a1538" stroke-width="4" stroke-linejoin="round"><path fill="#a56c39" d="M12 32h12v90H12zM136 32h12v90h-12z"/><circle cx="18" cy="30" r="8" fill="#dda66c"/><circle cx="142" cy="30" r="8" fill="#dda66c"/><path fill="#c98d54" d="M20 98V44c0-14 6-20 18-20h84c12 0 18 6 18 20v54z"/></g><path fill="#dda66c" d="M29 98V51c0-11 4-17 15-17h72c11 0 15 6 15 17v47z"/><path stroke="#2a1538" stroke-width="4" stroke-linejoin="round" fill="#fff7e8" d="M33 64c0-10 6-14 16-14h62c10 0 16 4 16 14v34H33z"/><path fill="#e7d3b0" d="M35 82h90v14H35z"/></svg>';
-const ON = '<svg viewBox="0 0 160 136"><g stroke="#2a1538" stroke-width="4" stroke-linejoin="round"><path fill="#a56c39" d="M12 126h14v9H12zM134 126h14v9h-14z"/><path class="p" d="M14 88h132v30H14z"/><path class="p2" d="M12 88c0-5 3-8 8-8 14 0 14 5 27 5s13-5 33-5 20 5 33 5 13-5 27-5c5 0 8 3 8 8v9H12z"/></g><g class="p2"><circle cx="34" cy="105" r="3.500"/><circle cx="57" cy="105" r="3.500"/><circle cx="80" cy="105" r="3.500"/><circle cx="103" cy="105" r="3.500"/><circle cx="126" cy="105" r="3.500"/></g><path stroke="#2a1538" stroke-width="4" stroke-linejoin="round" fill="#c98d54" d="M6 117a5 5 0 015-5h138a5 5 0 015 5v8a5 5 0 01-5 5H11a5 5 0 01-5-5z"/><path fill="#a56c39" d="M8 122h144v3a3 3 0 01-3 3H11a3 3 0 01-3-3z"/></svg>';
-const MASA_ARKA = '<svg viewBox="0 0 160 136"><path stroke="#2a1538" stroke-width="4" stroke-linejoin="round" fill="#3da99e" d="M46 28h68a14 14 0 0114 14v50H32V42a14 14 0 0114-14z"/><path fill="#23847d" d="M34 74h92v18H34z"/></svg>';
-const MASA_ON = '<svg viewBox="0 0 160 136"><g stroke="#2a1538" stroke-width="4" stroke-linejoin="round"><path fill="#8a5128" d="M12 98h136v32a4 4 0 01-4 4H16a4 4 0 01-4-4z"/><path fill="#fff" d="M118 71h30v16h-30z"/><path fill="#fff" d="M113 66h30v18h-30z"/><path fill="#c22a48" d="M12 76h32l4 12H8z"/><path fill="#ff5c70" d="M7 70a7 7 0 017-7h28a7 7 0 017 7v6H38v-4H18v4H7z"/><path fill="none" d="M103 76h4a4 4 0 010 8h-4"/><path fill="#fff" d="M91 72h13v16H91z"/><path fill="#c98d54" d="M4 90a5 5 0 015-5h142a5 5 0 015 5v11H4z"/></g><path fill="#dda66c" d="M7 88h146v4H7z"/><path fill="#6f3f1d" d="M14 122h132v7a3 3 0 01-3 3H17a3 3 0 01-3-3zM54 107h52v11H54z"/><path fill="#dda66c" d="M74 110h12v4H74z"/><path stroke="#b7a3cf" stroke-width="2.500" stroke-linecap="round" d="M119 72h18M119 77h12"/></svg>';
-// Kişinin yeri: çocuk yatakta, doktor masada
-function yatak(av, { mood, sinif = '', boy = 120, masa = av === 5 } = {}) {
-  const e = boya(h('span.yatak' + sinif), av); e.innerHTML = masa ? MASA_ARKA : ARKA; e.append(portre(av, mood, boy, null, Math.round(boy * 1.4))); e.insertAdjacentHTML('beforeend', masa ? MASA_ON : ON); return e;
-}
+const dr = av => av === 5 ? '.dr' : ''; // doktor çocuklardan bir baş uzun, kadrajı ayrı
+const figur = (av, { hal, sinif = '', buyuk } = {}) => h('span.figur' + dr(av) + sinif, null, kar(av, hal, buyuk)); // ayakta duran karakter; .isikta: zemini aydınlık, .los: karanlıkta
+const yuz = (av, hal) => h('span.yuz' + dr(av), null, kar(av, hal)); // yuvarlak küçük portre
 const artiDisk = () => h('span.arti-disk', { 'aria-hidden': 'true' }, ic('arti'));
 
 // Listeyi yerinde tazele: değişmeyen öğeye dokunma, parmağın altındaki tuş kaybolmasın
@@ -128,7 +110,7 @@ const sor = (baslik, yazi, tuslar, ilk) => new Promise(ok => { // ilk: odak ilk 
   dolu($('on-tuslar'), tuslar.map(([ad, deger, sinif = 'tus genis']) => tus(sinif, ad, () => { soruCevap = null; kapat('s-onay'); ok(deger); })));
   ac('s-onay'); $('on-tuslar')[ilk ? 'firstElementChild' : 'lastElementChild'].focus({ preventScroll: true });
 });
-const KIZIL = 'tus genis kizil', KREM = 'tus genis krem', VAZGEC = ['Vazgeç', false, 'yazi-tus'], KAPAT = ['Kapat', false, 'yazi-tus'];
+const KIZIL = 'tus genis kizil', KREM = 'tus genis ikinci', VAZGEC = ['Vazgeç', false, 'yazi-tus'], KAPAT = ['Kapat', false, 'yazi-tus'];
 
 // --- hatalar ---
 const HATA = {
@@ -184,7 +166,7 @@ async function cevrimici() {
 const adTemiz = s => s.normalize('NFKC').replace(/\s+/g, ' ').trim(), adUygun = s => /^[\p{Script=Latin}0-9 _.\-]{2,12}$/u.test(s);
 function avatarSira(kap, secili, degisti, adet = 6) {
   const sec = i => { [...kap.children].forEach((b, j) => { b.setAttribute('aria-checked', String(j === i)); b.tabIndex = j === i ? 0 : -1; }); };
-  dolu(kap, Array.from({ length: adet }, (_, i) => boya(h('button.avatar', { type: 'button', role: 'radio', 'aria-label': i === 5 ? 'Doktor' : NAMES[i], tik: () => { sec(i); degisti(i); } }, portre(i, 'mutlu', 64, FON[i])), i))); sec(secili);
+  dolu(kap, Array.from({ length: adet }, (_, i) => h('button.avatar', { type: 'button', role: 'radio', 'aria-label': i === 5 ? 'Doktor' : NAMES[i], tik: () => { sec(i); degisti(i); } }, figur(i)))); sec(secili);
 }
 const notYaz = (id, yazi, kotu) => { const n = $(id); n.textContent = yazi; n.classList.toggle('kotu', !!kotu); };
 const yanlis = (id, not, yazi) => { $(id).setAttribute('aria-invalid', 'true'); notYaz(not, yazi, true); $(id).focus(); cal('wrong'); };
@@ -199,9 +181,9 @@ async function adKaydet(id, not, av) {
 let hosAv = Math.random() * 5 | 0;
 function hosAc(b = Net.last) {
   const hd = window.NOBET?.hedef, cikmis = !hd && !!Net.last?.id && !Net.me; if (b) { hosAv = b.av; $('hos-ad').value = b.name; }
-  const ciz = () => dolu($('hos-yatak'), yatak(hosAv, { boy: 190 })); avatarSira($('hos-av'), hosAv, i => { hosAv = i; ciz(); }); ciz();
-  $('hos-cagri').hidden = !hd && !cikmis; $('hos-cagri').textContent = cikmis ? 'Bu telefonda oturumun kapanmış. Hesabına dönmek için aşağıdan Hesabım var de.' : hd?.tur === 'o' ? 'Seni nöbete bekliyorlar!' : 'Arkadaşın seni listesine ekliyor!';
-  $('hos-basla').textContent = hd?.tur === 'o' ? 'Odaya gir' : 'Başla'; $('hos-kod').hidden = Net.state === 'yok'; notYaz('hos-not', '2-12 karakter. Gerçek adın olması gerekmiyor.'); hepsiniKapat(); ekran('hos');
+  const ciz = () => dolu($('hos-yatak'), figur(hosAv, { buyuk: true })); avatarSira($('hos-av'), hosAv, i => { hosAv = i; ciz(); }); ciz();
+  $('hos-cagri').hidden = !hd && !cikmis; $('hos-cagri').textContent = cikmis ? 'Bu telefonda oturumun kapanmış. Hesabına dönmek için aşağıdan Hesabım var de.' : hd?.tur === 'o' ? 'Seni nöbete bekliyorlar.' : 'Arkadaşın seni listesine ekliyor.';
+  $('hos-basla').textContent = hd?.tur === 'o' ? 'Odaya gir' : 'Başla'; $('hos-kod').hidden = Net.state === 'yok'; notYaz('hos-not', '2-12 karakter. Gerçek adın gerekmez.'); hepsiniKapat(); ekran('hos');
 }
 $('hos-form').addEventListener('submit', e => { e.preventDefault(); calis($('hos-basla'), async () => { await Promise.race([Net.ready, new Promise(r => setTimeout(r, 6000))]); if (!await adKaydet('hos-ad', 'hos-not', hosAv)) return; document.activeElement?.blur(); if (!await hedefeGit()) ekran('ana'); }); });
 function girisAc(not = 'Eski telefonunda Ayarlar bölümünde yazıyor.') { const k = Net.oldRecovery; $('gi-kod').value = k || ''; $('gi-kod').removeAttribute('aria-invalid'); notYaz('gi-not', k ? 'Bu telefonda duran önceki hesabının kodu. Başka kodun varsa onu yaz.' : not); ac('s-giris', 'gi-kod'); }
@@ -214,7 +196,7 @@ $('pr-form').addEventListener('submit', e => { e.preventDefault(); calis($('pr-f
 
 // --- paylaşım ---
 const link = (tur, kod) => new URL(tur + '/' + kod, document.baseURI).href;
-const ODA_YAZI = 'Gece nöbetindeyiz, bir yatak boş kaldı. Uyumaya değil, doktoru yormaya gel!', EKLE_YAZI = 'Gece nöbeti oynuyorum, beni ekle. Doktor ben olursam kaçacak yer ara.';
+const ODA_YAZI = 'MANIGHT oynuyoruz, bir yatak boş kaldı. Uyumaya değil, doktoru yormaya gel.', EKLE_YAZI = 'MANIGHT oynuyorum, beni ekle. Doktor ben olursam kaçacak yer ara.';
 async function paylas(text, url) { if (!navigator.share) return false; try { await navigator.share({ text, url }); return true; } catch (e) { return e.name === 'AbortError'; } } // false: paylaşım penceresi açılamadı
 async function kopyala(yazi, tamam = 'Kopyalandı') {
   let o = false; try { await navigator.clipboard.writeText(yazi); o = true; } catch {
@@ -229,7 +211,7 @@ const secilen = new Set(), DURUM = ['Uyuyor', 'Uyanık', 'Maçta'], DURUM_UZUN =
 const adSira = (a, b) => a.name.localeCompare(b.name, 'tr'), sirali = l => [...l].sort((a, b) => (b.on === 1) - (a.on === 1) || (b.on === 2) - (a.on === 2) || adSira(a, b));
 function anaCiz() {
   const b = ben(), f = Net.friends; if (!b) return; const s = b.av + '|' + b.name;
-  if ($('ana-ben')._s !== s) { $('ana-ben')._s = s; dolu($('ana-ben'), yuz(b.av), h('span', null, b.name)); dolu($('ana-yatak'), yatak(b.av, { boy: 230 })); $('ana-yatak').setAttribute('aria-label', 'Karakterin, dokununca konuşur'); }
+  if ($('ana-ben')._s !== s) { $('ana-ben')._s = s; dolu($('ana-ben'), yuz(b.av), h('span', null, b.name)); dolu($('ana-yatak'), figur(b.av, { buyuk: true })); $('ana-yatak').setAttribute('aria-label', 'Karakterin, dokununca konuşur'); }
   for (const id of secilen) if (!f.list.some(a => a.id === id && a.on === 1)) secilen.delete(id);
   if (Net.elsewhere) secilen.clear(); const on = Net.elsewhere ? 0 : f.list.filter(a => a.on === 1).length, n = secilen.size, r = f.istek.length; dolu($('ark-b'), 'Arkadaşların', on > 0 && h('small', null, n ? '' : on > 1 ? on + ' kişi uyanık, dokun ve seç' : '1 kişi uyanık, dokun ve seç'));
   tazele($('ana-serit'), Net.elsewhere ? [{ id: 'bos' }] : [{ id: '+' }, ...sirali(f.list), ...(f.list.length ? [] : [{ id: 'bos' }])], a => a.id, a => a.id === 'bos' ? [Net.state, !!Net.me, Net.elsewhere] : [a.name, a.av, a.on, secilen.has(a.id)], a => a.id === '+' ? ekleYatak() : a.id === 'bos' ? bosSerit() : arkYatak(a));
@@ -237,21 +219,20 @@ function anaCiz() {
   dolu($('ana-ark'), ic('arkadas'), r > 0 && h('span.rozet', null, r)); $('ana-ark').setAttribute('aria-label', r ? `Arkadaşlar, ${r} yeni istek` : 'Arkadaşlar');
 }
 function ekleYatak() {
-  const e = h('span.yatak'); e.style.setProperty('--p', '#8a6fc0'); e.style.setProperty('--p2', '#b7a0e0'); e.innerHTML = ARKA + ON; e.append(artiDisk());
-  return h('div', { role: 'listitem' }, h('button.ayatak', { type: 'button', tik: arkAc, 'aria-label': 'Arkadaş ekle' }, e, h('b', null, 'Ekle'), h('i', null, 'Yeni arkadaş')));
+  return h('div', { role: 'listitem' }, h('button.ayatak', { type: 'button', tik: arkAc, 'aria-label': 'Arkadaş ekle' }, h('span.figur.bosta', null, artiDisk()), h('b', null, 'Ekle'), h('i', null, 'Arkadaş')));
 }
 function bosSerit() {
-  if (Net.elsewhere) return h('div.serit-bos.genis', { role: 'listitem' }, h('span', null, 'Oyun başka sekmede açık. Davetler oraya gidiyor.'), tus('tus deniz ufak', 'Burada kullan', () => Net.useHere()));
+  if (Net.elsewhere) return h('div.serit-bos.genis', { role: 'listitem' }, h('span', null, 'Oyun başka sekmede açık. Davetler oraya gidiyor.'), tus('tus ikinci ufak', 'Burada kullan', () => Net.useHere()));
   const hesap = Net.state === 'var' && !Net.me, yazi = hesap ? 'Hesabına ulaşamadık. Dönünce arkadaşların burada görünür.' : { yok: 'Çevrimiçi oyun henüz bağlı değil. Bağlanınca arkadaşların burada yatacak.', koptu: 'Sunucuya ulaşılamıyor. Bağlanınca arkadaşların burada görünür.' }[Net.state] || 'Yataklar boş. Arkadaşını ekle, uyanıkken burada görürsün.';
   return h('div.serit-bos', { role: 'listitem' }, yazi, (hesap || Net.state === 'koptu') && tus('yazi-tus', 'Tekrar dene', e => hesap ? hesabaDon() : calis(e.currentTarget, () => Net.retry())));
 }
 function arkYatak(a) {
   const s = secilen.has(a.id), b = h('button.ayatak', { type: 'button', 'aria-label': `${a.name}, ${DURUM_UZUN[a.on]}` + (a.on === 1 ? ', oyuna çağırmak için seç' : ''), 'aria-pressed': a.on === 1 ? String(s) : null, tik: () => { if (a.on !== 1) return kisiAc(a); s ? secilen.delete(a.id) : secilen.add(a.id); anaCiz(); } },
-    yatak(a.av, { mood: ['uyku', 'mutlu', 'saskin'][a.on], sinif: a.on ? '' : '.los', boy: 64, masa: false }), h('span.secim', { 'aria-hidden': 'true' }, ic('tamam')), h('b', null, a.name), h('i', null, h('span.nokta.n' + a.on), DURUM[a.on]));
+    figur(a.av, { hal: ['uyku', 'mutlu', 'saskin'][a.on], sinif: ['.los', '.isikta', ''][a.on] }), h('span.secim', { 'aria-hidden': 'true' }, ic('tamam')), h('b', null, a.name), h('i', null, DURUM[a.on]));
   return h('div', { role: 'listitem' }, b);
 }
 let balonZ = 0;
-$('ana-yatak').addEventListener('click', () => { const k = $('ana-balon'); k.textContent = sec(ben()?.av === 5 ? NOBETCI : UYKUSUZ); k.classList.add('var'); clearTimeout(balonZ); balonZ = setTimeout(() => k.classList.remove('var'), 2200); });
+$('ana-yatak').addEventListener('click', () => { const k = $('ana-balon'); k.textContent = sec(ben()?.av === 5 ? NOBETCI : UYKUSUZ); k.classList.add('var'); clearTimeout(balonZ); const f = $('ana-yatak').firstChild; f.classList.remove('zipla'); f.offsetWidth; f.classList.add('zipla'); balonZ = setTimeout(() => k.classList.remove('var'), 2200); });
 async function odaKur(t, { cagrilan = [], gonder = false } = {}) {
   await calis(t, async () => {
     if (!await cevrimici()) return; let kod; try { kod = await Net.createRoom(Math.min(2, +depo.al('nb-gece') || 0)); } catch (e) { return tost(hataYazi(e)); }
@@ -265,15 +246,15 @@ $('ana-basla').addEventListener('click', e => odaKur(e.currentTarget, { cagrilan
 // --- arkadaşlar ---
 const kodBul = (s, n) => { const m = s.match(n === 7 ? /\/e\/([2-9a-z]{7})/i : /\/o\/([2-9a-z]{5})/i); return (m ? m[1] : s.replace(/[^0-9a-z]/gi, '')).toUpperCase(); }; // kod da olur, linkin tamamı da
 function kisiSatir(a, sag, alt) {
-  const y = yuz(a.av, a.on === 0 ? 'uyku' : 'mutlu'); if (a.on != null) y.append(h('span.nokta.n' + a.on));
+  const y = h('span.portre', null, yuz(a.av, a.on === 0 ? 'uyku' : 'mutlu'), a.on != null && h('span.nokta.n' + a.on));
   return h('li.kisi' + (a.on === 0 ? '.uyur' : ''), null, y, h('div.met', null, h('b', null, a.name), h('span', null, alt ?? DURUM_UZUN[a.on] ?? '')), h('div.sag', null, sag));
 }
 async function arkAc() { if (!await cevrimici()) return; Net.useHere(); notYaz('ar-not', ''); $('ar-kod').value = ''; $('ar-kod').removeAttribute('aria-invalid'); $('ar-benim').textContent = Net.me.id; arkCiz(); ac('s-ark'); }
 function arkCiz() {
   const f = Net.friends; $('ar-istek').hidden = !f.istek.length;
-  tazele($('ar-istekler'), f.istek, a => a.id, a => [a.name, a.av], a => kisiSatir(a, [tus('tus ufak', 'Kabul et', () => { Net.social({ t: 'kabul', id: a.id }); tost(a.name + ' artık arkadaşın'); }, { 'aria-label': a.name + ' isteğini kabul et' }), h('button.diger', { type: 'button', 'aria-label': a.name + ' isteğini sil', tik: () => Net.social({ t: 'ret', id: a.id }) }, ic('kapat'))], 'Seni ekledi'));
+  tazele($('ar-istekler'), f.istek, a => a.id, a => [a.name, a.av], a => kisiSatir(a, [tus('tus ikinci ufak', 'Kabul et', () => { Net.social({ t: 'kabul', id: a.id }); tost(a.name + ' artık arkadaşın'); }, { 'aria-label': a.name + ' isteğini kabul et' }), h('button.diger', { type: 'button', 'aria-label': a.name + ' isteğini sil', tik: () => Net.social({ t: 'ret', id: a.id }) }, ic('kapat'))], 'Seni ekledi'));
   $('ar-say').textContent = f.list.length ? f.list.length + ' arkadaşın var' : 'Henüz arkadaşın yok';
-  tazele($('ar-liste'), f.list.length ? sirali(f.list) : [{ id: 'bos' }], a => a.id, a => [a.name, a.av, a.on, !!Net.room], a => a.id === 'bos' ? h('li.bos-yazi', null, 'Linkini gönder. Açan kişi sana istek yollar, sen de kabul edersin.') : kisiSatir(a, [a.on === 1 && tus('tus ufak', 'Çağır', e => oyunaCagir(a, e.currentTarget), { 'aria-label': a.name + ' oyuna çağır' }), h('button.diger', { type: 'button', 'aria-label': a.name + ' için seçenekler', tik: () => kisiAc(a) }, ic('diger'))]));
+  tazele($('ar-liste'), f.list.length ? sirali(f.list) : [{ id: 'bos' }], a => a.id, a => [a.name, a.av, a.on, !!Net.room], a => a.id === 'bos' ? h('li.bos-yazi', null, 'Linkini gönder. Açan kişi sana istek yollar, sen de kabul edersin.') : kisiSatir(a, [a.on === 1 && tus('tus ikinci ufak', 'Çağır', e => oyunaCagir(a, e.currentTarget), { 'aria-label': a.name + ' oyuna çağır' }), h('button.diger', { type: 'button', 'aria-label': a.name + ' için seçenekler', tik: () => kisiAc(a) }, ic('diger'))]));
 }
 $('ar-form').addEventListener('submit', e => { e.preventDefault(); const k = kodBul($('ar-kod').value, 7); if (k.length !== 7) return yanlis('ar-kod', 'ar-not', k ? 'Arkadaş kodu 7 karakter olur.' : 'Önce kodu ya da linki yapıştır.'); ekle(k); $('ar-kod').value = ''; notYaz('ar-not', ''); });
 $('ar-paylas').addEventListener('click', async () => { const u = link('e', Net.me.id); if (!dokunmatik || !await paylas(EKLE_YAZI, u)) kopyala(EKLE_YAZI + ' ' + u, 'Linkin kopyalandı'); });
@@ -293,12 +274,12 @@ let kisi = null; function kisiAc(a) { kisi = a; kisiCiz(); ac('s-kisi'); }
 function kisiCiz() {
   const a = kisi, f = Net.friends, ark = f.list.find(x => x.id === a.id), on = ark ? ark.on : a.on, odada = Net.room?.slots.some(s => s.p?.id === a.id), T = [], son = m => { Net.social({ ...m, id: a.id }); kapat('s-kisi'); };
   const t = (sinif, simge, ad, tik) => T.push(tus(sinif, null, tik)) && T[T.length - 1].append(ic(simge), ad);
-  $('ki-b').textContent = a.name; dolu($('ki-yatak'), yatak(a.av, { mood: on === 0 ? 'uyku' : 'mutlu', boy: 150 })); $('ki-durum').textContent = ark ? DURUM_UZUN[on] : odada ? 'Bu odada' : '';
+  $('ki-b').textContent = a.name; dolu($('ki-yatak'), figur(a.av, { hal: on === 0 ? 'uyku' : 'mutlu', sinif: on === 0 ? '.los' : '.isikta' })); $('ki-durum').textContent = ark ? DURUM_UZUN[on] : odada ? 'Bu odada' : '';
   if (f.istek.some(x => x.id === a.id)) t('tus genis', 'tamam', 'İsteği kabul et', () => son({ t: 'kabul' }));
   else if (!ark && f.giden.includes(a.id)) T.push(h('p.bos-yazi', null, 'İstek gönderildi, kabul etmesi bekleniyor.'));
   else if (!ark) t('tus genis', 'arkadas', 'Arkadaş ekle', () => { ekle(a.id); kapat('s-kisi'); });
   else if (!odada && on === 1) t('tus genis', 'arkadas', 'Oyuna çağır', e => oyunaCagir(a, e.currentTarget));
-  else if (!odada) t('tus genis deniz', 'paylas', 'Oyun linki gönder', e => Net.room ? (kapat('s-kisi'), odaLinki()) : odaKur(e.currentTarget, { gonder: true }));
+  else if (!odada) t('tus genis', 'paylas', 'Oyun linki gönder', e => Net.room ? (kapat('s-kisi'), odaLinki()) : odaKur(e.currentTarget, { gonder: true }));
   if (odada && Net.room.host === Net.me?.id) t('satir', 'cikis', 'Odadan çıkar', async () => { if (await sor(a.name + ' odadan çıkarılsın mı?', 'Yerine bot oturur, aynı odaya geri giremez.', [['Odadan çıkar', true, KIZIL], VAZGEC])) { Net.send({ t: 'at', id: a.id }); kapat('s-kisi'); } });
   if (ark) t('satir', 'cop', 'Arkadaşlıktan çıkar', async () => { if (await sor(a.name + ' listenden çıksın mı?', 'Sen de onun listesinden çıkarsın.', [['Listeden çıkar', true, KIZIL], VAZGEC])) son({ t: 'cikar' }); });
   t('satir tehlike', 'kapat', 'Engelle', async () => { if (await sor(a.name + ' engellensin mi?', 'Sana istek ve davet gönderemez. Fikrin değişirse koduyla yeniden ekleyebilirsin.', [['Engelle', true, KIZIL], VAZGEC])) { son({ t: 'engelle' }); tost('Engellendi'); } });
@@ -313,7 +294,7 @@ function davetAc() { if (Net.room) { davetCiz(); ac('s-davet'); } }
 function davetCiz() {
   if (!Net.room) return kapat('s-davet'); const kod = Net.room.code, icerde = new Set(Net.room.slots.map(s => s.p?.id)), L = sirali(Net.friends.list.filter(a => !icerde.has(a.id)));
   $('da-kod').textContent = kod; $('da-wa').href = 'https://wa.me/?text=' + encodeURIComponent(ODA_YAZI + ' ' + link('o', kod)); $('da-paylas').hidden = !navigator.share; $('da-say').hidden = !L.length; $('da-say').textContent = 'Arkadaşların';
-  tazele($('da-liste'), L, a => a.id, a => [a.name, a.av, a.on, yeniCagri(a.id), cagrildi.has(a.id)], a => { const y = yeniCagri(a.id); return kisiSatir(a, a.on === 1 ? tus('tus ufak', y ? 'Çağrıldı' : cagrildi.has(a.id) ? 'Tekrar çağır' : 'Çağır', () => { cagir(a.id); davetCiz(); }, { disabled: y, 'aria-label': a.name + (y ? ' çağrıldı' : ' oyuna çağır') }) : a.on === 0 && tus('tus krem ufak', 'Link gönder', odaLinki, { 'aria-label': a.name + ' için link gönder' })); });
+  tazele($('da-liste'), L, a => a.id, a => [a.name, a.av, a.on, yeniCagri(a.id), cagrildi.has(a.id)], a => { const y = yeniCagri(a.id); return kisiSatir(a, a.on === 1 ? tus('tus ikinci ufak', y ? 'Çağrıldı' : cagrildi.has(a.id) ? 'Tekrar çağır' : 'Çağır', () => { cagir(a.id); davetCiz(); }, { disabled: y, 'aria-label': a.name + (y ? ' çağrıldı' : ' oyuna çağır') }) : a.on === 0 && tus('tus ikinci ufak', 'Link gönder', odaLinki, { 'aria-label': a.name + ' için link gönder' })); });
 }
 $('da-paylas').addEventListener('click', odaLinki); $('da-kopya').addEventListener('click', () => kopyala(link('o', Net.room.code), 'Link kopyalandı'));
 Net.on('davetret', m => { if (ekranAd !== 'oyun') tost((m.name || 'Arkadaşın') + ' şimdi gelemiyor'); });
@@ -322,7 +303,7 @@ Net.on('davetret', m => { if (ekranAd !== 'oyun') tost((m.name || 'Arkadaşın')
 let cagri = null, cagriZ = 0; const CAGRI_SN = 15;
 const BASLIK = document.title; function cagriKapat() { clearInterval(cagriZ); cagri = null; $('cagri').hidden = true; document.title = BASLIK; }
 Net.on('davet', m => {
-  if (ekranAd === 'oyun' || acikMi('say') || Net.room?.code === m.room) return; cagriKapat(); cagri = m; $('ca-ad').textContent = m.from.name; document.title = m.from.name + ' seni çağırıyor'; boya($('ca-resim'), m.from.av); dolu($('ca-resim'), portre(m.from.av, 'mutlu', 68, FON[m.from.av])); $('cagri').hidden = false;
+  if (ekranAd === 'oyun' || acikMi('say') || Net.room?.code === m.room) return; cagriKapat(); cagri = m; $('ca-ad').textContent = m.from.name; document.title = m.from.name + ' seni çağırıyor'; dolu($('ca-resim'), figur(m.from.av)); $('cagri').hidden = false;
   const c = $('ca-cubuk'); c.style.transition = 'none'; c.style.transform = 'scaleX(1)'; c.offsetWidth; c.style.transition = `transform ${CAGRI_SN}s linear`; c.style.transform = 'scaleX(0)';
   let n = CAGRI_SN; const yaz = () => { $('ca-hayir').textContent = `Şimdi değil (${n})`; }; yaz(); cagriZ = setInterval(() => { if (--n <= 0) cagriKapat(); else yaz(); }, 1000); cal('davet'); titre([70, 60, 70]);
 });
@@ -368,20 +349,20 @@ const iliski = id => id === Net.me?.id ? 'ben' : arkMi(id) ? 'ark' : Net.friends
 function lobiCiz(m) {
   const sahibim = m.host === Net.me?.id, doktorum = m.you === 0, ch = m.slots[m.you]?.ch; $('lobi-kod').textContent = m.code;
   tazele($('lobi-servis'), m.slots.map((s, i) => ({ s, i })), o => o.i, ({ s, i }) => [s.ch, s.p, i === m.you, s.p?.id === m.host, s.p && iliski(s.p.id), ifadeler.get(i)?.n], o => koltuk(o.s, o.i, m));
-  const ks = doktorum ? 'doc' : ch; if ($('lobi-kar')._s !== ks) { $('lobi-kar')._s = ks; dolu($('lobi-kar'), yuz(doktorum ? 5 : ch, 'mutlu', 46), h('span.met', null, h('b', null, doktorum ? 'Doktorsun' : NAMES[ch]), h('br'), doktorum ? 'Herkesi yatağına yolla, kaos dolmasın.' : PERKS[ch]), h('u', null, doktorum ? 'Nasıl?' : 'Değiştir')); }
+  const ks = doktorum ? 'doc' : ch; if ($('lobi-kar')._s !== ks) { $('lobi-kar')._s = ks; dolu($('lobi-kar'), yuz(doktorum ? 5 : ch), h('span.met', null, h('b', null, doktorum ? 'Doktorsun' : NAMES[ch]), h('span.tanim', null, doktorum ? 'Herkesi yatağına yolla, kaos dolmasın.' : PERKS[ch])), h('u', null, doktorum ? 'Nasıl?' : 'Değiştir')); }
   const g = $('lobi-gece'), gs = sahibim + '|' + m.night; if (g._s !== gs) {
     g._s = gs; g.classList.toggle('izle', !sahibim); sahibim ? g.setAttribute('role', 'radiogroup') : g.removeAttribute('role');
     dolu(g, sahibim ? NIGHTS.map((n, i) => h('button', { type: 'button', role: 'radio', tabIndex: i === m.night ? 0 : -1, 'aria-checked': String(i === m.night), 'aria-label': `${i + 1}. gece: ${n.title}`, tik: () => { Net.send({ t: 'gece', n: i }); depo.koy('nb-gece', i); } }, i + 1 + '. gece')) : `${m.night + 1}. gece: ${NIGHTS[m.night]?.title || ''}`);
   }
   const bos = m.slots.filter(s => !s.p).length, sahip = m.slots.find(s => s.p?.id === m.host)?.p; const bitti = m.st === 'son'; $('lobi-basla').hidden = !sahibim && !bitti; $('lobi-bekle').hidden = sahibim || bitti; $('lobi-basla').firstElementChild.textContent = bitti ? 'Rövanş' : 'Başla';
-  $('lobi-bot').textContent = bitti ? 'Maç yeni bitti' : !bos ? 'Kadro tamam!' : bos === 4 ? 'Boş yerlere bot oturur' : bos + ' yere bot oturacak'; $('lobi-bekle').textContent = sahip?.on === 0 ? sahip.name + ' birazdan döner' : sahip ? sahip.name + ' başlatınca oyun açılacak' : 'Başlatması bekleniyor';
+  $('lobi-bot').textContent = bitti ? 'Maç yeni bitti' : !bos ? 'Kadro tamam' : bos === 4 ? 'Boş yerlere bot oturur' : bos + ' yere bot oturacak'; $('lobi-bekle').textContent = sahip?.on === 0 ? sahip.name + ' birazdan döner' : sahip ? sahip.name + ' başlatınca oyun açılacak' : 'Başlatması bekleniyor';
 }
 function koltuk(s, i, m) {
-  const benim = i === m.you, p = s.p, masa = i === 0, av = masa ? 5 : s.ch, yer = masa ? 'Doktor masası' : NAMES[s.ch] + ' yatağı', boy = masa ? 160 : 140;
+  const benim = i === m.you, p = s.p, masa = i === 0, av = masa ? 5 : s.ch, yer = masa ? 'Doktor masası' : NAMES[s.ch] + ' yatağı';
   const e = h('div.koltuk' + (masa ? '.doktor' : '') + (benim ? '.benim' : '') + (p ? '' : '.bot'), null, ifadeler.has(i) && h('p.balon.var', null, IFADE[ifadeler.get(i).e] || '')), altta = (...x) => h('div.altta', null, x);
-  if (!p) { e.append(h('button.yer', { type: 'button', 'aria-label': yer + ' boş, arkadaşını çağır', tik: davetAc }, yatak(av, { mood: 'uyku', sinif: '.bosyer', boy }), artiDisk()), h('span.isim', null, ic('bot'), h('span', null, 'Bot')), altta(tus('cip', masa ? 'Doktor ol' : 'Buraya geç', () => Net.send({ t: 'otur', slot: i }), { 'aria-label': yer + ', buraya geç' }))); return e; }
-  const kopuk = p.on === 0, r = iliski(p.id); e.append(h('button.yer', { type: 'button', 'aria-label': `${yer}: ${p.name}${benim ? ', sen' : ''}`, tik: () => !benim ? kisiAc(p) : masa ? nasil('doc', true) : karakterAc() }, yatak(av, { mood: kopuk ? 'uyku' : 'mutlu', sinif: kopuk ? '.los' : '', boy }), p.id === m.host && h('span.tac', { role: 'img', 'aria-label': 'Oda sahibi' }, ic('tac'))), h('span.isim', null, h('span', null, p.name)),
-    altta(kopuk ? h('span.rol-yazi', null, 'Bağlantısı koptu') : r === 'yabanci' ? tus('cip', '+ arkadaş ekle', () => ekle(p.id), { 'aria-label': p.name + ' arkadaş ekle' }) : h('span.rol-yazi', null, benim ? (masa ? 'Sen, doktor' : 'Sen, ' + NAMES[s.ch]) : r === 'giden' ? 'İstek gönderildi' : masa ? 'Doktor' : NAMES[s.ch]))); return e;
+  if (!p) { e.append(h('button.yer', { type: 'button', 'aria-label': yer + ' boş, arkadaşını çağır', tik: davetAc }, figur(av, { hal: 'uyku', sinif: '.los' }), artiDisk()), h('span.isim', null, ic('bot'), h('span', null, 'Bot')), altta(tus('cip', masa ? 'Doktor ol' : 'Buraya geç', () => Net.send({ t: 'otur', slot: i }), { 'aria-label': yer + ', buraya geç' }))); return e; }
+  const kopuk = p.on === 0, r = iliski(p.id); e.append(h('button.yer', { type: 'button', 'aria-label': `${yer}: ${p.name}${benim ? ', sen' : ''}`, tik: () => !benim ? kisiAc(p) : masa ? nasil('doc', true) : karakterAc() }, figur(av, { hal: kopuk ? 'uyku' : 'mutlu', sinif: kopuk ? '.los' : '.isikta' })), h('span.isim', null, p.id === m.host && h('span.ic.tac', { role: 'img', 'aria-label': 'Oda sahibi' }, ic('tac')), h('span', null, p.name)),
+    altta(kopuk ? h('span.rol-yazi', null, 'Bağlantısı koptu') : r === 'yabanci' ? tus('cip', 'Arkadaş ekle', () => ekle(p.id), { 'aria-label': p.name + ' arkadaş ekle' }) : h('span.rol-yazi', null, benim ? (masa ? 'Sen, doktor' : 'Sen, ' + NAMES[s.ch]) : r === 'giden' ? 'İstek gönderildi' : masa ? 'Doktor' : NAMES[s.ch]))); return e;
 }
 $('lobi-kar').addEventListener('click', () => Net.room?.you === 0 ? nasil('doc', true) : karakterAc()); $('lobi-paylas').addEventListener('click', davetAc); $('lobi-cik').addEventListener('click', lobidenCik);
 $('lobi-basla').addEventListener('click', () => { if (!Net.send({ t: Net.room?.st === 'son' ? 'rovans' : 'basla' })) tost('Bağlantı yenileniyor, bir saniye.'); });
@@ -390,7 +371,7 @@ Net.on('ayrildi', () => { serit(); sayimKapat(); ifadeler.clear(); sonRol = null
 Net.on('err', m => { if (ekranAd !== 'oyun' || m.err === 'mac-koptu') tost(hataYazi(m), m.err === 'mac-koptu' ? 5 : 3); rovans = false; });
 function karakterAc() {
   const m = Net.room, benimCh = m?.slots[m.you]?.ch; if (benimCh == null) return;
-  dolu($('ka-liste'), NAMES.map((ad, i) => { const p = m.slots.find((s, j) => j && j !== m.you && s.p && s.ch === i)?.p; return h('button.karakter', { type: 'button', role: 'radio', 'aria-checked': String(i === benimCh), disabled: !!p, tik: () => { if (i !== benimCh) Net.send({ t: 'ch', ch: i }); kapat('s-karakter'); } }, yuz(i, 'mutlu', 62), h('div', null, h('b', null, ad), h('span', null, p ? p.name + ' bunu seçti' : `${PERKS[i]}. Tuzağı ${TUZAK[TRAPS[i]]}.`))); })); ac('s-karakter');
+  dolu($('ka-liste'), NAMES.map((ad, i) => { const p = m.slots.find((s, j) => j && j !== m.you && s.p && s.ch === i)?.p; return h('button.karakter', { type: 'button', role: 'radio', 'aria-checked': String(i === benimCh), disabled: !!p, tik: () => { if (i !== benimCh) Net.send({ t: 'ch', ch: i }); kapat('s-karakter'); } }, figur(i, { sinif: i === benimCh ? '.isikta' : '' }), h('div.met', null, h('b', null, ad), h('span', null, p ? p.name + ' bunu seçti' : `${PERKS[i]}. Tuzağı ${TUZAK[TRAPS[i]]}.`))); })); ac('s-karakter');
 }
 // hazır sözler
 const ifadeler = new Map(); let ifadeN = 0, ifadeT = 0;
@@ -404,12 +385,12 @@ Net.on('ifade', m => { if (ekranAd !== 'lobi' || !Net.room) return; const n = ++
 let macOnline = false; const sayimKapat = () => { $('say').hidden = true; };
 Net.on('say', m => {
   hepsiniKapat(); cagriKapat(); ifadeKapat(); tostSus(); const o = Net.room, s = $('say-n'); if (o && ekranAd !== 'lobi') { lobiCiz(o); ekran('lobi'); }
-  $('say-rol').textContent = !o ? '' : o.you === 0 ? 'Bu gece doktor sensin' : 'Bu gece karakterin ' + NAMES[o.slots[o.you].ch]; s.textContent = m.n; s.classList.remove('vur'); s.offsetWidth; s.classList.add('vur'); $('say').hidden = false; cal('say');
+  $('say-rol').textContent = !o ? '' : o.you === 0 ? 'Bu gece doktor sensin' : 'Bu gece karakterin ' + NAMES[o.slots[o.you].ch]; s.textContent = m.n; $('say').dataset.n = m.n; s.classList.remove('vur'); s.offsetWidth; s.classList.add('vur'); $('say').hidden = false; cal('say');
 });
 function maca(basla, online) { sayimKapat(); hepsiniKapat(); cagriKapat(); tostSus(); macOnline = online; sonuc = null; bittiMi = false; ekran('oyun'); Net.social({ t: 'durum', on: 2 }); basla(); }
 function macBitti() { Net.social({ t: 'durum', on: 1 }); muzik('menu'); }
 Net.on('basla', m => { serit(); maca(() => Oyun.online(m), true); });
-Net.on('kopma', () => serit('Bağlantı koptu, geri dönülüyor', ekranAd === 'oyun' ? null : 'Çık', () => { Net.leave(); ekran('ana'); }));
+Net.on('kopma', () => ekranAd === 'oyun' ? null : serit('Bağlantı koptu, geri dönülüyor', 'Çık', () => { Net.leave(); ekran('ana'); }));
 Net.on('baglandi', () => { serit(); if (ekranAd !== 'oyun') tost('Yeniden bağlandın'); });
 Oyun.onEnd = r => sonucGeldi(r);
 Oyun.onExit = () => { macBitti(); if (macOnline) { Net.leave(); ekran('ana'); } else tekAc(); };
@@ -419,63 +400,76 @@ Net.on('son', m => { bittiMi = true; sonSlot = m.sonuc?.slots; if (ekranAd !== '
 // --- tek başına ---
 let rol = depo.al('nb-rol') === 'kid' ? 'kid' : 'doc', tekCh = Math.min(4, +depo.al('nb-ch') || 0);
 const enIyi = () => { try { return JSON.parse(depo.al('nobet1')) || {}; } catch { return {}; } };
-const YILDIZ = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="${d ? '#ffc83d' : '#8a76b355'}" stroke="${d ? '#c27a12' : '#8a76b388'}" stroke-width="1.300" stroke-linejoin="round" d="${EK.yildiz}"/></svg>`;
+const YILDIZ = d => Simge.svg('yildiz').replace('<svg', d ? '<svg' : '<svg class="sonuk"');
 function tekAc() { hepsiniKapat(); tekCiz(); ekran('tek'); }
 function tekCiz() {
   const e = enIyi(), k = $('tek-kar'), kartlar = [['doc', 5, 'Doktor', 'Servisi sabaha çıkar'], ['kid', tekCh, 'Çocuk', 'Doktoru bezdir']];
-  dolu($('tek-rol'), kartlar.map(([r, av, ad, y]) => h('button.rol', { type: 'button', role: 'radio', 'aria-checked': String(r === rol), tabIndex: r === rol ? 0 : -1, tik: () => { if (rol === r) return; rol = r; depo.koy('nb-rol', r); tekCiz(); } }, yatak(av, { boy: 140 }), h('b', null, ad), h('span', null, y))));
+  dolu($('tek-rol'), kartlar.map(([r, av, ad, y]) => h('button.rol', { type: 'button', role: 'radio', 'aria-checked': String(r === rol), tabIndex: r === rol ? 0 : -1, tik: () => { if (rol === r) return; rol = r; depo.koy('nb-rol', r); tekCiz(); } }, figur(av, { sinif: r === rol ? '.isikta' : '.los' }), h('b', null, ad), h('span', null, y))));
   if (rol === 'doc') dolu(k, h('p', null, 'Çocuğu yakala, derdini çöz, yatağına yolla. Kaos dolarsa başhekim gelir.')); else {
     const s = h('div.avatar-sira', { role: 'radiogroup', 'aria-label': 'Karakterin' }), y = h('p'), yaz = () => { y.textContent = `${NAMES[tekCh]}: ${PERKS[tekCh]}.`; }; yaz(); dolu(k, s, y);
-    avatarSira(s, tekCh, i => { tekCh = i; depo.koy('nb-ch', i); yaz(); $('tek-rol').querySelector('[aria-checked=true] .yatak').replaceWith(yatak(i, { boy: 140 })); }, 5);
+    avatarSira(s, tekCh, i => { tekCh = i; depo.koy('nb-ch', i); yaz(); $('tek-rol').querySelector('.rol[aria-checked=true] .figur').replaceWith(figur(i, { sinif: '.isikta' })); }, 5);
   }
+  const sira = Math.max(0, NIGHTS.findIndex((_, i) => !e[rol + i])); // ana tuş: henüz kazanılmamış ilk gece
   dolu($('tek-gece'), NIGHTS.map((n, i) => {
     const s = e[rol + i] || 0, sag = rol === 'doc' ? h('span.uc', { role: 'img', 'aria-label': s + ' yıldız' }) : h(s ? 'span.kazandi' : 'span', null, s ? 'Kazandın' : ''); if (rol === 'doc') sag.innerHTML = [1, 2, 3].map(j => YILDIZ(j <= s)).join('');
-    return h('button.gece', { type: 'button', tik: () => tekBasla(i) }, h('strong', null, i + 1 + '. gece'), h('em', null, n.title), sag);
+    return h('button.gece' + (i === sira ? '.sira' : ''), { type: 'button', tik: () => tekBasla(i) }, h('strong', null, i + 1 + '. gece'), h('em', null, n.title), sag);
   }));
 }
 async function tekBasla(night) { await nasil(rol); maca(() => Oyun.solo({ role: rol, night, ch: tekCh }), false); }
-document.querySelector('#e-tek .geri').addEventListener('click', () => ekran('ana')); $('tek-eriskin').textContent = 'Erişkin servisi: yakında';
+document.querySelector('#e-tek .geri').addEventListener('click', () => ekran('ana')); $('tek-eriskin').textContent = 'Erişkin servisi yakında açılıyor.';
 
 // --- sonuç ---
 let sonuc = null, sonSlot = null;
-const SOZ = { docdoc: ['Sabah oldu!', ['Çay soğudu ama servis ayakta.', 'Herkes uyudu. Sen hariç.', 'Epikrizler hâlâ duruyor, sen de.']], dockids: ['Başhekim geldi!', ['Ve seni masanın altında buldu.', 'Tam da yastık kalesi kurulmuşken.', 'Terlik hâlâ havadaydı.']], kidkids: ['Servis sizin!', ['Doktor çayını bile içemedi.', 'Başhekimin kafasına bir terlik düştü.', 'Kimse uyumadı, herkes mutlu.']], kiddoc: ['Doktor kazandı', ['Herkes yatağında. Şimdilik.', 'Terlikler toplandı, rövanş yakın.', 'Bir gözün açık uyumak da sayılmıyor.']] };
+const SOZ = { docdoc: ['Sabah oldu', ['Çay soğudu ama servis ayakta.', 'Herkes uyudu. Sen hariç.', 'Epikrizler hâlâ duruyor, sen de.']], dockids: ['Başhekim geldi', ['Ve seni masanın altında buldu.', 'Tam da yastık kalesi kurulmuşken.', 'Terlik hâlâ havadaydı.']], kidkids: ['Servis sizin', ['Doktor çayını bile içemedi.', 'Başhekimin kafasına bir terlik düştü.', 'Kimse uyumadı, herkes mutlu.']], kiddoc: ['Doktor kazandı', ['Herkes yatağında. Şimdilik.', 'Terlikler toplandı, rövanş yakın.', 'Bir gözün açık uyumak da sayılmıyor.']] };
 const SAYI = { doc: [['calm', 'çocuk yatırdı'], ['fix', 'yeri topladı'], ['med', 'ilaç verdi'], ['rage', 'kez tepesi attı']], kid: [['prank', 'yaramazlık'], ['hit', 'isabet'], ['trap', 'tuzak'], ['free', 'kurtarma'], ['esc', 'kaçış'], ['spit', 'yutulmayan ilaç'], ['cry', 'ağlama']] };
 const istatistik = p => SAYI[p.kim === 'doc' ? 'doc' : 'kid'].filter(([k]) => p.st?.[k] > 0).slice(0, p.kim === 'doc' ? 2 : 3).map(([k, y]) => p.st[k] + ' ' + y).join(', ') || 'Bu gece pek usluydu';
 const kidMi = () => sonuc.me !== 'doc', kazandimMi = () => sonuc.win === (kidMi() ? 'kids' : 'doc');
 function sonucGeldi(r) {
   if (!r) return; if (ekranAd === 'oyun') macBitti(); rovans = false; const you = Net.room?.you, tek = !macOnline; sonuc = { ...r, slots: r.slots || (tek ? null : sonSlot) }; if (tek) sonuc.me = r.me || rol; else sonuc.me = r.me || (you ? 'k' + (you - 1) : 'doc'); if (sonuc.me === 'kid') sonuc.me = 'k0';
-  const kazandi = kazandimMi(), kid = kidMi(), [b, soz] = SOZ[(kid ? 'kid' : 'doc') + sonuc.win]; $('son-b').textContent = b; $('son-b').parentElement.classList.toggle('kotu', !kazandi); $('son-alt').textContent = tek && !kazandi && !kid && sonuc.tip ? 'İpucu: ' + sonuc.tip : sec(soz);
+  const kazandi = kazandimMi(), kid = kidMi(), [b, soz] = SOZ[(kid ? 'kid' : 'doc') + sonuc.win]; $('son-b').textContent = b; $('son-b').parentElement.classList.toggle('kotu', !kazandi); $('son-alt').textContent = sonuc.kilpayi || (tek && !kazandi && !kid && sonuc.tip ? 'İpucu: ' + sonuc.tip : sec(soz)); // önce ne kadar yaklaşıldığı: bir daha oynatan cümle
   $('son-yildiz').innerHTML = tek && !kid && kazandi ? [1, 2, 3].map(i => YILDIZ(i <= sonuc.stars)).join('') : '';
   if (tek && kazandi) { const e = enIyi(), k = (kid ? 'kid' : 'doc') + sonuc.night; e[k] = Math.max(e[k] || 0, kid ? 1 : sonuc.stars); depo.koy('nobet1', JSON.stringify(e)); }
-  const y = sonuc.players.find(p => p.kim === sonuc.yildiz?.kim); $('son-kisi').hidden = !y; if (y) dolu($('son-kisi'), yatak(y.kim === 'doc' ? 5 : y.ch, { boy: 160 }), h('div.met', null, h('small', null, ic('tac'), 'Gecenin yıldızı'), h('strong', null, tek && y.kim === sonuc.me ? ben()?.name || y.name : y.name), h('span.un', null, `${sonuc.yildiz.unvan}: ${sonuc.yildiz.neden}`)));
-  dolu($('son-liste')); sonListe(); sonTuslar(); $('son-kod').hidden = !(Net.me && Net.recovery && !depo.al('nb-kodgor')); ekran('son'); if (!tek && Net.room?.st === 'lobi') rovansHazir();
+  const y = sonuc.players.find(p => p.kim === sonuc.yildiz?.kim); $('son-kisi').hidden = !y; if (y) dolu($('son-kisi'), figur(y.kim === 'doc' ? 5 : y.ch, { buyuk: true }), h('div.met', null, h('small', null, 'Gecenin yıldızı'), h('strong', null, tek && y.kim === sonuc.me ? ben()?.name || y.name : y.name), h('span.un', null, `${sonuc.yildiz.unvan}: ${sonuc.yildiz.neden}`)));
+  sonAn(); dolu($('son-liste')); sonListe(); sonTuslar(); const kacinci = +depo.al('nb-sonsay') || 0; depo.koy('nb-sonsay', String(kacinci + 1)); $('son-kod').hidden = !(Net.me && Net.recovery && !depo.al('nb-kodgor') && kacinci % 4 === 0); ekran('son'); if (!tek && Net.room?.st === 'lobi') rovansHazir();
+}
+// Gecenin çizgisi: kaosun sabaha kadarki yolu, üstünde en iyi an
+function sonAn() {
+  const k = $('son-an'), a = sonuc.an, E = (sonuc.egri || []).map(v => Math.min(100, Math.max(0, +v || 0))), n = E.length - 1; k.hidden = !a?.metin || n < 2; if (k.hidden) return;
+  const X = i => (4 + 104 * i / n).toFixed(1), Y = v => (34 - .3 * v).toFixed(1), u = Math.min(n, Math.max(0, n * (+a.t || 0) / (+sonuc.t || 1))), i = Math.min(n - 1, u | 0), g = h('span', { 'aria-hidden': 'true' });
+  g.innerHTML = `<svg viewBox="0 0 112 38"><path d="M${E.map((v, j) => X(j) + ' ' + Y(v)).join('L')}"/><circle cx="${X(u)}" cy="${Y(E[i] + (E[i + 1] - E[i]) * (u - i))}" r="5"/></svg>`;
+  dolu(k, g, h('span', null, h('small', null, 'Gecenin anı, ' + a.saat), a.metin));
 }
 function sonListe() {
   const kimlik = kim => sonuc.slots?.[kim === 'doc' ? 0 : +kim.slice(1) + 1]?.p;
   tazele($('son-liste'), [...sonuc.players].sort((a, b) => b.puan - a.puan), p => p.kim, p => { const k = kimlik(p.kim); return [p, k && iliski(k.id)]; }, p => {
-    const k = kimlik(p.kim), doktor = p.kim === 'doc', benim = p.kim === sonuc.me, rolu = doktor ? 'doktor' : p.name !== NAMES[p.ch] || benim ? NAMES[p.ch] : '';
-    return h('li' + (benim ? '.benim' : ''), null, yuz(doktor ? 5 : p.ch, 'mutlu', 44), h('div', null, h('b', null, benim ? 'Sen' : p.name === 'Doktor' ? 'Doktor' : p.name, h('i', null, [p.name === 'Doktor' && !benim ? '' : rolu, !p.human && 'bot'].filter(Boolean).join(', '))), h('span.st', null, istatistik(p))),
-      h('div.sag', null, k && iliski(k.id) === 'yabanci' && tus('tus deniz ufak', 'Ekle', () => ekle(k.id), { 'aria-label': p.name + ' arkadaş ekle' }), h('span.puan', null, p.puan)));
+    const k = kimlik(p.kim), u = sonuc.unvanlar?.find(x => x.kim === p.kim), doktor = p.kim === 'doc', benim = p.kim === sonuc.me, rolu = doktor ? 'doktor' : p.name !== NAMES[p.ch] || benim ? NAMES[p.ch] : '';
+    return h('li' + (benim ? '.benim' : ''), null, yuz(doktor ? 5 : p.ch), h('div', null, h('b', null, benim ? 'Sen' : p.name === 'Doktor' ? 'Doktor' : p.name, h('i', null, [p.name === 'Doktor' && !benim ? '' : rolu, !p.human && 'bot'].filter(Boolean).join(', '))), h('span.st', null, u ? [h('em', null, u.unvan), h('span.neden', null, ', ' + u.neden)] : istatistik(p))),
+      h('div.sag', null, k && iliski(k.id) === 'yabanci' && tus('tus ikinci ufak', 'Ekle', () => ekle(k.id), { 'aria-label': p.name + ' arkadaş ekle' }), h('span.puan', null, p.puan)));
   });
 }
 function sonTuslar() {
   const T = [];
   if (macOnline && Net.room) T.push(tus('tus ana', 'Rövanş', () => { rovans = true; tostSus(); if (Net.room?.st === 'lobi') { sonRol = null; lobiCiz(Net.room); ekran('lobi'); lobiNasil(); } else if (!Net.send({ t: 'rovans' })) { rovans = false; tost('Bağlantı yenileniyor, bir saniye.'); } }));
   else if (macOnline) T.push(tus('tus ana', 'Yeni oda kur', e => odaKur(e.currentTarget)));
-  else { const ileri = kazandimMi() && sonuc.night < 2; if (ileri) T.push(tus('tus ana', 'Sonraki gece', () => tekBasla(sonuc.night + 1))); T.push(tus(ileri ? 'tus krem' : 'tus ana', ileri ? 'Tekrar' : kazandimMi() ? 'Tekrar oyna' : 'Tekrar dene', () => tekBasla(sonuc.night))); }
-  T.push(tus('tus mor', 'Menü', sondanCik)); dolu($('son-tuslar'), T);
+  else { const ileri = kazandimMi() && sonuc.night < 2; if (ileri) T.push(tus('tus ana', 'Sonraki gece', () => tekBasla(sonuc.night + 1))); T.push(tus(ileri ? 'tus ikinci' : 'tus ana', ileri ? 'Tekrar' : kazandimMi() ? 'Tekrar oyna' : 'Tekrar dene', () => tekBasla(sonuc.night))); }
+  T.push(tus('tus ikinci', 'Menü', sondanCik)); dolu($('son-tuslar'), T);
 }
 function rovansHazir() { const t = $('son-tuslar').firstChild; if (t?.classList.contains('hazir')) return; sonTuslar(); $('son-tuslar').firstChild.classList.add('hazir'); tost('Rövanş kuruldu, seni bekliyorlar'); cal('davet'); }
 function sondanCik() { if (macOnline) { Net.leave(); ekran('ana'); } else tekAc(); }
-$('son-kod').append(h('b', null, 'Hesabını kaybetme'), 'Kurtarma kodunu bir yere yaz.'); $('son-kod').addEventListener('click', kurtarAc);
+$('son-kod').append(ic('anahtar'), h('span', null, h('b', null, 'Hesabını kaybetme'), 'Kurtarma kodunu bir yere yaz.')); $('son-kod').addEventListener('click', kurtarAc);
 
 // --- ayarlar ---
 const sesKoy = o => { try { Ses.set(o); } catch {} }, doluluk = e => e.style.setProperty('--dolu', e.value + '%');
-function ayarAc() { let s = { muzik: .7, efekt: 1, titresim: true }; try { s = { ...s, ...Ses.get() }; } catch {} for (const [id, v] of [['ay-muzik', s.muzik], ['ay-efekt', s.efekt]].map(([i, v]) => [i, s.acik === false ? 0 : v])) { $(id).value = Math.round(v * 100); doluluk($(id)); } $('ay-titre').checked = !!s.titresim; for (const e of document.querySelectorAll('#s-ayar .uye')) e.hidden = !Net.me; if (Net.recovery) $('ay-kurtar').hidden = false; ac('s-ayar'); }
+function ayarAc() { let s = { muzik: .7, efekt: 1, titresim: true }; try { s = { ...s, ...Ses.get() }; } catch {} for (const [id, v] of [['ay-muzik', s.muzik], ['ay-efekt', s.efekt]].map(([i, v]) => [i, s.acik === false ? 0 : v])) { $(id).value = Math.round(v * 100); doluluk($(id)); } $('ay-titre').checked = !!s.titresim; for (const e of document.querySelectorAll('#s-ayar .uye')) e.hidden = !Net.me; if (Net.recovery) $('ay-kurtar').hidden = false; elCiz(); ac('s-ayar'); }
+function elCiz() { // tuşların yeri: hangi elle basılacağı
+  const var_ = typeof Oyun.el === 'function'; $('ay-el').hidden = !var_; if (!var_) return; const e = Oyun.el();
+  for (const b of $('ay-el').querySelectorAll('button')) { b.setAttribute('aria-checked', String(b.dataset.el === e)); b.tabIndex = b.dataset.el === e ? 0 : -1; }
+}
+for (const b of $('ay-el').querySelectorAll('button')) b.addEventListener('click', () => { Oyun.el(b.dataset.el); elCiz(); });
 for (const id of ['ay-muzik', 'ay-efekt']) $(id).addEventListener('input', e => { doluluk(e.target); sesKoy({ acik: true, muzik: $('ay-muzik').value / 100, efekt: $('ay-efekt').value / 100 }); }); $('ay-efekt').addEventListener('change', () => cal('calm'));
 $('ay-titre').addEventListener('change', e => { sesKoy({ titresim: e.target.checked }); if (e.target.checked) titre([60]); });
 $('ay-profil').addEventListener('click', profilAc); $('ay-kurtar').addEventListener('click', kurtarAc);
-$('ay-nasil').addEventListener('click', async () => { const r = await sor('Hangisini anlatalım?', '', [['Doktor', 'doc', 'tus genis deniz'], ['Çocuk', 'kid', 'tus genis pembe'], KAPAT]); if (r) nasil(r, true); });
+$('ay-nasil').addEventListener('click', async () => { const r = await sor('Hangisini anlatalım?', '', [['Doktor', 'doc', KREM], ['Çocuk', 'kid', KREM], KAPAT]); if (r) nasil(r, true); });
 $('ay-cikis').addEventListener('click', async () => { const c = await sor('Bu telefondan çıkılsın mı?', 'Geri dönmek için kurtarma kodun gerekir. Önce onu bir yere yaz.' + (Net.oldRecovery ? ' Önceki hesabının kodu da bu telefondan silinir.' : ''), [['Kodumu göster', 'kod'], ['Çık', 'cik', KIZIL], VAZGEC]); if (c === 'kod') return kurtarAc(); if (c !== 'cik') return; try { await Net.logout(); temizle(); } catch (e) { tost(hataYazi(e)); } });
 $('ay-sil').addEventListener('click', async () => { if (!await sor('Hesabın silinsin mi?', 'Adın, arkadaş listen ve kurtarma kodun kalıcı olarak silinir. Geri alınamaz.', [['Hesabımı sil', true, KIZIL], VAZGEC])) return; try { await Net.remove(); temizle(); tost('Hesabın silindi'); } catch (e) { tost(hataYazi(e)); } });
 function unutArkadas() { gorulen.clear(); cagrildi.clear(); secilen.clear(); ilkListe = true; }
@@ -494,20 +488,22 @@ $('ku-kopya').addEventListener('click', () => kopyala(Net.recovery, 'Kod kopyala
 $('ku-yeni').addEventListener('click', async e => { const t = e.currentTarget; if (await sor('Yeni kod oluşturulsun mu?', 'Eski kodun çalışmaz olur, öbür telefonlarda da oturumun kapanır.', [['Yeni kod oluştur', true], VAZGEC])) calis(t, async () => { try { await Net.newRecovery(); kurtarCiz(); tost('Yeni kodun hazır'); } catch (err) { kurtarCiz(); tost(hataYazi(err)); } }); });
 
 // --- nasıl oynanır: rol başına üç kart, bir kez ---
-const oy = (av, mood, stil, kucuk) => { const c = portre(av, mood, 136, null, 190); c.className = 'oyuncu' + (kucuk ? ' kucuk' : '') + (kucuk === 'ustte' ? ' ustte' : ''); Object.assign(c.style, stil); return c; };
-const renkli = (e, c) => { e.style.setProperty('--c', c); return e; }, ikon = (ad, renk, stil) => { const e = renkli(h('span.na-ikon', null, ic(ad)), renk); Object.assign(e.style, stil); return e; }, orta = 'calc(50% - 31px)';
+const yer = (e, stil) => { Object.assign(e.style, stil); return e; }, oy = (av, hal, stil, sinif = '') => yer(figur(av, { hal, sinif }), stil);
+const ikon = (ad, stil, renk, sinif = '') => { const e = yer(h('span.na-ikon' + sinif, null, ic(ad)), stil || {}); if (renk) e.style.setProperty('--c', renk); return e; };
+const surukle = av => { const git = (e, n) => { e.style.setProperty('--git', n); return e; }; // parmak nereye giderse karakter oraya
+  return [h('span.na-yol', { style: 'left:22%;right:26%;bottom:17%' }), git(oy(av, 'mutlu', { left: '6%', bottom: '30%' }, '.kucuk.kay'), 'min(56cqh,48cqw)'), git(yer(h('span.na-parmak.kay', null, ic('el')), { left: '14%', bottom: '5%' }), '46cqw')]; };
 const NASIL = {
-  doc: [['Yakala', 'Uyumayan çocuğun peşinden koş. Dokunman yeter; uzaksa Atıl tuşuna bas.', () => [oy(5, 'mutlu', { left: '2%' }), oy(0, 'saskin', { right: '4%' }, 1), ikon('atil', '#ff9f5c', { left: orta, top: '22px' })]],
-    ['Derdini çöz', 'Yakaladığın çocuk derdini söyler. Üç seçenekten ona iyi geleni seç, yatağına dönsün.', () => [oy(1, 'uyku', {}, 'ustte'), h('div.na-secenek', null, [['melatonin', '#b79cff'], ['sohbet', '#ff7a9c'], ['oyun', '#ffc83d']].map(([a, c]) => renkli(h('span', null, ic(a)), c)))]],
-    ['Sinirini koru', 'Televizyon ve telefon kaosu büyütür: yanına git, çıkan tuşa bas. Sinirin dolarsa tepen atar!', () => [oy(3, 'saskin', { left: '0' }, 1), oy(5, 'kizgin', { left: '0', right: '0', margin: '0 auto' }), oy(2, 'saskin', { right: '0' }, 1)]]],
-  kid: [['Ortalığı karıştır', 'İşaretli yere git, çıkan tuşa bas ve bitene kadar kıpırdama. Ağla tuşu da kaosu büyütür. Çubuk dolarsa kazanırsınız!', () => [oy(2, 'mutlu', { left: '3%' }), oy(4, 'mutlu', { right: '5%' }, 1), ikon('tamam', '#ffc83d', { left: orta, top: '22px' })]],
-    ['Doktordan kaç', 'Yakalanırsan hızlı hızlı bas, çırpın. Arkadaşın doktoru terlikle vurursa çok daha çabuk kurtulursun.', () => [oy(5, 'kizgin', { left: '2%' }), oy(0, 'saskin', { right: '4%' }, 1), ikon('firlat', '#ff7a9c', { left: orta, top: '22px' })]],
-    ['Tuzak kur', 'Koridora sabun, araba, ördek bırak. Doktor basınca kayar, sen de gülersin.', () => [ikon('sabun', '#5fd6ee', { left: '8%', bottom: '18px' }), oy(5, 'saskin', { left: '0', right: '0', margin: '0 auto' }), ikon('ordek', '#ffc83d', { right: '8%', bottom: '18px' })]]],
+  doc: [['Bas ve sürükle', 'Ekranın herhangi bir yerine bas, parmağını sürükle: doktor o yöne koşar. Çocuğa yaklaşınca Atıl; ıskalarsan sersemlersin.', () => surukle(5)],
+    ['Derdini çöz', 'Yakaladığın çocuk derdini söyler. Üç seçenekten ona iyi geleni seç, yatağına dönsün.', () => [oy(1, 'uyku', { left: '0', right: '0', margin: '0 auto', bottom: '37%' }, '.kucuk'), h('div.na-secenek', null, ['melatonin', 'sohbet', 'oyun'].map((a, i) => ikon(a, null, Simge.COL[a], i === 1 ? '.dogru' : '')))]],
+    ['Kaosu düşük tut', 'Açık yaramazlıkları kapat; önce en son açılanı, zincir kopsun. Elektrik giderse çocukları fenerinle ara.', () => [oy(5, 'kizgin', { left: '0', right: '0', margin: '0 auto' }), ikon('tv', { left: '9%', top: '16%' }), ikon('zil', { right: '9%', top: '16%' })]]],
+  kid: [['Bas ve sürükle', 'Ekranın herhangi bir yerine bas, parmağını sürükle: çocuk o yöne koşar. İşaretli yerde çıkan tuşa bas, kaos büyüsün.', () => surukle(2)],
+    ['Zincir yapın', 'Farklı çocuklar 7 saniye içinde farklı odalarda yaramazlık açarsa zincir olur, kaos katlanır.', () => [h('span.na-yol', { style: 'left:24%;right:24%;top:calc(14% + 28px)' }), ikon('tv', { left: '16%', top: '14%' }), ikon('kale', { right: '16%', top: '14%' }), oy(4, 'mutlu', { left: '5%' }, '.kucuk'), oy(3, 'mutlu', { right: '5%' }, '.kucuk')]],
+    ['Doktordan kaç', 'Köşelerden dönerek kaç. Yakalanırsan çırpın; arkadaşın doktoru terlikle vurursa kurtulursun.', () => [oy(5, 'kizgin', { left: '4%' }), oy(0, 'saskin', { right: '6%' }, '.kucuk')]]],
 };
 let naRol = 'doc', naI = 0, naBitti = null;
-function nasil(r, zorla) { if (!zorla && depo.al('nb-nasil-' + r)) return Promise.resolve(); naSon(); return new Promise(ok => { naRol = r; naI = 0; naBitti = ok; naCiz(); ac('s-nasil'); }); }
+function nasil(r, zorla) { if (!zorla && depo.al('nb-nasil2-' + r)) return Promise.resolve(); naSon(); return new Promise(ok => { naRol = r; naI = 0; naBitti = ok; naCiz(); ac('s-nasil'); }); }
 function naCiz() { const L = NASIL[naRol], [b, y, r] = L[naI], son = naI === L.length - 1; $('na-b').textContent = b; $('na-yazi').textContent = y; dolu($('na-resim'), r()); dolu($('na-nokta'), L.map((_, i) => h(i === naI ? 'i.su' : 'i'))); $('na-ileri').textContent = son ? 'Tamam' : 'Devam'; $('na-gec').style.visibility = son ? 'hidden' : ''; }
-function naSon() { const f = naBitti; if (!f) return; naBitti = null; depo.koy('nb-nasil-' + naRol, '1'); f(); }
+function naSon() { const f = naBitti; if (!f) return; naBitti = null; depo.koy('nb-nasil2-' + naRol, '1'); f(); }
 $('na-gec').addEventListener('click', () => kapat('s-nasil')); $('na-ileri').addEventListener('click', () => { if (naI < NASIL[naRol].length - 1) { naI++; naCiz(); } else kapat('s-nasil'); });
 
 // --- sunucu durumu, sürüm ---
@@ -518,7 +514,6 @@ Net.on('baskasekme', acik => { if (acik && ekranAd !== 'oyun') tost('Oyun başka
 Net.on('me', m => { if (ekranAd === 'ana') anaCiz(); if (m && acikMi('s-kurtar')) kurtarCiz(); });
 
 // --- sabit simgeler ---
-$('ana-yatak').before(document.querySelector('.pencere').cloneNode(true));
 for (const [id, s, y] of [['ana-ayar', 'ayar'], ['ana-ark', 'arkadas'], ['ana-gonder', 'paylas', 'Arkadaşına gönder'], ['lobi-cik', 'geri'], ['lobi-paylas', 'paylas', 'Çağır'], ['lobi-ifade', 'sohbet'], ['ar-paylas', 'paylas', 'Linkimi gönder'], ['da-paylas', 'paylas', 'Link gönder'], ['da-kopya', 'kopyala', 'Kopyala'], ['ku-kopya', 'kopyala', 'Kodu kopyala'], ['say-cevir', 'cevir', 'Telefonu yan çevir'], ['ay-profil', 'kalem', 'Adım ve karakterim'], ['ay-nasil', 'soru', 'Nasıl oynanır?'], ['ay-kurtar', 'anahtar', 'Kurtarma kodum'], ['ay-cikis', 'cikis', 'Bu telefondan çık'], ['ay-sil', 'cop', 'Hesabımı sil']]) dolu($(id), ic(s), y);
 document.querySelector('#e-tek .geri').append(ic('geri')); $('da-wa').textContent = 'WhatsApp'; $('ku-eski').textContent = 'Önceki hesabıma dön';
 document.addEventListener('contextmenu', e => { if (!e.target.closest('input,.kod-goster,#ar-benim')) e.preventDefault(); });

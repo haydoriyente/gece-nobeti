@@ -104,13 +104,13 @@ async function paylas(req, env, url) {
   const tur = url.pathname[1], kod = url.pathname.slice(3).replace(/\/$/, '').toUpperCase();
   if (req.method !== 'GET' && req.method !== 'HEAD') return new Response(null, { status: 405, headers: GUVENLIK });
   if (!(tur === 'o' ? odaMi : uyeMi)(kod)) return Response.redirect(url.origin + '/', 302);
-  let baslik = 'Gece nöbeti: yatağın hazır', aciklama = 'Bir doktor, dört uykusuz çocuk. Linke dokun, telefondan hemen katıl.';
+  let baslik = 'MANIGHT: yatağın hazır', aciklama = 'Bir doktor, dört uykusuz çocuk. Linke dokun, telefondan hemen katıl.';
   try {
-    if (tur === 'o') { const b = await oda(env, kod).bilgi(); if (b?.host) baslik = `${b.host} seni gece nöbetine çağırıyor`; if (b) aciklama = `Oda ${kod}. ${b.bos ? `${b.bos} boş yatak var, ` : ''}linke dokun, telefondan hemen katıl.`; else aciklama = 'Bu oda kapanmış olabilir. Linke dokun, yenisini sen aç.'; }
-    else { const u = await uye(env, kod).tanit(); if (u) { baslik = `${u.name} seni arkadaş eklemek istiyor`; aciklama = 'Gece nöbeti: bir doktor, dört uykusuz çocuk. Telefondan oynanan ücretsiz parti oyunu.'; } }
+    if (tur === 'o') { const b = await oda(env, kod).bilgi(); if (b?.host) baslik = `${b.host} seni MANIGHT oynamaya çağırıyor`; if (b) aciklama = `Oda ${kod}. ${b.bos ? `${b.bos} boş yatak var, ` : ''}linke dokun, telefondan hemen katıl.`; else aciklama = 'Bu oda kapanmış olabilir. Linke dokun, yenisini sen aç.'; }
+    else { const u = await uye(env, kod).tanit(); if (u) { baslik = `${u.name} seni arkadaş eklemek istiyor`; aciklama = 'MANIGHT: bir doktor, dört uykusuz çocuk. Telefondan oynanan ücretsiz parti oyunu.'; } }
   } catch (e) { hataYaz('paylas', e); } // başlık süs: sayfa yine açılsın
   const s = await env.ASSETS.fetch(new Request(url.origin + '/')); if (!s.ok) return s;
-  const yaz = deger => ({ element(e) { e.setAttribute('content', deger); } }), tam = { element(e) { try { e.setAttribute('content', new URL(e.getAttribute('content'), url.origin + '/').href); } catch { /* olduğu gibi kalsın */ } } };
+  const yaz = deger => ({ element(e) { e.setAttribute('content', deger); } }), tam = { element(e) { try { const u = new URL(e.getAttribute('content'), url.origin + '/'); e.setAttribute('content', url.origin + u.pathname + u.search); } catch { /* olduğu gibi kalsın */ } } };
   const y = new HTMLRewriter().on('head', { element(e) { e.prepend(`<base href="/"><meta property="og:url" content="${url.origin}/${tur}/${kod}"><meta name="robots" content="noindex">`, { html: true }); } })
     .on('title', { element(e) { e.setInnerContent(baslik); } }).on('meta[property="og:title"],meta[name="twitter:title"]', yaz(baslik)).on('meta[property="og:description"],meta[name="description"],meta[name="twitter:description"]', yaz(aciklama))
     .on('meta[property="og:image"],meta[name="twitter:image"]', tam).transform(s);

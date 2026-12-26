@@ -12,7 +12,7 @@ export function run({ you, rtt, jit, loss = 0, secs = 90, seed = 3 }) {
   while (!sim.over && now < secs + 2) {
     now += 1 / 120;
     while (up.length && up[0][0] <= now) q.push(JSON.parse(up.shift()[1]));
-    while (st + TICK <= now) { st += TICK; sim.step(TICK, { [you]: q.next() }); if (++tick % SNAP === 0 || sim.over) { lastDn = Math.max(lastDn, now + lat()); down.push([lastDn, JSON.stringify({ t: 's', ...sim.pack(), ack: q.ack })]); sim.clearEvents(); } }
+    while (st + TICK <= now) { st += TICK; sim.step(TICK, { [you]: q.next() }); if (++tick % SNAP === 0 || sim.over) { lastDn = Math.max(lastDn, now + lat()); down.push([lastDn, JSON.stringify({ t: 's', ...sim.pack(you), ack: q.ack })]); sim.clearEvents(); } }
     while (down.length && down[0][0] <= now) { c.recv(JSON.parse(down.shift()[1]), now); errs.push(Math.hypot(c.err.x, c.err.y)); }
     while (ct + TICK <= now) { ct += TICK; dt -= TICK; if (dt <= 0) { dt = .15 + rnd() * .5; dir = rnd() * 6.28; inp = { mx: Math.cos(dir), my: Math.sin(dir), act: rnd() < .2 }; if (rnd() < .15) inp = {}; }
       const one = { ...inp, dash: rnd() < .02, throw: rnd() < .03, trap: rnd() < .02, tap: rnd() < .2 }; if (c.own.pick && rnd() < .05) one.pick = Math.floor(rnd() * 3); c.input(one); }
