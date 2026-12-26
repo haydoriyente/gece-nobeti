@@ -54,9 +54,9 @@ const DUZELTTI = { zil: 'zili susturdu', duvar: 'duvarı sildi', oyuncak: 'oyunc
 const HIDES = [{ x: 760, y: 664 }, { x: 1094, y: 150 }, { x: 1160, y: 640 }, { x: 738, y: 214 }, { x: 130, y: 450 }, { x: 1200, y: 416 }];
 // Çevrimiçi maçta gece = zorluk. Gerçek oyuncu yatakta 2 sn kalır.
 const ONLINE = [
-  { dur: 100, meds: [24], dark: [53, 60], calm: 6, brain: .8, sp: 200, heat: .92, title: 'Sakin sanılan gece' },
-  { dur: 120, meds: [22, 74], dark: [50, 57], calm: 6, brain: 1, sp: 205, heat: .86, title: 'Dolunay' },
-  { dur: 140, meds: [20, 66, 94], dark: [48, 54], calm: 5, brain: 1.2, sp: 210, heat: .86, title: 'Bayram öncesi' },
+  { dur: 100, meds: [24], dark: [53, 60], calm: 6, brain: .8, sp: 200, heat: .84, title: 'Sakin sanılan gece' },
+  { dur: 120, meds: [22, 74], dark: [50, 57], calm: 6, brain: 1, sp: 205, heat: .83, title: 'Dolunay' },
+  { dur: 140, meds: [20, 66, 94], dark: [48, 54], calm: 5, brain: 1.2, sp: 210, heat: .78, title: 'Bayram öncesi' },
 ];
 // Gecenin üç perdesi: ilk %20 ısınma, orta bölüm (karanlık burada), son 20 sn final (yaramazlık ve düzeltme iki kat)
 const PERDE1 = .2, FINAL = 20, DARK = 11;
@@ -360,7 +360,8 @@ class Sim {
     }
     this.stepTraps(dt); this.stepShots(dt);
     // --- kaos ---
-    let leak = 0; for (const s of this.spots) if (s.on) { s.yas += dt; leak += s.leak * (1 + Math.min(1, s.yas / 18) * .8); } else s.yas = 0; // açık kalan yaramazlık büyür for (const k of this.kids) { if (!k.calm) leak += .1; if (k.cry > 0 && !k.held) leak += .7; } if (this.phone.ring > 0) leak += .4;
+    let leak = 0; for (const s of this.spots) if (s.on) { s.yas += dt; leak += s.leak * (1 + Math.min(1, s.yas / 18) * .8); } else s.yas = 0; // açık kalan yaramazlık büyür
+    for (const k of this.kids) { if (!k.calm) leak += .1; if (k.cry > 0 && !k.held) leak += .7; } if (this.phone.ring > 0) leak += .4;
     const dolu = this.chaos >= 100;
     this.chaos = Math.max(0, Math.min(100, this.chaos + (leak * this.heat() - (this.online ? .35 : .5)) * dt));
     if (!this.rescued && (this.chaos >= 85 || dolu)) { // ilk iki gecede bir kerelik can simidi

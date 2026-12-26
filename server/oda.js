@@ -223,9 +223,9 @@ export class Oda extends DurableObject {
     } catch (e) { hataYaz('oda.tik', e); this.olay('macHata', () => this.macBoz()); }
   }
   macBoz() { this.durdur(); if (!this.o) return; this.o.st = 'lobi'; this.kirli = true; this.herkese({ t: 'err', err: 'mac-koptu' }); this.yay(); } // maç sürdürülemiyor: oda dağılmasın, lobiye dönsün
-  paket() { // paket herkese aynı: bir kez yazıya çevrilir, yalnız ack değişir
-    const s = JSON.stringify({ t: 's', ...this.sim.pack() }).slice(0, -1) + ',"ack":';
-    for (let i = 0; i < KOLTUK; i++) { const q = this.q[KIM[i]], p = this.o.slots[i].p; if (q && p) { const ws = this.sok.get(p.id); if (ws) yolla(ws, s + q.ack + '}'); } }
+  paket() { // bir kez yazıya çevrilir, yalnız ack değişir; karanlıkta doktora ayrı paket gider (gizli çocuğun yeri sızmasın)
+    const yaz = p => JSON.stringify({ t: 's', ...p }).slice(0, -1) + ',"ack":', s = yaz(this.sim.pack()), d = this.q.doc && this.sim.dark > .5 ? yaz(this.sim.pack('doc')) : s;
+    for (let i = 0; i < KOLTUK; i++) { const q = this.q[KIM[i]], p = this.o.slots[i].p; if (q && p) { const ws = this.sok.get(p.id); if (ws) yolla(ws, (i ? s : d) + q.ack + '}'); } }
     this.sim.clearEvents();
   }
   macBekci(t) { // saniyede bir: susan oyuncuyu bota ver, süresi dolan koltuğu boşalt
