@@ -21,7 +21,7 @@ const Oyun = (() => {
   const svg = ad => Simge.svg(ad); Ust.kur(ustEl); q('.h-bas').innerHTML = svg('bashekim');
 
   let S = null, C = null, mode = 'bos', role = 'doc', opt = null, view = {}, rot = false, W = 844, H = 390, u = 1, toastT = 0, toastP = 0, acc = 0, last = 0, clock = 0, gecen = 0, sars = 0, donT = 0, yavasT = 0, yukT = 0, sayT = 2, raf = 0, overAt = 0, seen = {}, sonuc = null, ringT = 0, bekle = false, engel = [], engelT = 0;
-  const api = { solo, online, attract, stop, el, onEnd: null, onExit: null, onEmote: null, emote, serverEnd, get S() { return S; }, get client() { return C; }, get mode() { return mode; }, get kol() { return vektor(); }, get parmak() { return P.length; } };
+  const api = { hazirla: () => hazirla(), solo, online, attract, stop, el, onEnd: null, onExit: null, onEmote: null, emote, serverEnd, get S() { return S; }, get client() { return C; }, get mode() { return mode; }, get kol() { return vektor(); }, get parmak() { return P.length; } };
 
   const LINES = {
     idle: ['Uykum yok ki!', 'Bir su daha!', 'Ben yapmadım!', 'Yakalayamazsın!', 'Sabah oldu mu?', 'Son bir oyun!', 'O başlattı!', 'Kim ışığı kapattı?', 'Acıktım galiba…'],
@@ -38,8 +38,8 @@ const Oyun = (() => {
   const titre = d => { if (mode === 'oyna' && Ses.buzz) Ses.buzz(d); };
   // Uzaktaki olay kısık, ekrandaki yerine göre sağdan ya da soldan gelir; titreşim yalnız seni ilgilendirirse
   const uzak = (x, own) => ({ vol: own ? 1 : .55, pan: Math.max(-.8, Math.min(.8, (x - 640) / 700)), titre: !!own });
-  // Vuruş hissi: kısa donma ve sarsıntı. Çevrimiçinde yalnız görüntü donar, maç sürer.
-  const vur = (ms, s) => { if (mode !== 'oyna' || az.matches) return; donT = Math.max(donT, Math.min(ms, C ? 55 : 90) / 1000); sars = Math.min(1, Math.max(sars, s)); };
+  // Vuruş hissi: kısa donma ve sarsıntı. Çevrimiçinde donma yok: maç arkada sürdüğü için doktor sıçramış görünür.
+  const vur = (ms, s) => { if (mode !== 'oyna' || az.matches) return; if (!C) donT = Math.max(donT, Math.min(ms, 90) / 1000); sars = Math.min(1, Math.max(sars, s)); };
 
   // --- çizim: 3B sahne. Dosyası menüden sonra iner; inince menü boştayken ısıtılır, ilk maç takılmaz ---
   let sahneHal = ''; // '' yükleniyor | 'var' | 'yok' (tarayıcı çizemiyor)
@@ -48,7 +48,8 @@ const Oyun = (() => {
     sahneHal = ok ? 'var' : 'yok'; if (ok) { fit(); Sahne.isitma(); }
   }
   const isin = () => { if (sahneHal) return; if (window.Sahne && !document.hidden) (window.requestIdleCallback || setTimeout)(tuvalKur, { timeout: 1500 }); else setTimeout(isin, 400); };
-  addEventListener('load', () => setTimeout(isin, 900));
+  // Giriş sayfasında 3B çalışmaz: eski telefon tam ad yazılırken donuyordu. Menü ilk açıldığında ui.js çağırır.
+  let isindi = false; const hazirla = () => { if (!isindi) { isindi = true; setTimeout(isin, 700); } };
 
   // --- ekran: ölçüler css piksel. Dik tutulan telefonda sahne 90° döner, oyuncu telefonu yan çevirir ---
   function fit() {
@@ -254,8 +255,11 @@ const Oyun = (() => {
   // Yakalanan çocuğun kartı: derdi, ipucu ve üç seçenek
   let cardKey = '', careT = 0; const huyGor = {}, sec = [...q('.sec').children];
   function card() {
-    const p = role === 'doc' && !overAt ? S.doc.pick : null, key = p ? p.k.id + p.opts + '|' + p.bad : ''; if (C && p) care.querySelector('.sure i').style.transform = `scaleX(${Math.max(0, 1 - Math.max(p.t / 8, p.k.wrig || 0))})`;
+    const p = role === 'doc' && !overAt ? S.doc.pick : null, key = p ? p.k.id + (p.bekle ? '?' : p.opts) + '|' + p.bad : ''; if (C && p) care.querySelector('.sure i').style.transform = `scaleX(${Math.max(0, 1 - Math.max(p.t / 8, p.k.wrig || 0))})`;
     if (key === cardKey) return; const fresh = !cardKey; cardKey = key; engelT = 0; care.hidden = !p; hud.classList.toggle('kartta', !!p && !C); kolCiz(); if (!p) return; if (fresh) careT = performance.now();
+    if (p.bekle) { // yakaladı, sunucunun soruyu yollaması an meselesi: kart hemen açılır
+      care.querySelector('.sure').hidden = false; care.querySelector('.huy').hidden = true; care.querySelector('.bas').textContent = p.k.name; care.querySelector('.ipucu').textContent = 'Yakaladın! Derdi neymiş?'; const r = new Image(); r.alt = ''; r.src = Simge.kar(p.k.i, 'saskin'); care.querySelector('.c-yuz').replaceChildren(r);
+      for (const b of sec) { b.className = 'bos'; b.innerHTML = ''; b.setAttribute('aria-disabled', 'true'); tusYap(b, 'dokun', () => {}); } return; }
     const c = CASES[p.k.need], first = !C && opt.night === 0 && S.stats.calm < 2, hint = p.bad.length > 1 || first, yz = care.querySelector('.c-yuz');
     care.querySelector('.sure').hidden = !C; care.querySelector('.bas').textContent = p.k.name + ' · ' + c.title; care.querySelector('.ipucu').textContent = (p.bad.length ? 'Bu işe yaramadı. ' : '') + '“' + c.clue + '”';
     { const hal = p.bad.length ? 'kizgin' : 'saskin', r = new Image(); r.alt = ''; r.onerror = () => { r.onerror = null; r.src = Simge.yedek(p.k.i, hal); }; r.src = Simge.kar(p.k.i, hal); yz.replaceChildren(r); }
@@ -327,7 +331,7 @@ const Oyun = (() => {
   // Sahne dosyası maçtan sonra da inebilir: gelene kadar bekler, hiç gelmezse söyler
   function tuvalHazir(dt) {
     if (!sahneHal) { tuvalKur(); if (sahneHal) agEl.hidden = true; if (sahneHal === 'yok') olmadi(false); }
-    if (sahneHal === 'var') return true;
+    if (sahneHal === 'var') { if (mode !== 'oyna' || Sahne.bilgi().hazir !== false || yukT > 8) { if (yukT > 0 && yukT < 90) { agEl.hidden = true; yukT = 99; } return true; } yukT += dt; if (yukT > .3) { agEl.textContent = 'Işıklar kısılıyor…'; agEl.hidden = false; } return false; }
     if (!sahneHal && mode === 'oyna') { const e = yukT; yukT += dt; if (yukT > .3) { agEl.textContent = 'Işıklar kısılıyor…'; agEl.hidden = false; } if (e <= 15 && yukT > 15) olmadi(true); } return false;
   }
   function olmadi(ag) { if (mode === 'vitrin') { mode = 'bos'; return; } mode = 'mola'; panel('Sahne açılamadı', ag ? 'Oyunun bir parçası inmedi. Bağlantını kontrol edip sayfayı yenile.' : 'Tarayıcın 3B çizimi desteklemiyor ya da kapalı. Tarayıcını güncelleyip yeniden dene.', [['Menüye dön', exit]], false); }

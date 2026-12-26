@@ -158,6 +158,13 @@ Dünyayı çizer; yazı, balon, ok, ad ÇİZMEZ. S'yi okur, değiştirmez. Düny
 - Düğmeden başlayan 18 pikselden uzun sürükleme yöne döner. Yakalanınca ekranın her yeri çırpınma tuşudur.
 - Arayüz testleri çizmeyen bir sahne vekiliyle koşar; `sayfa(..., sahne=True)` gerçek sahneyi yükler.
 
+## 10c. Yakalama ve nişan (çevrimiçi)
+
+- Doktorun telefonu, ekranda çocuğa değdiği tikte `{t:'i',k,d,f,y}` yollar (`y`: çocuk 0-3). Sunucu çocuğun son 0,27 sn'deki yerlerine bakıp onaylar (`Sim.iddia`). Kart beklemeden açılır, sorular onayla gelir. Telefon susarsa sunucu 0,3 sn sonra kendisi yakalar.
+- Atılmanın nişan payını telefon hesaplar, sunucu ikinci kez hesaplamaz.
+- Ölçüm: `node test/oyun/yakala.mjs`.
+- Karakter ağları `npm run sahne` ile `public/js/kar.bin` dosyasına yazılır; giriş sayfasında 3B çalışmaz.
+
 ## 11. MANIGHT dönüşümünde değişmeyenler
 
 - Çerez, üye, arkadaş, oda ve davet düzeni aynen kalır; var olan üyeler kaybolmaz. localStorage anahtarları değişmez.

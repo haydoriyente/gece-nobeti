@@ -6,7 +6,8 @@ import { IsikAlani, Huzme, dipDoku } from './isik.js';
 import { servisKur, DIKLER, LAMBA, SAAT, GECE, PENCERE, YORGAN } from './servis.js';
 import { Yigin } from './geo.js';
 import { yaramazlikKur, SICAK } from './yaramazlik.js';
-import { Karakter, KM, FENER_UC } from './karakter.js';
+import { Karakter, KM, FENER_UC, ac as karAc } from './karakter.js';
+const KAR = (document.currentScript ? document.currentScript.src : 'js/sahne.js').replace('sahne.js', 'kar.bin');
 import { yuzDoku } from './yuz.js';
 import { Canli } from './canlandir.js';
 import { Efekt } from './efekt.js';
@@ -138,7 +139,7 @@ window.Sahne = {
   olay(e) { if (D && e) olay(D, e); },
   isitma() { // karakterler sırayla örülür: menü takılmaz
     if (!R || D.hazir || D.isiniyor) return; D.isiniyor = true; const L = [0, 5, 1, 2, 3, 4]; const ad = () => { if (!R) return; if (L.length) { karakter(L.shift()); setTimeout(ad, 16); return; } const G = []; D.s.traverse(o => { if (o === D.s) return; G.push([o, o.visible, o.count, o.frustumCulled]); o.visible = true; o.frustumCulled = false; if (o.isInstancedMesh) o.count = 1; }); // her şeyi bir kez tek piksele çiz: gölgelendirici ve tamponlar hazır olur
-      try { D.isik.ciz(R); R.setScissorTest(true); R.setScissor(0, 0, 1, 1); R.render(D.s, D.kam); R.setScissorTest(false); } catch {} for (const [o, v, n, f] of G) { o.visible = v; o.frustumCulled = f; if (n != null) o.count = n; } D.hazir = true; }; setTimeout(ad, 0);
+      try { D.isik.ciz(R); R.setScissorTest(true); R.setScissor(0, 0, 1, 1); R.render(D.s, D.kam); R.setScissorTest(false); } catch {} for (const [o, v, n, f] of G) { o.visible = v; o.frustumCulled = f; if (n != null) o.count = n; } D.hazir = true; }; const c = new AbortController(), z = setTimeout(() => c.abort(), 6000); fetch(KAR, { signal: c.signal }).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(karAc).catch(() => {}).finally(() => { clearTimeout(z); setTimeout(ad, 0); });
   },
   bilgi() { return { cagri: R ? R.info.render.calls : 0, ucgen: R ? R.info.render.triangles : 0, ms: sonMs, kalite, hazir: !!(D && D.hazir) }; },
   _ic: { get D() { return D; }, get R() { return R; }, TEST, kaliteAyar, ORT, kimlik(v) { TEST.kimlik = v; ORT.uKimlik.value = v ? 1 : 0; } }, // yalnız test/gorsel

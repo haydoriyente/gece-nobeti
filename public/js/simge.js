@@ -1,6 +1,7 @@
 // MANIGHT simge takımı. Hepsi aynı elden: 24'lük ızgara, dolu kütle, 2 birim kesik, 3 birim kol, yuvarlak uç.
 // Yollar tek parça ve tek renktir (currentColor); küçükte de büyükte de aynı çizim kullanılır.
 const Simge = (() => {
+  const SUR = (document.currentScript && (document.currentScript.src.match(/\?v=\d+/) || [''])[0]) || ''; // görseller de sürümle birlikte yenilenir: telefonda eski çizim kalmasın
   const YOL = {
     // Doktorun çözümleri
     melatonin: 'M1 12C1 6.84 5.1 2.63 10.25 2.5C8.8 3.9 7.9 5.84 7.9 8C7.9 11.66 10.5 14.7 13.94 15.44C14.4 13.63 16.05 12.3 18 12.3C20.3 12.3 22.2 14.2 22.2 16.5C22.2 18.8 20.3 20.7 18 20.7C17.13 20.7 16.3 20.44 15.65 20C14.17 20.94 12.4 21.5 10.5 21.5C5.25 21.5 1 17.25 1 12ZM15.4 17.9Q15.1 18.2 15.1 18.5Q15.1 18.8 15.4 19.1Q16 19.7 16.6 19.1L20.6 15.1Q21.2 14.5 20.6 13.9Q20.3 13.6 20 13.6Q19.7 13.6 19.4 13.9Z',
@@ -70,7 +71,7 @@ const Simge = (() => {
   const svg = ad => `<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="${yol(ad)}"/></svg>`;
 
   // Karakter görselleri: 0 Roket, 1 Pamuk, 2 Zıpır, 3 Fırtına, 4 Bıcır, 5 Doktor
-  const HAL = ['mutlu', 'saskin', 'uyku', 'kizgin'], kar = (av, hal) => `img/kar/${av >= 0 && av < 6 ? av : 0}-${HAL.includes(hal) ? hal : 'mutlu'}.webp`;
+  const HAL = ['mutlu', 'saskin', 'uyku', 'kizgin'], gorsel = ad => 'img/' + ad + SUR, kar = (av, hal) => `img/kar/${av >= 0 && av < 6 ? av : 0}-${HAL.includes(hal) ? hal : 'mutlu'}.webp${SUR}`;
   // Görsel inmezse yerine geçen sade siluet: yalnız renk ve saç
   const TEN = ['#ff8a24', '#ff9cc8', '#86e04a', '#25d3e6', '#ffd22e', '#f4f1ea'];
   const KULAK = ['M92 92L84 40L122 62L134 18L162 54L192 18L200 62L238 40L228 92z', 'M84 104C44 82 22 118 40 172C46 190 60 184 62 168L88 140zM236 104C276 82 298 118 280 172C274 190 260 184 258 168L232 140z', 'M80 110a34 34 0 0114-52a38 38 0 0166-14a38 38 0 0166 14a34 34 0 0114 52z', 'M118 70L134 6L156 44L176 0L188 48L214 26L206 76z', 'M62 62a36 36 0 1072 0a36 36 0 10-72 0zM186 62a36 36 0 1072 0a36 36 0 10-72 0z', 'M134 40a26 26 0 1052 0a26 26 0 10-52 0z'], SAC = ['#d07f35', '#ffd04a', '#a4633a', '#ff5a2c', '#a85c38', '#4a2c22'];
@@ -78,6 +79,6 @@ const Simge = (() => {
     const c = TEN[av] || TEN[0], uyku = hal === 'uyku', goz = uyku ? '<path d="M126 136h20M174 136h20" stroke="#2a2036" stroke-width="6" stroke-linecap="round"/>' : '<circle cx="136" cy="134" r="8" fill="#2a2036"/><circle cx="184" cy="134" r="8" fill="#2a2036"/>';
     return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"><path fill="${SAC[av] || SAC[0]}" d="${KULAK[av] || KULAK[0]}"/><path fill="${c}" d="M${av === 5 ? '112 190L88 300H232L208 190z' : '118 186C104 224 104 262 108 288a12 12 0 0012 12h80a12 12 0 0012-12c4-26 4-64-10-102z'}"/><circle cx="160" cy="126" r="78" fill="${SAC[av] || SAC[0]}"/><ellipse cx="160" cy="138" rx="54" ry="46" fill="#f3cda8"/>${goz}</svg>`);
   }
-  return { svg, yol, COL, kar, yedek, adlar: Object.keys(YOL) };
+  return { gorsel,  svg, yol, COL, kar, yedek, adlar: Object.keys(YOL) };
 })();
 window.Simge = Simge;

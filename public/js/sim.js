@@ -124,7 +124,7 @@ class Sim {
     else if (human === 'kid') { const me = opts.ch || 0; list = [{ ch: me, human: true, name: opts.name }, ...[0, 1, 2, 3, 4].filter(c => c !== me).slice(0, 3).map(ch => ({ ch }))]; }
     else list = Array.from({ length: this.cfg.kids }, (_, ch) => ({ ch }));
     this.kids = list.map((p, n) => { const i = p.ch, h = HOMES[i]; return { id: 'k' + n, i, name: p.name || NAMES[i], human: !!p.human, bot: !p.human, x: h.x, y: h.y, fx: 0, fy: 1, v: 0, need: this.newNeed(),
-      calm: 0, held: 0, wrig: 0, tapCd: 0, stun: 0, grace: on || human === 'kid' ? 2.5 : 0, pat: 9 + this.rnd() * 14, cry: 0, cryCd: 0, hid: 0, still: 0, tired: 0, dodgeT: 0, dx: 0, dy: 0, slipT: 0, sx: 0, sy: 0, zip: 0, zx: 0, zy: 0, scared: false, decoy: 0, throwCd: p.human ? .5 : 2 + this.rnd() * 3, dashT: 0, dashCd: 0, trapCd: p.human ? 1.5 : 4 + this.rnd() * 6, hizT: 0, ustu: false, dashTam: 0, atTam: 0, tuzTam: 0, gizli: false, gx: h.x, gy: h.y, gt: 0, belli: 0, kork: false, cesaret: 0, med: 0, cheek: 0, auto: '', actKey: '', actT: 0, hist: [],
+      izT: [], calm: 0, held: 0, wrig: 0, tapCd: 0, stun: 0, grace: on || human === 'kid' ? 2.5 : 0, pat: 9 + this.rnd() * 14, cry: 0, cryCd: 0, hid: 0, still: 0, tired: 0, dodgeT: 0, dx: 0, dy: 0, slipT: 0, sx: 0, sy: 0, zip: 0, zx: 0, zy: 0, scared: false, decoy: 0, throwCd: p.human ? .5 : 2 + this.rnd() * 3, dashT: 0, dashCd: 0, trapCd: p.human ? 1.5 : 4 + this.rnd() * 6, hizT: 0, ustu: false, dashTam: 0, atTam: 0, tuzTam: 0, gizli: false, gx: h.x, gy: h.y, gt: 0, belli: 0, kork: false, cesaret: 0, med: 0, cheek: 0, auto: '', actKey: '', actT: 0, hist: [],
       st: { prank: 0, hit: 0, cry: 0, spit: 0, trap: 0, free: 0, esc: 0, caught: 0, near: 0, zincir: 0, sak: 0, dost: 0 }, ai: { t: 1 + n * 1.2, mode: 'idle' } }; });
     this.spots = SPOTS.map(s => ({ ...s, on: false, yas: 0, prog: 0, who: 0, cd: 0, by: [] }));
     this.phone = { ring: 0, next: 16 }; this.tea = { ready: false, next: 22 };
@@ -176,6 +176,11 @@ class Sim {
     const d = this.doc; let b = null, bd = d.lungeT > 0 ? 58 : d.rage > 0 ? 56 : 48; if (this.online && d.human) bd += 5;
     for (const k of this.kids) { if (k.calm > 0 || k.held > 0 || k.grace > 0 || (d.rage > 0 && (k.kork || k.med === 2))) continue; const e = this.reach(k) + (k.hid > 0 && k.human ? 12 : 0); if (e < bd) { bd = e; b = k; } }
     return b;
+  }
+  // Telefon "yakaladım" dedi: oyuncunun ekranda gördüğü an, yani çocuğun son 0,27 sn'deki yerleri de sayılır
+  iddia(n) {
+    const d = this.doc, k = this.kids[n]; if (!k || !this.online || d.rage > 0 || k.calm > 0 || k.held > 0 || k.grace > 0 || k.gizli) return null;
+    for (let i = k.izT.length - 2; i >= 0; i -= 2) if (Math.hypot(k.izT[i] - d.x, k.izT[i + 1] - d.y) < (d.lungeT > 0 || d.lungeCd > 2.1 ? 92 : 80)) { k.x = k.izT[i]; k.y = k.izT[i + 1]; return k; } return null;
   }
   // Doktorun tek "Yap" tuşu, yakındaki işe göre değişir
   docContext() {
@@ -237,7 +242,7 @@ class Sim {
     if (doc) { o.slow = Math.max(0, o.slow - dt); o.tea = Math.max(0, o.tea - dt); o.lungeCd -= dt; o.busy = false; }
     else { o.dashT -= dt; o.dashCd -= dt; o.tired -= dt; o.dodgeT -= dt; o.hizT = Math.max(0, o.hizT - dt); if (o.dodgeT <= 0) o.ustu = false; if (o.calm > 0) { o.dashTam = 0; return null; } }
     if (o.slipT > 0) { o.slipT -= dt; this.move(o, o.sx, o.sy, 400, dt); if (o.slipT <= 0) { o.slipT = 0; o.stun = doc ? .4 : .3; } return null; }
-    if (o.stun > 0 || (doc ? o.pick || o.ch : o.held)) { o.v *= .8; o.auto = ''; o.hx = o.hy = 0; return null; }
+    if (o.stun > 0 || (doc ? o.pick || o.ch || o.tut : o.held)) { o.v *= .8; o.auto = ''; o.hx = o.hy = 0; return null; }
     if (doc) {
       const ctx = this.docContext(), im = Math.hypot(inp.mx || 0, inp.my || 0), ux = im > .15 ? inp.mx / im : 0, uy = im > .15 ? inp.my / im : 0; let sp = o.rage > 0 ? 325 : o.slow > 0 ? 130 : o.tea > 0 ? 285 : 222 + o.nerve * .16, out = null; // sinirlendikçe hızlanır
       // Ağır gövde: keskin dönüşte ve kalkışta yavaşlar. Düz koridorda doktor, köşede çocuk üstündür
@@ -248,7 +253,7 @@ class Sim {
       if (o.busy && im > .3) { const h = this.yeri(ctx); if ((h.x - o.x) * ux + (h.y - o.y) * uy < 0) o.birak += dt; if (o.birak > .16) { o.auto = ''; o.busy = false; o.birak = 0; } } else o.birak = 0; // başladığı işten yürüyerek vazgeçebilir
       if (o.dashTam > 0 && o.lungeCd <= 0 && !o.busy) {
         o.dashTam = 0; o.lungeT = .24; o.lungeCd = o.rage > 0 ? .8 : 2.6; o.lx = im > .15 ? ux : o.fx; o.ly = im > .15 ? uy : o.fy; out = 'lunge';
-        let en = .82; for (const k of this.kids) { const q = dist(k, o); if (k.calm > 0 || k.hid > 0 || k.gizli || q > 150 || q < 1) continue; const x = (k.x - o.x) / q, y = (k.y - o.y) / q, c = x * o.lx + y * o.ly; if (c > en) { en = c; o.fx = x; o.fy = y; } } // nişan payı: 35 dereceye kadar
+        let en = .82; if (!(this.online && o.human)) for (const k of this.kids) { const q = dist(k, o); if (k.calm > 0 || k.hid > 0 || k.gizli || q > 150 || q < 1) continue; const x = (k.x - o.x) / q, y = (k.y - o.y) / q, c = x * o.lx + y * o.ly; if (c > en) { en = c; o.fx = x; o.fy = y; } } // nişan payı: 35 dereceye kadar. Çevrimiçi oyuncunun nişanını telefonu alır (netcode.js): iki uç ayrı çocuğa yönelip doktoru geri çekmesin
         if (en > .82) { o.lx = o.fx; o.ly = o.fy; } else { o.fx = o.lx; o.fy = o.ly; }
       }
       if (o.lungeT > 0) { this.move(o, o.lx, o.ly, 560, dt); o.lungeT -= dt; if (o.lungeT <= 0 && o.rage <= 0) out = 'miss'; }
@@ -426,8 +431,13 @@ class Sim {
     if (d.ch) { d.ch.t += dt; if (d.ch.t >= d.ch.dur) this.treat(); return; }
     if (out === 'lunge') { this.ev('lunge'); d.yk = 1e9; d.yn = null; }
     if (d.lungeT > 0 || out === 'miss') for (const k of this.kids) { const q = dist(k, d); if (q < d.yk && !k.calm && !k.held && !k.hid) { d.yk = q; d.yn = k; } }
+    if (d.stun > 0 && di.tut != null && this.online && this.iddia(di.tut)) d.stun = 0; // oyuncu yakaladığını gördüyse, aynı anda yediği terlik onu geri almaz
     if (d.stun > 0 || d.slipT > 0) { d.actT = 0; d.actKey = ''; return; }
-    const c = !d.busy && this.docTarget();
+    let c = !d.busy && this.docTarget();
+    if (this.online && d.human && !(d.rage > 0)) { // yakalamaya oyuncunun ekranı karar verir, yoksa doktor boşlukta durdurulur. Telefon susarsa 0,3 sn sonra sunucu yakalar
+      const y = !d.busy && di.tut != null ? this.iddia(di.tut) : null, ilac = c && (c.med === 2 || (c.med === 1 && d.tray));
+      d.degT = c && !ilac && !y ? (d.degT || 0) + dt : 0; c = y || (ilac || d.degT > .3 ? c : null);
+    }
     if (c && d.rage > 0) this.korkut(c); // bağırmak işe yarar ama kısa sürer: çocuk az uyur, ağlayarak kalkar
     else if (c && (c.med === 2 || (c.med === 1 && d.tray))) { // ilaç saatinde yakalamak: tepsi eldeyse ilacı verir, dil altındaysa yutturur
       d.lungeT = 0; c.dashT = 0; c.stun = .45; if (c.med === 2) this.swallow(c); else { this.finish({ type: 'give', k: c }); c.grace = Math.max(c.grace, .5); }
@@ -448,7 +458,7 @@ class Sim {
 
   stepKid(k, dt, inp) {
     const d = this.doc; k.throwCd -= dt; k.decoy -= dt; k.grace -= dt; k.trapCd -= dt; k.cryCd -= dt; k.atTam = inp.throw ? TAMPON : k.atTam - dt; k.tuzTam = inp.trap ? TAMPON : k.tuzTam - dt; if (k.hid > 0) k.st.sak += dt;
-    if (this.online) { k.hist.push(k.x, k.y); if (k.hist.length > 6) k.hist.splice(0, 2); }
+    if (this.online) { k.izT.push(k.x, k.y); if (k.izT.length > 16) k.izT.splice(0, 2); k.hist.push(k.x, k.y); if (k.hist.length > 6) k.hist.splice(0, 2); }
     if (k.med === 2) { k.cheek -= dt; if (k.cheek <= 0) { k.med = 1; this.stats.spit++; k.st.spit++; this.addChaos(5, k, k); this.addNerve(12); this.ev('spit', { k }); } }
     if (k.calm > 0) {
       this.body(k, inp, dt); k.calm -= dt; const h = HOMES[k.i];

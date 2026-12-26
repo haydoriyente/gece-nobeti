@@ -1,6 +1,7 @@
 // Karakter portreleri ve kahraman görseli: oyundaki modellerin ince örülmüş hâli. portre.py çalıştırır.
 import * as T from 'three';
 import { Karakter } from '../../src/sahne/karakter.js';
+import { Efekt } from '../../src/sahne/efekt.js';
 import { yuzDoku } from '../../src/sahne/yuz.js';
 import { Canli } from '../../src/sahne/canlandir.js';
 import { ORT } from '../../src/sahne/golge.js';
@@ -34,6 +35,16 @@ window.portre = (i, m, boy) => {
 // Kahraman: doktor fenerle peşlerinde, çocuklar gülerek dağılıyor
 const isinMalz = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 vU; void main(){ float y = abs(vU.y - .5) * 2.; float a = pow(1. - vU.x, 1.25) * smoothstep(1., .25, y) * .85; gl_FragColor = vec4(1., .86, .62, a * .72); }' });
 const golgeM = new T.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: isinMalz.vertexShader, fragmentShader: 'varying vec2 vU; void main(){ float d = length(vU - .5) * 2.; float a = max(0., 1. - d); gl_FragColor = vec4(.03, .03, .09, a * a * .75); }' });
+// Açılışın kahramanı: tepesi atmış doktor, alevi ve kulak dumanıyla
+window.ofke = boy => {
+  al(5); for (const q in kar) kar[q].grup.visible = false; const h = bos(); POZ.kizgin(5, h); h.kiz = 1; h.ex = .06; h.kLx = -2.6; h.kLz = .62; h.kRx = -.95; h.oRx = -.7; dur(5, h, 'dKizgin', 'bagir', .22); kar[5].grup.visible = true; sahne.updateMatrixWorld(true);
+  R.setSize(boy, boy, false); ORT.uEkr.value.set(boy, boy); const eg = 13 * Math.PI / 180, B = 166, k = new T.OrthographicCamera(-B / 2, B / 2, B * 300 / 320, -B * 20 / 320, 1, 2000); k.position.set(0, Math.sin(eg) * 600, Math.cos(eg) * 600); k.lookAt(0, 0, 0); k.updateMatrixWorld();
+  const e = new Efekt(sahne), v = new T.Vector3().setFromMatrixPosition(kar[5].kemik[2].matrixWorld), A = [['#ff2f0e', 1, 0], ['#ff8a12', .68, 7], ['#ffe06a', .38, 13]]; for (const c of [e.top, e.yildiz, e.alev, e.golge, e.halka, e.hale]) c.bas();
+  const L = [[0, 30, 1.25, 0], [-13, 27, .98, .28], [13, 27, 1.02, -.28], [-23, 19, .78, .62], [23, 19, .74, -.62], [-7, 24, .8, .1], [8, 24, .76, -.12]]; for (const [x, y, b, rz] of L) for (const [r, q, on] of A) e.alev.koy(v.x + x, v.y + y - 3 - (1 - q) * 2, v.z - 6 + on * (b > .9 ? 1.9 : 1.2), [30 * q * b, 48 * b * (q * .8 + .14), 30 * q * b], r, 0, 0, rz);
+  for (const s of [-1, 1]) for (const [x, y, r] of [[25, 11, 4.6], [33, 13, 6], [43, 12, 7], [52, 17, 8.2], [59, 25, 6.6], [48, 23, 5.4], [64, 14, 4.6]]) e.top.koy(v.x + s * x, v.y + y, v.z + 2, r, '#f4f1ff');
+  for (const [x, y, r] of [[-30, 70, 1.5], [26, 78, 1.8], [-12, 90, 1.3], [40, 60, 1.2], [6, 84, 1]]) e.top.koy(v.x + x, v.y + y - 8, v.z, r, '#ffb52e');
+  e.top.bit(); e.alev.bit(); R.render(sahne, k); for (const c of [e.top, e.yildiz, e.alev, e.golge, e.halka, e.hale]) sahne.remove(c.ag); return cv.toDataURL('image/png');
+};
 window.kahraman = (w, hh) => {
   for (let i = 0; i < 6; i++) { al(i); kar[i].grup.visible = true; } const G = new T.Group(); sahne.add(G); const golge = (x, z, r) => { const m = new T.Mesh(new T.PlaneGeometry(r * 2, r * 1.6).rotateX(-Math.PI / 2), golgeM); m.position.set(x, .5, z); m.renderOrder = -1; G.add(m); };
   let h = bos(); h.ex = .16; h.kRx = -.95; h.kRz = .12; h.oRx = -.45; h.kLz = 1.45; h.kLx = -.9; h.oLx = -.4; h.bz = .05; h.by = -.15; h.al = .9; dur(5, h, 'dSaskin', 'bagir', .45, .8, .9, -8, -34); golge(-8, -34, 36);
